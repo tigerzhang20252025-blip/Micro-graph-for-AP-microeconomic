@@ -133,13 +133,14 @@ export const externalitiesModel: EconomicModel = {
 
   calculate(params: Record<string, any>): GraphCalculationOutput {
     const isNegative = (params.externalityType || 'negative_production') === 'negative_production';
-    const extMag = Number(params.externalityMagnitude) || 24;
+    const parseNum = (v: any, fallback: number) => (v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
+    const extMag = Math.max(0, parseNum(params.externalityMagnitude, 24));
     const policyActive = Boolean(params.correctivePolicyActive);
 
     const b = 1.0;
     const d = 1.0;
-    const a = isNegative ? 100 : 80;
-    const c = 20;
+    const a = parseNum(params.privateDemandIntercept, isNegative ? 100 : 80);
+    const c = parseNum(params.privateSupplyIntercept, 20);
 
     const qMarket = (a - c) / (b + d);
     const pMarket = a - b * qMarket;
@@ -208,8 +209,11 @@ export const externalitiesModel: EconomicModel = {
         id: 'market-eq-pt',
         x: qMarket,
         y: pMarket,
-        shortLabel: 'E_m',
-        label: { en: `Market Eq (Q_m=${qMarket.toFixed(1)}, P_m=$${pMarket.toFixed(1)})`, zh: `自由市场均衡 (Q_m=${qMarket.toFixed(1)}, P_m=$${pMarket.toFixed(1)})` },
+        shortLabel: policyActive ? 'E_m (Pre)' : 'E_m',
+        label: {
+          en: `${policyActive ? 'Pre-Tax ' : ''}Market Eq (Q_m=${qMarket.toFixed(1)}, P_m=$${pMarket.toFixed(1)})`,
+          zh: `${policyActive ? '税前' : ''}自由市场均衡 (Q_m=${qMarket.toFixed(1)}, P_m=$${pMarket.toFixed(1)})`
+        },
         color: '#dc2626',
         showDropLines: true
       });
@@ -282,9 +286,12 @@ export const externalitiesModel: EconomicModel = {
         id: 'market-eq-pt-pos',
         x: qMarket,
         y: pMarket,
-        shortLabel: 'E_m',
-        label: { en: `Market Eq (Q_m=${qMarket.toFixed(1)}, P_m=$${pMarket.toFixed(1)})`, zh: `自由市场均衡 (Q_m=${qMarket.toFixed(1)}, P_m=$${pMarket.toFixed(1)})` },
-        color: '#2563eb',
+        shortLabel: policyActive ? 'E_m (Pre)' : 'E_m',
+        label: {
+          en: `${policyActive ? 'Pre-Subsidy ' : ''}Market Eq (Q_m=${qMarket.toFixed(1)}, P_m=$${pMarket.toFixed(1)})`,
+          zh: `${policyActive ? '补贴前' : ''}自由市场均衡 (Q_m=${qMarket.toFixed(1)}, P_m=$${pMarket.toFixed(1)})`
+        },
+        color: '#dc2626',
         showDropLines: true
       });
 
@@ -329,7 +336,7 @@ export const externalitiesModel: EconomicModel = {
       {
         id: 'dwlResult',
         label: { en: 'Market Deadweight Loss (DWL)', zh: '市场无谓损失（DWL）' },
-        value: policyActive ? '$0.00 (Restored)' : `$${dwl.toFixed(2)}`,
+        value: policyActive ? '$0.00 (Eliminated)' : `$${dwl.toFixed(2)}`,
         color: policyActive ? '#059669' : '#dc2626'
       },
       {
@@ -363,8 +370,8 @@ export const externalitiesModel: EconomicModel = {
         zh: 'DWL 箭头黄金法则：在 AP 微观外部性图表中，无谓损失三角形永远像一个箭头一样，尖端笔直指向社会最优产量（Q_opt）！'
       },
       {
-        en: 'Pigouvian Prescription: The optimal corrective tax equals Marginal External Cost (T = MEC); the optimal corrective subsidy equals Marginal External Benefit (s = MEB).',
-        zh: '庇古处方定量准则：最优纠正税额必须精确等于边际外部成本（T = MEC）；最优纠正补贴额必须精确等于边际外部收益（s = MEB）。'
+        en: 'Pigouvian Prescription: The optimal corrective tax equals Marginal External Cost evaluated at Q_opt (T = MEC(Q_opt)); the optimal corrective subsidy equals Marginal External Benefit evaluated at Q_opt (s = MEB(Q_opt)).',
+        zh: '庇古处方定量准则：最优纠正税额等于社会最优产量处的边际外部成本（T = MEC(Q_opt)）；最优纠正补贴额等于社会最优产量处的边际外部收益（s = MEB(Q_opt)）。'
       },
       {
         en: 'Coase Theorem: If property rights are clearly defined and transaction costs are negligible, private parties can bargain to solve externalities without government intervention.',

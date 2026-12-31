@@ -4,7 +4,7 @@ import { generateLinearPoints, generateParabolicPoints } from '../economicMath';
 export interface ElasticityParams {
   priceLevel: number;        // 10 to 90
   demandIntercept: number;   // 80 to 120
-  demandSlope: number;       // -0.5 to -1.5 (default -1.0)
+  demandSlope: number;       // -2.0 to -0.5 (default -1.0)
   crossPricePercentage: number; // % price change in related good Y (-20% to +20%)
   crossGoodType: 'substitute' | 'complement' | 'unrelated';
   incomePercentage: number;     // % income change (-20% to +20%)
@@ -155,8 +155,8 @@ export const elasticityModel: EconomicModel = {
       step: 5,
       unit: '%',
       help: {
-        en: 'Simulates % change in Good Y price to compute %ΔQd of Good X via XED.',
-        zh: '模拟相关商品 Y 价格变化百分比，结合 XED 计算对当前商品需求量的冲击幅度。'
+        en: 'Simulates % change in Good Y price to compute % shift in Demand for Good X via XED.',
+        zh: '模拟相关商品 Y 价格变化百分比，结合 XED 计算对商品 X 需求平移幅度的冲击。'
       }
     },
     {
@@ -184,8 +184,8 @@ export const elasticityModel: EconomicModel = {
       step: 5,
       unit: '%',
       help: {
-        en: 'Simulates % change in consumer income to compute resulting %ΔQd via YED.',
-        zh: '模拟消费者收入增减百分比，结合 YED 计算需求量变动百分比。'
+        en: 'Simulates % change in consumer income to compute resulting % shift in Demand via YED.',
+        zh: '模拟消费者收入增减百分比，结合 YED 计算商品需求平移百分比。'
       }
     }
   ],
@@ -241,8 +241,8 @@ export const elasticityModel: EconomicModel = {
       // Horizontal dashed boundary line at midpoint
       {
         id: 'midpointBoundary',
-        name: { en: 'Unit-Elastic Midpoint (PED = 1)', zh: '单位弹性中点水平线（PED = 1）' },
-        shortLabel: 'PED = 1',
+        name: { en: 'Midpoint Price Level (|PED| = 1 at Mid)', zh: '中点价格水平线（中点处 |PED| = 1）' },
+        shortLabel: 'Mid P',
         points: [{ x: 0, y: midP }, { x: maxQ, y: midP }],
         color: '#059669',
         strokeWidth: 1.5,
@@ -322,6 +322,11 @@ export const elasticityModel: EconomicModel = {
     ];
 
     const trCurvePoints = generateParabolicPoints(a, b, 0, maxQ, 40);
+    const maxTRVal = (a * a) / (4 * b);
+    const secXMax = maxQ * 1.1;
+    const secYMax = maxTRVal * 1.15;
+    const secXStep = secXMax <= 70 ? 10 : secXMax <= 140 ? 20 : 40;
+    const secYStep = secYMax <= 1800 ? 250 : secYMax <= 4000 ? 500 : 1000;
     const secondaryGraph = {
       title: {
         en: 'Total Revenue Curve: TR = P × Q (Parabola)',
@@ -331,11 +336,11 @@ export const elasticityModel: EconomicModel = {
         xLabel: { en: 'Quantity Demanded (Q)', zh: '需求量（Q）' },
         yLabel: { en: 'Total Revenue (TR in $)', zh: '总收益（TR，美元）' },
         xMin: 0,
-        xMax: maxQ * 1.1,
+        xMax: secXMax,
         yMin: 0,
-        yMax: (a * a) / (4 * b) * 1.15,
-        xStep: 20,
-        yStep: 500,
+        yMax: secYMax,
+        xStep: secXStep,
+        yStep: secYStep,
         xSuffix: '',
         yPrefix: '$'
       },
@@ -395,7 +400,7 @@ export const elasticityModel: EconomicModel = {
           id: 'ped-row',
           label: { en: 'Price Elasticity of Demand (|PED|)', zh: '需求价格弹性（|PED|）' },
           values: [
-            `|(%ΔQ) / (%ΔP)| = ${ped.toFixed(2)}`,
+            `Point |PED| = |(dQ/dP)(P/Q)| = ${ped.toFixed(2)}`,
             {
               en: elasticityCategory === 'elastic' ? 'Elastic (|PED| > 1)' : elasticityCategory === 'inelastic' ? 'Inelastic (|PED| < 1)' : 'Unit Elastic (|PED| = 1)',
               zh: elasticityCategory === 'elastic' ? '富有弹性（|PED| > 1）' : elasticityCategory === 'inelastic' ? '缺乏弹性（|PED| < 1）' : '单位弹性（|PED| = 1）'
@@ -408,14 +413,16 @@ export const elasticityModel: EconomicModel = {
           id: 'xed-row',
           label: { en: 'Cross-Price Elasticity (XED)', zh: '交叉价格弹性（XED）' },
           values: [
-            `XED = ${xedValue} (${fmtPct(crossDeltaQ)} Q_x / ${fmtPct(params.crossPricePercentage)} P_y)`,
+            params.crossPricePercentage === 0
+              ? `XED = ${xedValue} (No ΔPy: 0.0% shift in D)`
+              : `XED = ${xedValue} (${fmtPct(crossDeltaQ)} D_x / ${fmtPct(params.crossPricePercentage)} P_y)`,
             {
               en: params.crossGoodType === 'substitute' ? 'Substitutes (XED > 0)' : params.crossGoodType === 'complement' ? 'Complements (XED < 0)' : 'Unrelated (XED = 0)',
               zh: params.crossGoodType === 'substitute' ? '替代品（XED > 0）' : params.crossGoodType === 'complement' ? '互补品（XED < 0）' : '无关品（XED = 0）'
             },
             {
-              en: 'If Py ↑ leads to Qx ↑, consumers switch away to X (Substitutes like Coke & Pepsi).',
-              zh: '若 Y 商品涨价导致 X 商品需求量增加，说明二者可互相替代（如可口可乐与百事可乐）。'
+              en: 'If Py ↑ shifts Demand for X rightward (XED > 0), X and Y are Substitutes (e.g., Coke & Pepsi).',
+              zh: '若 Y 商品涨价推动 X 商品需求曲线右移（XED > 0），说明二者为替代品（如可口可乐与百事可乐）。'
             }
           ]
         },
@@ -423,14 +430,16 @@ export const elasticityModel: EconomicModel = {
           id: 'yed-row',
           label: { en: 'Income Elasticity of Demand (YED)', zh: '收入弹性（YED）' },
           values: [
-            `YED = ${yedValue} (${fmtPct(incomeDeltaQ)} Q / ${fmtPct(params.incomePercentage)} Inc)`,
+            params.incomePercentage === 0
+              ? `YED = ${yedValue} (No ΔInc: 0.0% shift in D)`
+              : `YED = ${yedValue} (${fmtPct(incomeDeltaQ)} D / ${fmtPct(params.incomePercentage)} Inc)`,
             {
               en: params.incomeGoodType === 'normal_luxury' ? 'Normal Luxury (YED > 1)' : params.incomeGoodType === 'normal_necessity' ? 'Normal Necessity (0 < YED ≤ 1)' : 'Inferior Good (YED < 0)',
               zh: params.incomeGoodType === 'normal_luxury' ? '正常奢侈品（YED > 1）' : params.incomeGoodType === 'normal_necessity' ? '正常必需品（0 < YED ≤ 1）' : '劣等品（YED < 0）'
             },
             {
-              en: 'If Income ↑ leads to Q ↓, it is an Inferior Good (e.g. instant noodles, used cars).',
-              zh: '若居民收入增加导致对该物品的需求量反而减少，则为劣等品（如泡面、廉价二手车）。'
+              en: 'If Income ↑ shifts Demand leftward (YED < 0), it is an Inferior Good (e.g., instant noodles).',
+              zh: '若居民收入增加导致需求曲线左移（YED < 0），则为劣等品（如方便面）。'
             }
           ]
         }
@@ -474,9 +483,10 @@ export const elasticityModel: EconomicModel = {
       }
     ];
 
+    const regionLabelEn = elasticityCategory === 'unit' ? 'UNIT-ELASTIC' : elasticityCategory.toUpperCase();
     const explanation = {
-      en: `At a price of $${currentP.toFixed(0)}, quantity demanded is ${currentQ.toFixed(0)} units, yielding a Total Revenue of $${currentTR.toFixed(0)}. The price elasticity of demand is |PED| = ${ped.toFixed(2)}, putting the market in the ${elasticityCategory.toUpperCase()} region. ${trTestInsight.en} Crucially, notice that the slope of this linear demand curve is constant at ${params.demandSlope.toFixed(1)}, but the elasticity changes continuously from infinity at the top to zero at the bottom!`,
-      zh: `在当前售价 $${currentP.toFixed(0)} 下，市场需求量为 ${currentQ.toFixed(0)} 单位，厂商总收益为 $${currentTR.toFixed(0)}。此时需求价格弹性 |PED| = ${ped.toFixed(2)}，处于【${elasticityCategory === 'elastic' ? '富有弹性' : elasticityCategory === 'inelastic' ? '缺乏弹性' : '单位弹性'}】区间。${trTestInsight.zh} 极为关键的是：整条线性需求曲线的斜率严格恒定为 ${params.demandSlope.toFixed(1)}，但弹性却从纵轴截距处的无穷大持续下降至横轴截距处的 0！斜率绝对不等于弹性！`
+      en: `At a price of $${currentP.toFixed(0)}, quantity demanded is ${currentQ.toFixed(1)} units, yielding a Total Revenue of $${currentTR.toFixed(2)}. The point price elasticity of demand is |PED| = ${ped.toFixed(2)}, putting the market in the ${regionLabelEn} region. ${trTestInsight.en} Crucially, notice that the slope of this linear demand curve is constant at ${params.demandSlope.toFixed(1)}, but the elasticity changes continuously from infinity at the top to zero at the bottom!`,
+      zh: `在当前售价 $${currentP.toFixed(0)} 下，市场需求量为 ${currentQ.toFixed(1)} 单位，厂商总收益为 $${currentTR.toFixed(2)}。此时需求点价格弹性 |PED| = ${ped.toFixed(2)}，处于【${elasticityCategory === 'elastic' ? '富有弹性' : elasticityCategory === 'inelastic' ? '缺乏弹性' : '单位弹性'}】区间。${trTestInsight.zh} 极为关键的是：整条线性需求曲线的斜率严格恒定为 ${params.demandSlope.toFixed(1)}，但弹性却从纵轴截距处的无穷大持续下降至横轴截距处的 0！斜率绝对不等于弹性！`
     };
 
     const analysisPoints = [
@@ -485,8 +495,8 @@ export const elasticityModel: EconomicModel = {
         zh: '斜率不等于弹性：斜率衡量绝对变动之比（ΔP/ΔQ，直线上恒定不变），而弹性衡量百分比变动之比（%ΔQ/%ΔP，直线上处处不同）。'
       },
       {
-        en: 'Total Revenue Test: When demand is elastic, price cuts increase revenue. When demand is inelastic, price hikes increase revenue. Revenue peaks where PED = 1.0 (MR = 0).',
-        zh: '总收益检验法则：在富有弹性区间，降价增加总收益；在缺乏弹性区间，提价增加总收益。总收益在中点 PED = 1.0 处达到极大值（对应 MR = 0）。'
+        en: 'Total Revenue Test: When demand is elastic, price cuts increase revenue. When demand is inelastic, price hikes increase revenue. Revenue peaks where |PED| = 1.0 (MR = 0).',
+        zh: '总收益检验法则：在富有弹性区间，降价增加总收益；在缺乏弹性区间，提价增加总收益。总收益在中点 |PED| = 1.0 处达到极大值（对应 MR = 0）。'
       },
       {
         en: 'Cross-Price & Income Elasticity: XED sign indicates substitute (+) vs complement (-); YED sign indicates normal (+) vs inferior (-).',

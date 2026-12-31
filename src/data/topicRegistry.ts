@@ -45,8 +45,8 @@ export const AP_UNITS: APUnitMeta[] = [
     },
     examWeight: '15–22%',
     description: {
-      en: 'Monopoly, natural monopoly regulation, price discrimination, monopolistic competition, and oligopoly game theory.',
-      zh: '垄断、自然垄断监管、价格歧视、垄断竞争以及寡头博弈论矩阵。'
+      en: 'Monopoly, natural monopoly regulation (formally CED Topic 6.4), price discrimination, monopolistic competition, and oligopoly game theory.',
+      zh: '垄断、自然垄断监管（考纲正式归属 Topic 6.4）、价格歧视、垄断竞争以及寡头博弈论矩阵。'
     }
   },
   {
@@ -67,7 +67,7 @@ export const AP_UNITS: APUnitMeta[] = [
       en: 'Unit 6: Market Failure & Role of Government',
       zh: '第六单元：市场失灵与政府职能'
     },
-    examWeight: '8–12%',
+    examWeight: '8–13%',
     description: {
       en: 'Negative/positive externalities (MPC, MSC, MPB, MSB), public goods, remedies (Pigouvian taxes/subsidies), and the Lorenz curve / Gini coefficient.',
       zh: '负面与正面外部性（MPC、MSC、MPB、MSB）、公共物品、纠正性税收与补贴、洛伦兹曲线与基尼系数。'
@@ -96,7 +96,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '展示在资源固定条件下经济体生产两种物品所面临的权衡，直观反映生产效率点、低效率（失业）点以及不可企及点。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 1.3 / LO 1.3.A (Determine opportunity cost and model economic growth using the PPC)',
+    officialRef: 'CED Topic 1.3 (Determine opportunity cost and model economic growth using the PPC)',
     status: 'ready',
     graphModelId: 'ppc-model',
     examWeight: '12–15%',
@@ -109,7 +109,7 @@ export const AP_TOPICS: APTopic[] = [
       { en: 'Increasing Opportunity Cost', zh: '机会成本递增' }
     ],
     primaryCurves: [
-      { en: 'PPC Boundary Curve', zh: 'PPC 边界曲线' }
+      { en: 'PPC Curve', zh: 'PPC 曲线' }
     ]
   },
   {
@@ -129,7 +129,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '计算两个贸易伙伴的单位机会成本，确定比较优势分工及互利共赢的贸易条件区间。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 1.4 / LO 1.4.A (Calculate comparative advantage and identify mutually beneficial terms of trade)',
+    officialRef: 'CED Topic 1.4 (Calculate comparative advantage and identify mutually beneficial terms of trade)',
     status: 'ready',
     graphModelId: 'comparative-advantage',
     examWeight: '12–15%',
@@ -160,7 +160,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '分析消费者效用最大化规则：在既定预算约束下，花在每种商品上的最后一美元带来的边际效用相等。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 1.6 / LO 1.6.A (Calculate utility-maximizing consumer choices using marginal analysis)',
+    officialRef: 'CED Topic 1.6 (Calculate utility-maximizing consumer choices using marginal analysis)',
     status: 'ready',
     graphModelId: 'marginal-analysis-utility',
     examWeight: '12–15%',
@@ -195,7 +195,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '竞争性市场的核心基石。动态呈现均衡价格（P*）与均衡数量（Q*），以及消费者剩余（CS）、生产者剩余（PS）和总社会福利的最大化。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 2.6 / LO 2.6.A & 2.6.B (Calculate and represent consumer and producer surplus at competitive equilibrium)',
+    officialRef: 'CED Topic 2.6 (Calculate and represent consumer and producer surplus at competitive equilibrium)',
     status: 'ready',
     graphModelId: 'market-equilibrium-welfare',
     examWeight: '20–25%',
@@ -229,7 +229,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '可视化需求量对价格变动的百分比敏感度，并将不同弹性区间与厂商总收益（TR）曲线的变化紧密对应。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 2.3 / LO 2.3.A (Calculate PED and relate it to the Total Revenue Test)',
+    officialRef: 'CED Topic 2.3 (Calculate PED and relate it to the Total Revenue Test)',
     status: 'ready',
     graphModelId: 'price-elasticity-demand',
     examWeight: '20–25%',
@@ -261,7 +261,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '剖析每单位消费税带来的扭曲效应：买价与卖价之间的税收楔子、由相对弹性决定的税负归宿分担，以及产生的社会净无谓损失（DWL）。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 2.8 / LO 2.8.A (Model deadweight loss and incidence of excise taxes)',
+    officialRef: 'CED Topic 2.8 (Model deadweight loss and incidence of excise taxes)',
     status: 'ready',
     graphModelId: 'gov-intervention-taxes-deadweight',
     examWeight: '20–25%',
@@ -294,7 +294,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '构建法定最高与最低价格模型。展示有约束力的价格上限引发短缺，价格下限导致产品过剩，并揭示福利再分配与无谓损失。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 2.8 / LO 2.8.A (Analyze the market effects of binding price ceilings and floors)',
+    officialRef: 'CED Topic 2.8 (Analyze the market effects of binding price ceilings and floors)',
     status: 'ready',
     graphModelId: 'price-controls-ceilings-floors',
     examWeight: '20–25%',
@@ -316,19 +316,19 @@ export const AP_TOPICS: APTopic[] = [
     unit: 2,
     topicCode: '2.9',
     title: {
-      en: 'International Trade, World Price & Tariffs / Quotas',
-      zh: '国际贸易、世界价格与关税/进口配额'
+      en: 'International Trade, World Price & Tariffs',
+      zh: '国际贸易、世界价格与关税'
     },
     subtitle: {
       en: 'Domestic Market with Imports, Tariff Revenue & Deadweight Loss Triangles',
       zh: '含进口的国内市场、关税税收与双重无谓损失三角形'
     },
     description: {
-      en: 'Compares free trade at world price (Pw) against a domestic market with import tariffs, showing domestic production expansion, import reductions, tariff revenues, and two deadweight loss triangles.',
-      zh: '对比世界价格（Pw）下的自由贸易与征收关税后的市场变化，清晰展示国内生产扩张、进口收缩、政府关税收益以及两个死重损失三角形。'
+      en: 'Compares free trade at world price (Pw) against a domestic market with import tariffs, showing domestic production expansion, import reductions, tariff revenues, and two deadweight loss triangles. (Quotas are discussed conceptually only.)',
+      zh: '对比世界价格（Pw）下的自由贸易与征收关税后的市场变化，清晰展示国内生产扩张、进口收缩、政府关税收益以及两个无谓损失三角形。（进口配额仅作概念性说明。）'
     },
     scope: 'core',
-    officialRef: 'CED Topic 2.9 / LO 2.9.A (Explain effects of tariffs and trade barriers on surplus and efficiency)',
+    officialRef: 'CED Topic 2.9 (Explain effects of tariffs and trade barriers on surplus and efficiency)',
     status: 'ready',
     graphModelId: 'international-trade-tariffs',
     examWeight: '20–25%',
@@ -366,7 +366,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '构建可变劳动力投入与产出之间的关系模型。清晰展现边际报酬递减规律、为什么 MP 必然穿过 AP 的最高点，以及生产率与短期成本曲线的镜像对应。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 3.1 / LO 3.1.A (Graph and explain the production function and the law of diminishing marginal returns)',
+    officialRef: 'CED Topic 3.1 (Graph and explain the production function and the law of diminishing marginal returns)',
     status: 'ready',
     graphModelId: 'production-function-tp-mp-ap',
     examWeight: '22–25%',
@@ -401,7 +401,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '经典的 U 型成本曲线族。严格展示为什么 MC 穿过 ATC 和 AVC 的最低点，以及 ATC 与 AVC 之间的垂直距离恒等于 AFC。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 3.2 / LO 3.2.A (Graph and explain short-run cost curves: MC, ATC, AVC, AFC)',
+    officialRef: 'CED Topic 3.2 (Graph and explain short-run cost curves: MC, ATC, AVC, AFC)',
     status: 'ready',
     graphModelId: 'cost-curves-short-run',
     examWeight: '22–25%',
@@ -435,7 +435,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '构建跨越不同厂房规模的长期平均总成本（LRATC）包络线。生动呈现规模经济、规模报酬不变、规模不经济以及最低有效规模（MES）。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 3.3 / LO 3.3.A (Graph long-run costs, explain economies of scale, and identify minimum efficient scale)',
+    officialRef: 'CED Topic 3.3 (Graph long-run costs, explain economies of scale, and identify minimum efficient scale)',
     status: 'ready',
     graphModelId: 'lratc-economies-of-scale',
     examWeight: '22–25%',
@@ -469,7 +469,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: 'AP 微观最核心的双图联动模型。左图市场供求决定均衡价格，右图个别价格接受者面对完全水平的需求线（Mr. DARP），展现进入与退出机制驱动长期零经济利润。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 3.7 / LO 3.7.A & 3.7.B (Illustrate short-run and long-run adjustments in perfectly competitive markets)',
+    officialRef: 'CED Topic 3.7 (Illustrate short-run and long-run adjustments in perfectly competitive markets)',
     status: 'ready',
     graphModelId: 'perfect-competition-side-by-side',
     examWeight: '22–25%',
@@ -498,11 +498,11 @@ export const AP_TOPICS: APTopic[] = [
       zh: 'P < AVC 停产临界点与完全竞争厂商供给曲线的推导'
     },
     description: {
-      en: 'Clarifies when a loss-minimizing firm continues producing (P >= AVC to cover fixed costs) versus shutting down immediately (P < AVC), proving that a competitive firm’s short-run supply curve is MC above AVC.',
-      zh: '清晰阐明亏损企业何时继续生产（P >= AVC 分摊固定成本），何时必须立即停产（P < AVC），推导厂商短期供给曲线即为 AVC 最低点之上的 MC 曲线段。'
+      en: 'Clarifies when a loss-minimizing firm continues producing (P >= AVC to cover variable costs and contribute toward fixed costs; indifferent at P = AVC) versus shutting down immediately (P < AVC), proving that a competitive firm’s short-run supply curve is MC at or above minimum AVC.',
+      zh: '清晰阐明亏损企业何时继续生产（P >= AVC 时覆盖可变成本并分摊固定成本；P = AVC 时无差异），何时必须立即停产（P < AVC），推导厂商短期供给曲线即为 AVC 最低点及以上的 MC 曲线段。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 3.6 / LO 3.6.A (Determine whether a firm produces in short run or shuts down)',
+    officialRef: 'CED Topic 3.6 (Determine whether a firm produces in short run or shuts down)',
     status: 'ready',
     graphModelId: 'shutdown-rule',
     examWeight: '22–25%',
@@ -537,7 +537,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '构建拥有市场力量的纯粹垄断模型。求得 MR = MC 利润最大化产量（Qm），在需求线上确定垄断价格（Pm），高亮无谓损失并与社会最优对比。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 4.2 / LO 4.2.A (Graph a single-price monopoly, determine price and quantity, and identify deadweight loss)',
+    officialRef: 'CED Topic 4.2 (Graph a single-price monopoly, determine price and quantity, and identify deadweight loss)',
     status: 'ready',
     graphModelId: 'monopoly-single-price',
     examWeight: '15–22%',
@@ -572,7 +572,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '剖析垄断厂商按每位消费者的最大支付意愿逐一收费：MR 与需求曲线完全重合，消费者剩余被完全转化为垄断利润，但产出达到社会有效水平（DWL 降为零）。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 4.3 / LO 4.3.A (Analyze the welfare and output effects of perfect price discrimination)',
+    officialRef: 'CED Topic 4.3 (Analyze the welfare and output effects of perfect price discrimination)',
     status: 'ready',
     graphModelId: 'monopoly-price-discrimination',
     examWeight: '15–22%',
@@ -603,7 +603,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '分析自由进出和差异化产品市场。展示短期经济利润吸引新厂商涌入，使个别企业需求线左移至与 ATC 相切，达到长期零利润并产生过剩生产能力。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 4.4 / LO 4.4.A (Illustrate short-run and long-run equilibrium and excess capacity in monopolistic competition)',
+    officialRef: 'CED Topic 4.4 (Illustrate short-run and long-run equilibrium and excess capacity in monopolistic competition)',
     status: 'ready',
     graphModelId: 'monopolistic-competition',
     examWeight: '15–22%',
@@ -636,7 +636,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '交互式 2x2 经典博弈论收益矩阵。动态计算双方的占优策略、识别纳什均衡点，并对比卡特尔合谋与非合作纳什均衡之间的福利差异。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 4.5 / LO 4.5.A (Solve a payoff matrix to identify dominant strategies and Nash equilibria)',
+    officialRef: 'CED Topic 4.5 (Solve a payoff matrix to identify dominant strategies and Nash equilibria)',
     status: 'ready',
     graphModelId: 'oligopoly-game-theory',
     examWeight: '15–22%',
@@ -671,7 +671,7 @@ export const AP_TOPICS: APTopic[] = [
       zh: '要素市场双图联动模型：劳动力总市场供求决定均衡工资率（W*），个别企业面对水平的边际要素成本线（MFC/MRC），按照 MRP = MRC 原则确定最优雇佣人数。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 5.3 / LO 5.3.A (Determine the profit-maximizing quantity of labor hired by a competitive firm)',
+    officialRef: 'CED Topic 5.3 (Determine the profit-maximizing quantity of labor hired by a competitive firm)',
     status: 'ready',
     graphModelId: 'factor-market-competitive',
     examWeight: '10–13%',
@@ -700,11 +700,11 @@ export const AP_TOPICS: APTopic[] = [
       zh: 'MFC 位于劳动力供给曲线之上、工资被压低与雇佣不足'
     },
     description: {
-      en: 'Models a single buyer of labor (monopsony). Because hiring additional workers requires raising wages for all workers, MFC lies above Labor Supply, leading to underemployment (Qm < Qc) and wage exploitation (Wm < Wc).',
-      zh: '构建劳动力市场单一买家模型。由于增聘工人必须给现有所有工人加薪，MFC 陡峭地位于劳动供给曲线之上，导致雇佣量与工资率均低于完全竞争水平。'
+      en: 'Models a single buyer of labor (monopsony). Because hiring additional workers requires raising wages for all workers, MFC lies above Labor Supply, leading to underemployment (Lm < Lc) and wage exploitation (Wm < Wc).',
+      zh: '构建劳动力市场单一买家模型。由于增聘工人必须给现有所有工人加薪，MFC 陡峭地位于劳动供给曲线之上，导致雇佣量与工资率均低于完全竞争水平（Lm < Lc，Wm < Wc）。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 5.4 / LO 5.4.A (Graph a monopsonistic labor market and determine wage and employment)',
+    officialRef: 'CED Topic 5.4 (Graph a monopsonistic labor market and determine wage and employment)',
     status: 'ready',
     graphModelId: 'monopsony-factor-market',
     examWeight: '10–13%',
@@ -741,10 +741,10 @@ export const AP_TOPICS: APTopic[] = [
       zh: '分析负外部性（如污染）：边际社会成本（MSC）超过边际私人成本（MPC）。揭示自由市场过度生产，并演示征收等于边际外部成本的单位庇古税如何恢复配置效率。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 6.2 / LO 6.2.A (Graph negative externalities and calculate corrective per-unit taxes)',
+    officialRef: 'CED Topic 6.2 (Graph negative externalities and calculate corrective per-unit taxes)',
     status: 'ready',
     graphModelId: 'negative-externalities',
-    examWeight: '8–12%',
+    examWeight: '8–13%',
     keywords: ['Negative Externality', 'MSC', 'MPC', 'Pigouvian Tax', 'Deadweight Loss', 'Pollution'],
     keyTerms: [
       { en: 'Marginal Social Cost (MSC)', zh: '边际社会成本（MSC）' },
@@ -771,14 +771,14 @@ export const AP_TOPICS: APTopic[] = [
       zh: 'MSB > MPB、市场生产不足与纠正性补贴调节'
     },
     description: {
-      en: 'Examines positive consumption/production externalities (e.g., vaccines, education) where Marginal Social Benefit exceeds Marginal Private Benefit. Illustrates free-market underproduction and corrective per-unit subsidies.',
-      zh: '剖析正面外部性（如疫苗接种、教育）：边际社会收益（MSB）高于边际私人收益（MPB）。展示自由市场生产不足的无谓损失，以及政府单位补贴如何消除效率损失。'
+      en: 'Examines positive consumption externalities (e.g., vaccines, education) where Marginal Social Benefit exceeds Marginal Private Benefit (MSB > MPB), and positive production externalities where Marginal Private Cost exceeds Marginal Social Cost (MPC > MSC). Illustrates free-market underproduction and corrective per-unit subsidies.',
+      zh: '剖析正面消费外部性（如疫苗接种、教育，MSB > MPB）与正面生产外部性（MPC > MSC）。展示自由市场生产不足的无谓损失，以及政府单位补贴如何消除效率损失。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 6.2 / LO 6.2.A (Graph positive externalities and calculate corrective per-unit subsidies)',
+    officialRef: 'CED Topic 6.2 (Graph positive externalities and calculate corrective per-unit subsidies)',
     status: 'ready',
     graphModelId: 'positive-externalities',
-    examWeight: '8–12%',
+    examWeight: '8–13%',
     keywords: ['Positive Externality', 'MSB', 'MPB', 'Pigouvian Subsidy', 'Underproduction'],
     keyTerms: [
       { en: 'Marginal Social Benefit (MSB)', zh: '边际社会收益（MSB）' },
@@ -808,10 +808,10 @@ export const AP_TOPICS: APTopic[] = [
       zh: '鲜明对比私人物品需求的水平求和与非竞争性公共物品需求的垂直求和（MSB = MB₁ + MB₂）。直观剖析搭便车导致的私人市场失灵，以及政府最优供给量（MSB = MC）的确定。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 6.3 / LO 6.3.A (Explain the characteristics of public goods and determine optimal provision)',
+    officialRef: 'CED Topic 6.3 (Explain the characteristics of public goods and determine optimal provision)',
     status: 'ready',
     graphModelId: 'public-goods-provision',
-    examWeight: '8–12%',
+    examWeight: '8–13%',
     keywords: ['Public Goods', 'Non-Rival', 'Non-Excludable', 'Free Rider', 'Vertical Summation', 'MSB=MC'],
     keyTerms: [
       { en: 'Public Good', zh: '公共物品' },
@@ -843,10 +843,10 @@ export const AP_TOPICS: APTopic[] = [
       zh: '绘制人口累计百分比与收入累计百分比。45度完全平等线与洛伦兹曲线之间的面积 A 除以总面积 (A + B) 即为基尼系数，直观展示税收政策对收入差距的调节作用。'
     },
     scope: 'core',
-    officialRef: 'CED Topic 6.5 / LO 6.5.A (Interpret the Lorenz curve and explain changes in the Gini coefficient)',
+    officialRef: 'CED Topic 6.5 (Interpret the Lorenz curve and explain changes in the Gini coefficient)',
     status: 'ready',
     graphModelId: 'lorenz-curve-gini',
-    examWeight: '8–12%',
+    examWeight: '8–13%',
     keywords: ['Lorenz Curve', 'Gini Coefficient', 'Income Inequality', 'Redistribution'],
     keyTerms: [
       { en: 'Lorenz Curve', zh: '洛伦兹曲线' },
@@ -875,8 +875,8 @@ export const AP_TOPICS: APTopic[] = [
       zh: '边际替代率（MRS）与切点最优消费者均衡'
     },
     description: {
-      en: 'Advanced consumer theory extension: models convex indifference curves tangent to the linear budget line where MRS equals the price ratio (Px/Py). Includes income and substitution effects.',
-      zh: '高级微观消费者理论拓展：建模凸向原点的无差异曲线与预算约束线相切的最优点（MRS = Px / Py），直观分解收入效应与替代效应。'
+      en: 'Advanced consumer theory extension: models convex indifference curves tangent to the linear budget line where MRS equals the price ratio (Px/Py). Qualitatively illustrates income and substitution effects.',
+      zh: '高级微观消费者理论拓展：建模凸向原点的无差异曲线与预算约束线相切的最优点（MRS = Px / Py），定性说明收入效应与替代效应。'
     },
     scope: 'extension',
     officialRef: 'Advanced Microeconomics Extension (Beyond standard AP Micro CED; frequently taught in honors economics)',

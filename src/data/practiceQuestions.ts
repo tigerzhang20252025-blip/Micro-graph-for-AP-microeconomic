@@ -72,8 +72,8 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     ],
     correctOptionId: 'A',
     overallExplanation: {
-      en: 'Opportunity Cost = What is Given Up / What is Gained. Here: ΔWind Turbines / ΔSolar Panels = 15 / 10 = 1.5 Wind Turbines per Solar Panel.',
-      zh: '机会成本公式 = 牺牲放弃的产量 / 增加获得的产量。本题为：Δ风机 / Δ太阳能板 = 15 / 10 = 1.5 台风机/板。'
+      en: 'Opportunity Cost = What is Given Up / What is Gained. Here: |ΔWind Turbines / ΔSolar Panels| = 15 / 10 = 1.5 Wind Turbines per Solar Panel.',
+      zh: '机会成本公式 = 牺牲放弃的产量 / 增加获得的产量。本题为：|Δ风机 / Δ太阳能板| = 15 / 10 = 1.5 台风机/板。'
     },
     commonMistakeAlert: {
       en: 'Always read whether the question asks for TOTAL opportunity cost or PER-UNIT opportunity cost!',
@@ -143,10 +143,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: { en: 'Consume more Tacos and fewer Smoothies.', zh: '增加购买卷饼，减少购买果昔。' },
+        text: { en: 'Maintain the current bundle because total utility is already maximized.', zh: '保持当前组合不变，因为总效用已最大化。' },
         explanation: {
-          en: 'Correct! Calculate MU/P: For Tacos, MU/P = 15 / 3 = 5 utils/$. For Smoothies, MU/P = 24 / 6 = 4 utils/$. Because Tacos provide higher utility per dollar (5 > 4), shifting spending toward Tacos increases total satisfaction.',
-          zh: '回答正确！计算每美元边际效用 MU/P：卷饼 MU/P = 15 / 3 = 5 效用/美元；果昔 MU/P = 24 / 6 = 4 效用/美元。因为花在卷饼上的最后一美元更划算（5 > 4），增购卷饼减购果昔必能提升总效用。'
+          en: 'Incorrect. Total utility is maximized only when MU_T / P_T = MU_S / P_S. Here 5 ≠ 4, so reallocating spending increases utility.',
+          zh: '错误。效用最大化必须满足 MU_T / P_T = MU_S / P_S。当前 5 ≠ 4，重新调整分配必然增进福利。'
         }
       },
       {
@@ -159,10 +159,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
       },
       {
         id: 'C',
-        text: { en: 'Maintain the current bundle because total utility is already maximized.', zh: '保持当前组合不变，因为总效用已最大化。' },
+        text: { en: 'Consume more Tacos and fewer Smoothies.', zh: '增加购买卷饼，减少购买果昔。' },
         explanation: {
-          en: 'Incorrect. Total utility is maximized only when MU_T / P_T = MU_S / P_S. Here 5 ≠ 4, so reallocating spending increases utility.',
-          zh: '错误。效用最大化必须满足 MU_T / P_T = MU_S / P_S。当前 5 ≠ 4，重新调整分配必然增进福利。'
+          en: 'Correct! Calculate MU/P: For Tacos, MU/P = 15 / 3 = 5 utils/$. For Smoothies, MU/P = 24 / 6 = 4 utils/$. Because Tacos provide higher utility per dollar (5 > 4), shifting spending toward Tacos increases total satisfaction.',
+          zh: '回答正确！计算每美元边际效用 MU/P：卷饼 MU/P = 15 / 3 = 5 效用/美元；果昔 MU/P = 24 / 6 = 4 效用/美元。因为花在卷饼上的最后一美元更划算（5 > 4），增购卷饼减购果昔必能提升总效用。'
         }
       },
       {
@@ -174,7 +174,7 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'C',
     overallExplanation: {
       en: 'The Equi-Marginal Rule dictates: If MU_x / P_x > MU_y / P_y, the consumer should increase consumption of Good X and decrease consumption of Good Y until ratios equalize.',
       zh: '等边际法则黄金定律：若 MU_x / P_x > MU_y / P_y，消费者应多买 X、少买 Y，直至两者的每美元边际效用相等。'
@@ -197,10 +197,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: { en: 'Demand is price elastic (|PED| > 1).', zh: '需求富有价格弹性（|PED| > 1）。' },
+        text: { en: 'Cross-price elasticity is negative.', zh: '交叉价格弹性为负。' },
         explanation: {
-          en: 'Correct! By the Total Revenue Test, when Price falls (P ↓) and Total Revenue rises (TR ↑), the percentage quantity gain outweighs the price cut (%ΔQ > %ΔP), proving demand is elastic.',
-          zh: '回答正确！根据总收益测试法（Total Revenue Test）：当价格下降（P↓）而总收益增加（TR↑）时，说明数量扩张的百分比大于降价的百分比（%ΔQ > %ΔP），需求富有弹性。'
+          en: 'Incorrect. The question concerns own-price elasticity of demand, not cross-price responses to other goods.',
+          zh: '错误。本题考察自身价格弹性，与其它商品的交叉价格弹性无关。'
         }
       },
       {
@@ -215,20 +215,20 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
         id: 'C',
         text: { en: 'Demand is unit elastic (|PED| = 1).', zh: '需求为单位弹性（|PED| = 1）。' },
         explanation: {
-          en: 'Incorrect. Under unit elastic demand, price cuts leave Total Revenue completely unchanged.',
-          zh: '错误。在单位弹性下，价格变动完全不改变总收益（TR 保持不变）。'
+          en: 'Incorrect. Under infinitesimal unit-elastic demand (or using the midpoint formula across a finite change), price cuts leave Total Revenue unchanged.',
+          zh: '错误。在无穷小单位弹性变动（或按中点弧弹性计算的有限变动）下，降价不会改变总收益（TR 保持不变）。'
         }
       },
       {
         id: 'D',
-        text: { en: 'Cross-price elasticity is negative.', zh: '交叉价格弹性为负。' },
+        text: { en: 'Demand is price elastic (|PED| > 1).', zh: '需求富有价格弹性（|PED| > 1）。' },
         explanation: {
-          en: 'Incorrect. The question concerns own-price elasticity of demand, not cross-price responses to other goods.',
-          zh: '错误。本题考察自身价格弹性，与其它商品的交叉价格弹性无关。'
+          en: 'Correct! By the Total Revenue Test, when Price falls (P ↓) and Total Revenue rises (TR ↑), the percentage quantity gain outweighs the price cut (|%ΔQ| > |%ΔP|), proving demand is elastic.',
+          zh: '回答正确！根据总收益测试法（Total Revenue Test）：当价格下降（P↓）而总收益增加（TR↑）时，说明数量扩张的百分比大于降价的百分比（|%ΔQ| > |%ΔP|），需求富有弹性。'
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'D',
     overallExplanation: {
       en: 'Total Revenue Test Rule: In the elastic region (|PED| > 1), Price and Total Revenue move in OPPOSITE directions. In the inelastic region (|PED| < 1), Price and Total Revenue move in the SAME direction.',
       zh: '总收益测试黄金法则：富有弹性区间（|PED| > 1），P 与 TR 反向变动；缺乏弹性区间（|PED| < 1），P 与 TR 同向变动。'
@@ -247,18 +247,18 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: { en: 'Buyers bear 100% of the tax burden; market price rises by the full $10.', zh: '买方承担 100% 全部税负；市场售价恰好完整上涨 $10。' },
-        explanation: {
-          en: 'Correct! When demand is perfectly inelastic (|PED| = 0), buyers are entirely unresponsive to price changes. Sellers pass the entire $10 tax forward to consumers with zero quantity contraction and zero deadweight loss!',
-          zh: '回答正确！当需求完全缺乏弹性（|PED| = 0）时，买方对价格变化完全无法做出替代规避。销售方能够将 $10 税款完全转嫁给消费者，销售量不缩水且无死重损失！'
-        }
-      },
-      {
-        id: 'B',
         text: { en: 'Sellers bear 100% of the tax burden because the statutory tax is placed on them.', zh: '卖方承担 100% 全部税负，因为法定纳税人是销售方。' },
         explanation: {
           en: 'Incorrect. Statutory incidence (who writes the check to the government) NEVER determines economic tax incidence (who actually pays after price adjustments).',
           zh: '错误。法定纳税人（谁向国税局汇款）绝不决定经济上的实质税负归宿（税后价格调整后的实际负担）。'
+        }
+      },
+      {
+        id: 'B',
+        text: { en: 'Buyers bear 100% of the tax burden; market price rises by the full $10.', zh: '买方承担 100% 全部税负；市场售价恰好完整上涨 $10。' },
+        explanation: {
+          en: 'Correct! When demand is perfectly inelastic (|PED| = 0), buyers are entirely unresponsive to price changes. Sellers pass the entire $10 tax forward to consumers with zero quantity contraction and zero deadweight loss!',
+          zh: '回答正确！当需求完全缺乏弹性（|PED| = 0）时，买方对价格变化完全无法做出替代规避。销售方能够将 $10 税款完全转嫁给消费者，销售量不缩水且无死重损失！'
         }
       },
       {
@@ -278,7 +278,7 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'B',
     overallExplanation: {
       en: 'Tax Incidence Rule: The more inelastic side of the market always bears the larger burden of an excise tax. When demand is perfectly inelastic, consumers bear 100% of the tax.',
       zh: '税负归宿黄金法则：市场上弹性越小（越缺乏弹性、替代手段越少）的一方，承担的实质税收负担比例越大。完全无弹性方承担 100% 税负。'
@@ -354,10 +354,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: { en: 'Continue producing in the short run to minimize economic losses.', zh: '在短期内继续生产，以实现损失最小化。' },
+        text: { en: 'Raise its product price to $22 to eliminate losses.', zh: '将产品售价提高至 $22，以彻底消除亏损。' },
         explanation: {
-          en: 'Correct! Because Price ($18) is greater than AVC ($15), the firm earns operating revenue that fully covers all variable costs and contributes $3 per unit toward paying its unavoidable fixed costs. Shutting down would result in losing all fixed costs!',
-          zh: '回答正确！因为售价（$18）高于平均可变成本（$15），企业获得的销售收入不仅能完全覆盖所有可变成本，还能每件额外拿出 $3 冲抵不可避免的固定成本。若停产则需承担全部固定成本亏损！'
+          en: 'Incorrect. A perfectly competitive firm is a price taker; raising its price would drop its sales to zero immediately.',
+          zh: '错误。完全竞争厂商是价格接受者，单方面涨价会导致顾客瞬间全部流失，销量归零。'
         }
       },
       {
@@ -370,10 +370,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
       },
       {
         id: 'C',
-        text: { en: 'Raise its product price to $22 to eliminate losses.', zh: '将产品售价提高至 $22，以彻底消除亏损。' },
+        text: { en: 'Continue producing in the short run to minimize economic losses.', zh: '在短期内继续生产，以实现损失最小化。' },
         explanation: {
-          en: 'Incorrect. A perfectly competitive firm is a price taker; raising its price would drop its sales to zero immediately.',
-          zh: '错误。完全竞争厂商是价格接受者，单方面涨价会导致顾客瞬间全部流失，销量归零。'
+          en: 'Correct! Because Price ($18) is greater than AVC ($15), the firm earns operating revenue that fully covers all variable costs and contributes $3 per unit toward paying its unavoidable fixed costs. Shutting down would result in losing all fixed costs!',
+          zh: '回答正确！因为售价（$18）高于平均可变成本（$15），企业获得的销售收入不仅能完全覆盖所有可变成本，还能每件额外拿出 $3 冲抵不可避免的固定成本。若停产则需承担全部固定成本亏损！'
         }
       },
       {
@@ -385,10 +385,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'C',
     overallExplanation: {
-      en: 'The Short-Run Shutdown Rule: If P ≥ AVC, produce where MR = MC (Loss Minimization). If P < AVC, shut down immediately (Q = 0, Loss = Total Fixed Cost).',
-      zh: '短期停产法则：若 P ≥ AVC，在 MR = MC 处继续生产（亏损最小化）；若 P < AVC，必须立即停产（Q = 0，亏损限定为固定成本）。'
+      en: 'The Short-Run Shutdown Rule: If P > ATC, earn economic profit at MR = MC; if AVC < P < ATC, produce at MR = MC to minimize losses; at P = AVC, indifferent; if P < AVC, shut down immediately (Q = 0, Loss = Total Fixed Cost).',
+      zh: '短期停产法则：若 P > ATC，按 MR = MC 盈利生产；若 AVC < P < ATC，按 MR = MC 亏损最小化；若 P = AVC，停产与否无差异；若 P < AVC，立即停产（Q = 0，亏损 = 固定成本）。'
     }
   },
   {
@@ -404,13 +404,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: {
-          en: 'New firms enter the market, shifting market supply rightward, driving price down until firms earn zero economic profit (P = min ATC).',
-          zh: '新企业受利润吸引相继涌入，市场供给曲线向右平移，拉低市场价格直至所有企业经济利润归零（P = min ATC）。'
-        },
+        text: { en: 'Market price rises further as industry output expands.', zh: '随着行业产量扩张，市场价格进一步上涨。' },
         explanation: {
-          en: 'Correct! Free entry allows new competitors to enter whenever P > ATC. Industry supply expands rightward, depressing market price until economic profit is eliminated.',
-          zh: '回答正确！完全竞争市场的自由进入壁垒为零。超额利润吸引新企业进入，全行业供给曲线右移，压低市场出清价格直至经济利润归零。'
+          en: 'Incorrect. An increase in market supply lowers the equilibrium price.',
+          zh: '错误。市场供给增加必然压低均衡价格。'
         }
       },
       {
@@ -431,14 +428,17 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
       },
       {
         id: 'D',
-        text: { en: 'Market price rises further as industry output expands.', zh: '随着行业产量扩张，市场价格进一步上涨。' },
+        text: {
+          en: 'New firms enter the market, shifting market supply rightward, driving price down until firms earn zero economic profit (P = min ATC).',
+          zh: '新企业受利润吸引相继涌入，市场供给曲线向右平移，拉低市场价格直至所有企业经济利润归零（P = min ATC）。'
+        },
         explanation: {
-          en: 'Incorrect. An increase in market supply lowers the equilibrium price.',
-          zh: '错误。市场供给增加必然压低均衡价格。'
+          en: 'Correct! Free entry allows new competitors to enter whenever P > ATC. Industry supply expands rightward, depressing market price until economic profit is eliminated.',
+          zh: '回答正确！完全竞争市场的自由进入壁垒为零。超额利润吸引新企业进入，全行业供给曲线右移，压低市场出清价格直至经济利润归零。'
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'D',
     overallExplanation: {
       en: 'Long-Run Perfect Competition Rule: Free entry and exit guarantee that all firms earn zero economic profit (Normal Profit) in the long run where P = MR = MC = min ATC.',
       zh: '完全竞争长期均衡铁律：自由进出机制确保所有企业在长期只能赚取零经济利润（正常利润），均衡点满足 P = MR = MC = min ATC。'
@@ -461,18 +461,18 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: { en: 'Increase output and lower the price.', zh: '增加产量，并降低销售价格。' },
-        explanation: {
-          en: 'Correct! Because MR > MC ($20 > $12), producing an additional unit adds more to revenue than to cost, increasing total profit. To sell a higher quantity on a downward-sloping demand curve, the firm must lower its price.',
-          zh: '回答正确！因为 MR > MC（$20 > $12），增产多卖能增加净利润。在向下倾斜的需求曲线上，为了多卖产品，厂商必须顺着需求线下调售价。'
-        }
-      },
-      {
-        id: 'B',
         text: { en: 'Decrease output and raise the price.', zh: '减少产量，并提高销售价格。' },
         explanation: {
           en: 'Incorrect. Decreasing output is appropriate when MC > MR, not when MR > MC.',
           zh: '错误。只有在边际成本高于边际收益（MC > MR）时才应减产。'
+        }
+      },
+      {
+        id: 'B',
+        text: { en: 'Increase output and lower the price.', zh: '增加产量，并降低销售价格。' },
+        explanation: {
+          en: 'Correct! Because MR > MC ($20 > $12), producing an additional unit adds more to revenue than to cost, increasing total profit. To sell a higher quantity on a downward-sloping demand curve, the firm must lower its price.',
+          zh: '回答正确！因为 MR > MC（$20 > $12），增产多卖能增加净利润。在向下倾斜的需求曲线上，为了多卖产品，厂商必须顺着需求线下调售价。'
         }
       },
       {
@@ -492,7 +492,7 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'B',
     overallExplanation: {
       en: 'The Golden Rule of Profit Maximization: If MR > MC, expand output. If MR < MC, cut output. The monopolist stops where MR = MC, then projects vertically up to the Demand curve to set price.',
       zh: '利润最大化黄金法则：若 MR > MC，扩大产量；若 MR < MC，收缩产量。在 MR = MC 处锁定最优产量后，向上投影至需求曲线（Demand）确定售价。'
@@ -511,13 +511,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: {
-          en: 'Nash Equilibrium is (Low, Low); it is a Prisoner\'s Dilemma because individual rational self-interest leads to an outcome that is worse for both than mutual cooperation.',
-          zh: '纳什均衡是（低价，低价）；之所以是囚徒困境，是因为双方个体理性的占优选择导致了整体收益劣于互信合作的非最优结果。'
-        },
+        text: { en: 'There is no Nash Equilibrium because payoff matrices cannot be solved simultaneously.', zh: '不存在纳什均衡，因为同时博弈收益矩阵无法求解。' },
         explanation: {
-          en: 'Correct! Because Low Price dominates for both, neither firm can unilaterally improve by switching. The Nash equilibrium is (Low, Low) with payoffs ($25, $25), which is strictly inferior to collusive (High, High) payoffs ($50, $50).',
-          zh: '回答正确！由于低价是双方的占优策略，任何一方单方面改选都不会变好。纳什均衡点为（低价，低价，各赚 $25），严格劣于双方互信合谋的（高价，高价，各赚 $50）。'
+          en: 'Incorrect. A dominant strategy equilibrium is always a pure Nash Equilibrium.',
+          zh: '错误。由占优策略组成的决策组合必然是纯策略纳什均衡。'
         }
       },
       {
@@ -530,10 +527,13 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
       },
       {
         id: 'C',
-        text: { en: 'There is no Nash Equilibrium because payoff matrices cannot be solved simultaneously.', zh: '不存在纳什均衡，因为同时博弈收益矩阵无法求解。' },
+        text: {
+          en: 'Nash Equilibrium is (Low, Low); it is a Prisoner\'s Dilemma because individual rational self-interest leads to an outcome that is worse for both than mutual cooperation.',
+          zh: '纳什均衡是（低价，低价）；之所以是囚徒困境，是因为双方个体理性的占优选择导致了整体收益劣于互信合作的非最优结果。'
+        },
         explanation: {
-          en: 'Incorrect. A dominant strategy equilibrium is always a pure Nash Equilibrium.',
-          zh: '错误。由占优策略组成的决策组合必然是纯策略纳什均衡。'
+          en: 'Correct! Because Low Price dominates for both, neither firm can unilaterally improve by switching. The Nash equilibrium is (Low, Low) with payoffs ($25, $25), which is strictly inferior to collusive (High, High) payoffs ($50, $50).',
+          zh: '回答正确！由于低价是双方的占优策略，任何一方单方面改选都不会变好。纳什均衡点为（低价，低价，各赚 $25），严格劣于双方互信合谋的（高价，高价，各赚 $50）。'
         }
       },
       {
@@ -545,7 +545,7 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'C',
     overallExplanation: {
       en: 'A Prisoner\'s Dilemma occurs when dominant strategies compel both players to an uncooperative Nash Equilibrium that leaves both worse off than if they cooperated.',
       zh: '囚徒困境的本质：占优策略驱使双方走向非合作纳什均衡，导致双输结局（严格劣于双方互利合谋的福利水平）。'
@@ -594,8 +594,8 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
         id: 'D',
         text: { en: 'Only if the firm can price discriminate in the labor market.', zh: '只有在企业能在劳动力市场实施价格歧视时才应雇佣。' },
         explanation: {
-          en: 'Incorrect. A wage taker in a competitive factor market can hire all workers at the going wage rate.',
-          zh: '错误。完全竞争要素市场中的厂商是工资接受者，无需也不可能实行工资歧视。'
+          en: 'Incorrect. A wage taker in a competitive factor market can hire all the workers it wants to hire at the going wage rate.',
+          zh: '错误。完全竞争要素市场中的厂商是工资接受者，可按市场现行工资雇佣所需的全部工人，无需也不可能实行工资歧视。'
         }
       }
     ],
@@ -622,21 +622,18 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: {
-          en: 'The market overproduces electricity because Marginal Social Cost exceeds Marginal Private Cost (MSC > MPC).',
-          zh: '自由市场过度生产电力，因为边际社会成本超过了边际私人成本（MSC > MPC）。'
-        },
+        text: { en: 'Allocative efficiency can be restored by granting a per-unit subsidy to power producers.', zh: '通过向发电厂发放从量单位财政补贴，能够恢复社会配置效率。' },
         explanation: {
-          en: 'Correct! Burning coal generates pollution (negative production externality). Because polluters ignore the external damage inflicted on society, MSC > MPC, leading the free market to overproduce relative to the socially optimal quantity (Q_m > Q_opt).',
-          zh: '回答正确！燃煤排放废气属于生产负外部性。由于企业无需承担污染损害赔偿，导致社会边际成本大于私人边际成本（MSC > MPC），自由市场过度生产（Qm > Q_opt）。'
+          en: 'Incorrect. Subsidizing a polluting firm would lower its costs further, worsening overproduction and environmental damage.',
+          zh: '错误。补贴污染企业会进一步压低其成本，使过度生产和环境破坏变本加厉。'
         }
       },
       {
         id: 'B',
         text: { en: 'The market underproduces electricity because marginal private benefit exceeds marginal social benefit.', zh: '自由市场电力生产不足，因为私人收益大于社会收益。' },
         explanation: {
-          en: 'Incorrect. Underproduction characterizes positive externalities, not negative externalities.',
-          zh: '错误。生产不足是正面外部性的特征，负外部性表现为过度生产。'
+          en: 'Incorrect. MPB > MSB describes a negative consumption externality (which causes overproduction, not underproduction); underproduction characterizes positive externalities (MSB > MPB).',
+          zh: '错误。MPB > MSB 属于消费负外部性，同样导致过度生产而非生产不足；生产不足是正外部性（MSB > MPB）的特征。'
         }
       },
       {
@@ -649,14 +646,17 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
       },
       {
         id: 'D',
-        text: { en: 'Allocative efficiency can be restored by granting a per-unit subsidy to power producers.', zh: '通过向发电厂发放从量单位财政补贴，能够恢复社会配置效率。' },
+        text: {
+          en: 'The market overproduces electricity because Marginal Social Cost exceeds Marginal Private Cost (MSC > MPC).',
+          zh: '自由市场过度生产电力，因为边际社会成本超过了边际私人成本（MSC > MPC）。'
+        },
         explanation: {
-          en: 'Incorrect. Subsidizing a polluting firm would lower its costs further, worsening overproduction and environmental damage.',
-          zh: '错误。补贴污染企业会进一步压低其成本，使过度生产和环境破坏变本加厉。'
+          en: 'Correct! Burning coal generates pollution (negative production externality). Because polluters ignore the external damage inflicted on society, MSC > MPC, leading the free market to overproduce relative to the socially optimal quantity (Q_m > Q_opt).',
+          zh: '回答正确！燃煤排放废气属于生产负外部性。由于企业无需承担污染损害赔偿，导致社会边际成本大于私人边际成本（MSC > MPC），自由市场过度生产（Qm > Q_opt）。'
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'D',
     overallExplanation: {
       en: 'Negative Externalities Summary: MSC = MPC + MEC. Because MSC > MPC, the free market overproduces (Qm > Q_opt), creating a DWL triangle pointing left toward Q_opt. Corrective remedy is a Pigouvian tax: T = MEC.',
       zh: '负外部性核心总结：MSC = MPC + MEC。因 MSC > MPC，自由市场必定过度生产（Qm > Q_opt），DWL 三角形尖端向左指向社会最优量。纠正药方为征收庇古税：T = MEC。'
@@ -675,13 +675,10 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'A',
-        text: {
-          en: 'The Lorenz curve bows closer toward the 45-degree line of perfect equality, and the Gini coefficient decreases.',
-          zh: '洛伦兹曲线向 45 度完全平等线靠拢内收，基尼系数显著下降。'
-        },
+        text: { en: 'The Gini coefficient approaches 1.0.', zh: '基尼系数向 1.0 极限逼近。' },
         explanation: {
-          en: 'Correct! Progressive taxation and transfers compress income inequality. The Lorenz curve moves inward closer to the 45° diagonal line, shrinking Area A and reducing the Gini ratio A / (A + B).',
-          zh: '回答正确！累进税收与转移支付缩小了贫富收入差距。洛伦兹曲线向 45 度绝对平等对角线内收，面积 A 缩小，基尼系数 A / (A + B) 随之下降。'
+          en: 'Incorrect. A Gini of 1.0 indicates maximum possible inequality (one person owns all income).',
+          zh: '错误。基尼系数为 1.0 代表绝对不平等（一人独吞全社会所有收入）。'
         }
       },
       {
@@ -702,17 +699,20 @@ export const PRACTICE_QUESTIONS: PracticeQuestion[] = [
       },
       {
         id: 'D',
-        text: { en: 'The Gini coefficient approaches 1.0.', zh: '基尼系数向 1.0 极限逼近。' },
+        text: {
+          en: 'The Lorenz curve bows closer toward the 45-degree line of perfect equality, and the Gini coefficient decreases.',
+          zh: '洛伦兹曲线向 45 度完全平等线靠拢内收，基尼系数显著下降。'
+        },
         explanation: {
-          en: 'Incorrect. A Gini of 1.0 indicates maximum possible inequality (one person owns all income).',
-          zh: '错误。基尼系数为 1.0 代表绝对不平等（一人独吞全社会所有收入）。'
+          en: 'Correct! Progressive taxation and transfers compress income inequality. The Lorenz curve moves inward closer to the 45° diagonal line, shrinking Area A and reducing the Gini ratio A / (A + B).',
+          zh: '回答正确！累进税收与转移支付缩小了贫富收入差距。洛伦兹曲线向 45 度绝对平等对角线内收，面积 A 缩小，基尼系数 A / (A + B) 随之下降。'
         }
       }
     ],
-    correctOptionId: 'A',
+    correctOptionId: 'D',
     overallExplanation: {
-      en: 'Gini Coefficient Rule: Gini = Area A / 0.5. Policies that equalize income shift the Lorenz curve closer to the 45° line, reducing Area A and driving the Gini coefficient toward 0.',
-      zh: '基尼系数法则：基尼系数 = 面积 A / 0.5。促使收入均等化的政策推动洛伦兹曲线贴近 45 度线，使面积 A 缩小，将基尼系数拉向 0。'
+      en: 'Gini Coefficient Rule: Gini = Area A / (Area A + Area B) = Area A / 0.5 (on a [0, 1] scale; on a 0–100% chart, A + B = 5,000). Policies that equalize income shift the Lorenz curve closer to the 45° line, reducing Area A and driving the Gini coefficient toward 0.',
+      zh: '基尼系数法则：基尼系数 = 面积 A / (面积 A + 面积 B) = 面积 A / 0.5（按 0–1 单位正方形坐标；若用 0–100% 坐标则 A + B = 5,000）。促使收入均等化的政策推动洛伦兹曲线贴近 45 度线，使面积 A 缩小，将基尼系数拉向 0。'
     }
   }
 ];

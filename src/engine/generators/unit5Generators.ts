@@ -1,5 +1,5 @@
 import { PracticeQuestion } from '../../data/practiceQuestions';
-import { randomInt, randomChoice, buildFourOptions } from './helper';
+import { randomChoice, buildFourOptions, nextQuestionId } from './helper';
 
 export function generateFactorMarketHiringQuestion(): PracticeQuestion {
   const ordinal = (n: number): string => {
@@ -50,12 +50,12 @@ export function generateFactorMarketHiringQuestion(): PracticeQuestion {
       },
       {
         text: {
-          en: `Hire 6 workers to maximize the total physical volume of goods produced`,
-          zh: `雇佣全部 6 名工人，以追求总产出数量的最大化`
+          en: `Hire ${adjWorkers + 1} workers to maximize the total physical volume of goods produced`,
+          zh: `雇佣 ${adjWorkers + 1} 名工人，以追求总产出数量的最大化`
         },
         explanation: {
-          en: `Incorrect. For workers beyond ${adjWorkers}, their MRP is less than the wage ($${wage}), which would cause net losses.`,
-          zh: `错误。超过第 ${adjWorkers} 名工人之后，新工人创造的收益低于其工资（MRP < Wage），多招会导致利润净亏损。`
+          en: `Incorrect. For worker ${adjWorkers + 1}, MRP ($${productPrice * Math.max(1, targetMP - 2)}) is less than the wage ($${wage}), which would reduce total profit.`,
+          zh: `错误。第 ${adjWorkers + 1} 名工人创造的边际收益（$${productPrice * Math.max(1, targetMP - 2)}）低于其工资（$${wage}），多招会使总利润减少。`
         }
       },
       {
@@ -72,7 +72,7 @@ export function generateFactorMarketHiringQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-factor-hiring-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-factor-hiring'),
     unit: 5,
     topicCode: '5.3',
     topicId: 'factor-market-competitive',
@@ -86,17 +86,24 @@ export function generateFactorMarketHiringQuestion(): PracticeQuestion {
     correctOptionId,
     overallExplanation: {
       en: `Hiring Rule: Hire as long as MRP >= MFC (Wage). MRP = Product Price * MP. For worker ${adjWorkers}: MRP = $${productPrice} * ${targetMP} = $${wage} >= $${wage} (Hire). For worker ${adjWorkers + 1}: MRP = $${productPrice} * ${Math.max(1, targetMP - 2)} = $${productPrice * Math.max(1, targetMP - 2)} < $${wage} (Do not hire). Optimal employment is ${adjWorkers} workers.`,
-      zh: `雇佣决策黄金法则：只要 MRP >= MFC（工资率），就应当雇佣。MRP = 产品价格 × 边际产量。第 ${adjWorkers} 人：MRP = $${productPrice} × ${targetMP} = $${wage} >= $${wage}（雇佣）；第 ${adjWorkers + 1} 人：MRP = $${productPrice} × ${Math.max(1, targetMP - 2)} < $${wage}（停止雇佣）。最优雇佣人数为 ${adjWorkers} 人。`
+      zh: `雇佣决策黄金法则：只要 MRP >= MFC（工资率），就应当雇佣。MRP = 产品价格 × 边际产量。第 ${adjWorkers} 人：MRP = $${productPrice} × ${targetMP} = $${wage} >= $${wage}（雇佣）；第 ${adjWorkers + 1} 人：MRP = $${productPrice} × ${Math.max(1, targetMP - 2)} = $${productPrice * Math.max(1, targetMP - 2)} < $${wage}（停止雇佣）。最优雇佣人数为 ${adjWorkers} 人。`
     }
   };
 }
 
 export function generateMonopsonyWageQuestion(): PracticeQuestion {
-  const wageCompetitive = randomChoice([30, 40]);
-  const wageMonopsony = wageCompetitive - 12;
-  const mfcAtQm = wageCompetitive + 10;
-  const qMonopsony = 24;
-  const qCompetitive = 36;
+  // Explicit linear labor supply W(L) = s0 + L, MFC(L) = s0 + 2L, MRP(L) = d0 - L
+  const spec = randomChoice([
+    { s0: 6, d0: 78 },  // Lm=24, Wm=30, MFC=54; Lc=36, Wc=42
+    { s0: 10, d0: 70 }, // Lm=20, Wm=30, MFC=50; Lc=30, Wc=40
+    { s0: 0, d0: 72 }   // Lm=24, Wm=24, MFC=48; Lc=36, Wc=36
+  ]);
+  const { s0, d0 } = spec;
+  const qMonopsony = (d0 - s0) / 3;
+  const wageMonopsony = s0 + qMonopsony;
+  const mfcAtQm = s0 + 2 * qMonopsony;
+  const qCompetitive = (d0 - s0) / 2;
+  const wageCompetitive = s0 + qCompetitive;
 
   const { options, correctOptionId } = buildFourOptions(
     {
@@ -144,15 +151,15 @@ export function generateMonopsonyWageQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-monopsony-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-monopsony'),
     unit: 5,
     topicCode: '5.4',
     topicId: 'monopsony-factor-market',
     isDynamic: true,
     templateId: 'dyn-monopsony-wage-reading',
     prompt: {
-      en: `A single employer in an isolated mining town is a monopsony hiring labor. Its Marginal Factor Cost (MFC) equals Marginal Revenue Product (MRP) at ${qMonopsony} workers. At this quantity, MFC = $${mfcAtQm}, but the Labor Supply curve shows workers will accept $${wageMonopsony}. What quantity of labor and wage will the monopsonist choose?`,
-      zh: `某偏远矿业小镇中仅有一家唯一的雇主（买方垄断雇主）。其边际要素成本（MFC）与边际收益产品（MRP）在雇佣 ${qMonopsony} 名工人时相交。在此雇佣量下，MFC 为 $${mfcAtQm}，而劳动力供给曲线（S_L）显示工人愿意接受的工资为 $${wageMonopsony}。该买方垄断者将选择怎样的雇佣人数与支付工资？`
+      en: `A single employer in an isolated mining town is a monopsony hiring labor. Labor supply is W(L) = ${s0} + L (so MFC = ${s0} + 2L) and labor demand is MRP(L) = ${d0} - L. Marginal Factor Cost equals Marginal Revenue Product at ${qMonopsony} workers (MFC = $${mfcAtQm}), while Labor Supply shows workers accept $${wageMonopsony}. What quantity of labor and wage will the monopsonist choose?`,
+      zh: `某偏远矿业小镇中仅有一家唯一的雇主（买方垄断雇主）。劳动力供给曲线为 W(L) = ${s0} + L（因此 MFC = ${s0} + 2L），边际收益产品曲线为 MRP(L) = ${d0} - L。在雇佣 ${qMonopsony} 名工人时 MFC = MRP = $${mfcAtQm}，而劳动力供给曲线（S_L）显示工人愿意接受的工资为 $${wageMonopsony}。该买方垄断者将选择怎样的雇佣人数与支付工资？`
     },
     options,
     correctOptionId,
@@ -167,11 +174,17 @@ export function generateMonopsonyWageQuestion(): PracticeQuestion {
  * Competitive Labor Market vs Monopsony Comparison (Topic 5.3 / 5.4)
  */
 export function generateMonopsonyVsCompetitiveComparisonQuestion(): PracticeQuestion {
-  const compWage = randomChoice([20, 25, 30]);
-  const compLabor = randomInt(80, 120);
-
-  const monopWage = compWage - randomChoice([5, 8]);
-  const monopLabor = compLabor - randomChoice([25, 35]);
+  // Explicit linear S_L(L) = s0 + s1*L, MFC(L) = s0 + 2*s1*L, MRP(L) = d0 - s1*L
+  const spec = randomChoice([
+    { s0: 10, s1: 0.25, d0: 40 }, // Lc=60, Wc=25; Lm=40, Wm=20
+    { s0: 4, s1: 0.25, d0: 52 },  // Lc=96, Wc=28; Lm=64, Wm=20
+    { s0: 6, s1: 0.2, d0: 36 }    // Lc=75, Wc=21; Lm=50, Wm=16
+  ]);
+  const { s0, s1, d0 } = spec;
+  const compLabor = (d0 - s0) / (2 * s1);
+  const compWage = s0 + s1 * compLabor;
+  const monopLabor = (d0 - s0) / (3 * s1);
+  const monopWage = s0 + s1 * monopLabor;
 
   const { options, correctOptionId } = buildFourOptions(
     {
@@ -219,15 +232,15 @@ export function generateMonopsonyVsCompetitiveComparisonQuestion(): PracticeQues
   );
 
   return {
-    id: `dyn-monop-comp-compare-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-monop-comp-compare'),
     unit: 5,
     topicCode: '5.4',
     topicId: 'monopsony-factor-market',
     isDynamic: true,
     templateId: 'dyn-monopsony-vs-competitive',
     prompt: {
-      en: `Suppose a local healthcare labor market for registered nurses is currently competitive, with equilibrium wage Wc = $${compWage}/hr and employment Lc = ${compLabor} nurses. If a hospital conglomerate buys all local clinics, becoming a single-buyer Monopsony, what happens to nurse employment and wage rates?`,
-      zh: `假定某地区注册护士劳动力市场原为完全竞争市场，均衡时薪 Wc = $${compWage}，雇佣量 Lc = ${compLabor} 人。随后一家大型医疗集团收购了所有诊所，成为该地区唯一的买方垄断雇主（Monopsony）。该市场的护士雇佣数量与实际薪资将发生何种变动？`
+      en: `Suppose a local healthcare labor market for registered nurses has Labor Supply W(L) = ${s0} + ${s1}L and Labor Demand MRP(L) = ${d0} - ${s1}L. When competitive, equilibrium is Wc = $${compWage}/hr and Lc = ${compLabor} nurses. If a hospital conglomerate buys all local clinics and becomes a single-buyer Monopsony (facing MFC = ${s0} + ${2 * s1}L), what happens to nurse employment and wage rates?`,
+      zh: `假定某地区注册护士劳动力市场的供给曲线为 W(L) = ${s0} + ${s1}L，需求曲线为 MRP(L) = ${d0} - ${s1}L。在完全竞争状态下，均衡时薪 Wc = $${compWage}，雇佣量 Lc = ${compLabor} 人。若一家医疗集团收购所有诊所成为唯一的买方垄断雇主（面对 MFC = ${s0} + ${2 * s1}L），该市场的护士雇佣数量与实际薪资将发生何种变动？`
     },
     options,
     correctOptionId,
@@ -242,20 +255,36 @@ export function generateMonopsonyVsCompetitiveComparisonQuestion(): PracticeQues
  * Minimum Wage in Competitive Market vs Monopsony (Topic 5.4)
  */
 export function generateMinimumWageMonopsonyQuestion(): PracticeQuestion {
-  const wm = randomChoice([12, 14, 16]);
-  const minWage = wm + randomChoice([3, 5]); // set between Wm and MFC
-  const lm = randomInt(40, 60);
-  const lNew = lm + randomChoice([15, 20]); // employment actually expands!
+  // Exact linear model: W(L) = 4 + 0.25L, MFC(L) = 4 + 0.5L, MRP(L) = 40 - 0.25L
+  // Unregulated monopsony: Lm = 48, Wm = 16, MFC(Lm) = 28
+  // Competitive benchmark: Lc = 72, Wc = 22
+  const lm = 48;
+  const wm = 16;
+  const mfcLm = 28;
+  const wc = 22;
+  const belowComp = Math.random() > 0.5;
+  const minWage = belowComp ? 19 : 25;
+  // Below Wc (19): employment is constrained by S_L(19) = 60 (no unemployment)
+  // At or above Wc (25): employment is determined by MRP = 25 => L = 60 (with S_L(25) = 84)
+  const lNew = belowComp ? (minWage - 4) / 0.25 : (40 - minWage) / 0.25;
 
   const { options, correctOptionId } = buildFourOptions(
     {
       text: {
-        en: `In a monopsonistic labor market, setting a minimum wage of $${minWage} makes MFC horizontal at $${minWage}, which INCREASES employment (from ${lm} to ${lNew} workers) and raises the wage.`,
-        zh: `在买方垄断劳动力市场上，设立 $${minWage} 的法定最低工资使 MFC 在该工资水平上变为完全水平，这将促使雇佣人数增加（由 ${lm} 增至 ${lNew} 人）并提高工人工资。`
+        en: belowComp
+          ? `MFC becomes horizontal at $${minWage} only up to the labor supply curve S_L ($${minWage} → ${lNew} workers); since MRP > $${minWage} at that point, employment rises from ${lm} to ${lNew} workers (supply-constrained) and the wage rises to $${minWage}.`
+          : `MFC becomes horizontal at $${minWage} up to S_L (84 workers) then jumps back to original MFC; because W_min ≥ Wc ($${wc}), the firm hires where MRP = $${minWage}, increasing employment from ${lm} to ${lNew} workers while raising the wage to $${minWage}.`,
+        zh: belowComp
+          ? `法定最低工资使 MFC 仅在劳动供给曲线 S_L 以内（最多 ${lNew} 人）变为水平线 $${minWage}；由于此时 MRP > $${minWage}，雇佣量受供给制约从 ${lm} 增至 ${lNew} 人，工资升至 $${minWage}。`
+          : `法定最低工资使 MFC 在 S_L 以内（84 人）变为水平线 $${minWage}，此后跳回原 MFC；因 W_min ≥ Wc（$${wc}），企业在 MRP = $${minWage} 处雇佣，人数由 ${lm} 增至 ${lNew} 人，工资升至 $${minWage}。`
       },
       explanation: {
-        en: `Correct! Unlike in a competitive market (where a binding minimum wage creates unemployment), in a monopsony, a minimum wage eliminates the firm's incentive to restrict hiring to keep wages low. The firm becomes a wage-taker at the minimum wage up to the supply curve, expanding employment.`,
-        zh: `回答正确！不同于完全竞争市场（最低工资制造失业），在买方垄断中，适度的法定最低工资消除了雇主为压低工资而故意少雇工的动机。最低工资线使 MFC 变为水平，促使雇佣人数与工资双双增加！`
+        en: belowComp
+          ? `Correct! When W_m < W_min < W_c, the firm's new MFC is flat at W_min only up to S_L(W_min) = ${lNew}, then jumps vertically to the original MFC. Because MRP(${lNew}) = $25 > $${minWage}, hiring is constrained by labor supply at ${lNew} workers—both wage and employment rise!`
+          : `Correct! When W_c ≤ W_min < MFC(L_m), the flat segment of MFC at $${minWage} cuts MRP at ${lNew} workers (before reaching S_L = 84). Employment still exceeds the monopsony level (${lNew} > ${lm}), though there is a labor surplus (unemployment) of ${84 - lNew} workers.`,
+        zh: belowComp
+          ? `回答正确！当 Wm < W_min < Wc 时，MFC 仅在劳动供给量 S_L(W_min) = ${lNew} 以内保持水平 $${minWage}，之后垂直跳回原 MFC 曲线。因 MRP(${lNew}) = $25 > $${minWage}，雇佣量由供给决定为 ${lNew} 人，工资与就业双升！`
+          : `回答正确！当 Wc ≤ W_min < MFC(Lm) 时，水平 MFC 线在 S_L（84 人）之前与 MRP 相交于 ${lNew} 人。雇佣量仍高于原买方垄断水平（${lNew} > ${lm}），但市场会出现 ${84 - lNew} 人的劳动力过剩（失业）。`
       }
     },
     [
@@ -293,21 +322,21 @@ export function generateMinimumWageMonopsonyQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-min-wage-monop-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-min-wage-monop'),
     unit: 5,
     topicCode: '5.4',
     topicId: 'monopsony-factor-market',
     isDynamic: true,
     templateId: 'dyn-minimum-wage-monopsony',
     prompt: {
-      en: `A monopsony employer pays an equilibrium wage of $${wm}/hr and employs ${lm} workers, where MFC = $${wm + 10}. The government establishes a binding legal minimum wage of $${minWage}/hr (which lies between $${wm} and the original MFC). What is the theoretical effect on wage and employment in this monopsonistic market?`,
-      zh: `某买方垄断雇主当前支付的均衡时薪为 $${wm}，雇佣 ${lm} 名工人，此时 MFC 为 $${wm + 10}。政府随后颁布了每小时 $${minWage} 的法定最低工资（介于原工资 $${wm} 与原 MFC 之间）。在买方垄断市场上，该政策对薪资和雇佣量产生的理论效应是：`
+      en: `A monopsony employer faces Labor Supply W(L) = 4 + 0.25L (MFC = 4 + 0.5L) and Labor Demand MRP(L) = 40 - 0.25L. Currently it hires ${lm} workers at $${wm}/hr (where MFC = $${mfcLm}; competitive wage Wc = $${wc}). The government sets a binding minimum wage of $${minWage}/hr. What is the exact effect on wage and employment?`,
+      zh: `某买方垄断雇主面对劳动供给 W(L) = 4 + 0.25L（MFC = 4 + 0.5L）与劳动需求 MRP(L) = 40 - 0.25L。目前它雇佣 ${lm} 名工人、支付时薪 $${wm}（该处 MFC = $${mfcLm}；竞争均衡工资 Wc = $${wc}）。政府现颁布每小时 $${minWage} 的法定最低工资。该政策对薪资与雇佣量的确切影响是什么？`
     },
     options,
     correctOptionId,
     overallExplanation: {
-      en: `Minimum Wage in Monopsony: When minimum wage W_min is set between Wm and MFC, the firm's new marginal factor cost is flat at W_min. Consequently, the firm hires more labor where MRP = W_min, simultaneously increasing both employment and wages.`,
-      zh: `买方垄断下的最低工资悖论：当最低工资设定在原工资 Wm 与原 MFC 之间时，该企业的边际要素成本被锁定在水平的最低工资线上。企业在 MRP = W_min 处雇工，实现时薪与雇佣规模的同步提升。`
+      en: `Minimum Wage in Monopsony: The new MFC is horizontal at W_min ONLY up to the labor supply curve S_L(W_min), then jumps vertically back to the original MFC. If W_m < W_min < W_c, hiring is supply-constrained at S_L(W_min). If W_c ≤ W_min < MFC(L_m), hiring occurs where MRP = W_min (still > L_m, with a surplus).`,
+      zh: `买方垄断下的最低工资：新的 MFC 仅在劳动供给曲线 S_L(W_min) 以内保持水平于 W_min，超过后垂直跳回原 MFC 曲线。若 Wm < W_min < Wc，雇佣量受供给制约在 S_L(W_min)；若 Wc ≤ W_min < MFC(Lm)，雇佣量由 MRP = W_min 决定（仍高于 Lm，但存在劳动过剩）。`
     }
   };
 }

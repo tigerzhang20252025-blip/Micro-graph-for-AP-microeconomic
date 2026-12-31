@@ -2,8 +2,8 @@ import { EconomicModel, GraphCalculationOutput, ScenarioPreset, CurveSpec, KeyPo
 import { generateLinearPoints } from '../economicMath';
 
 export interface CournotParams {
-  demandIntercept: number; // A: 80 to 140, default 120
-  marginalCost: number;    // c: 10 to 40, default 30
+  demandIntercept: number; // A: 80 to 150, default 120
+  marginalCost: number;    // c: 10 to 45, default 30
   demandSlope: number;     // B: 0.5 to 2.0, default 1.0
 }
 
@@ -107,20 +107,21 @@ export const cournotDuopolyModel: EconomicModel = {
   ],
 
   calculate(params: Record<string, any>): GraphCalculationOutput {
-    const A = Number(params.demandIntercept) || 120;
-    const c = Number(params.marginalCost) || 30;
-    const B = Number(params.demandSlope) || 1.0;
+    const parseNum = (v: any, fallback: number) => (v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
+    const A = parseNum(params.demandIntercept, 120);
+    const c = parseNum(params.marginalCost, 30);
+    const B = Math.max(0.1, parseNum(params.demandSlope, 1.0));
 
-    const netA = Math.max(10, A - c);
+    const netA = Math.max(0, A - c);
     const qMono = netA / (2 * B);
     const qCournotEach = netA / (3 * B);
     const qCollusionEach = netA / (4 * B);
     const qCompTotal = netA / B;
 
-    const pCournot = A - B * (2 * qCournotEach);
-    const pCollusion = A - B * (2 * qCollusionEach);
-    const profitCournotEach = (pCournot - c) * qCournotEach;
-    const profitCollusionEach = (pCollusion - c) * qCollusionEach;
+    const pCournot = netA > 0 ? A - B * (2 * qCournotEach) : A;
+    const pCollusion = netA > 0 ? A - B * (2 * qCollusionEach) : A;
+    const profitCournotEach = netA > 0 ? (pCournot - c) * qCournotEach : 0;
+    const profitCollusionEach = netA > 0 ? (pCollusion - c) * qCollusionEach : 0;
 
     const xMax = Math.max(50, Math.ceil((netA / B) * 1.25 / 5) * 5);
     const yMax = xMax;
@@ -254,8 +255,8 @@ export const cournotDuopolyModel: EconomicModel = {
         zh: '寡头市场谱系排序：总产量与市场价格严格遵循：纯垄断产量 < 古诺双头总产量 < 完全竞争产量；而纯垄断价格 > 古诺价格 > 完全竞争价格（= MC）。'
       },
       {
-        en: 'Incentive to Cheat: At the collusive cartel outcome, each firm has a profitable unilateral incentive to expand output along its reaction curve, illustrating the Prisoner\'s Dilemma inherent in cartels.',
-        zh: '背叛合谋的内生动力：在卡特尔合谋点上，任何一家厂商沿着自己的最佳反应曲线单方面偷产均能增加利润，生动展现了卡特尔组织内生的囚徒困境。'
+        en: 'Incentive to Cheat: At the collusive cartel outcome, each firm lies off its best-response curve and has a profitable unilateral incentive to expand output TO its reaction curve, illustrating the Prisoner\'s Dilemma inherent in cartels.',
+        zh: '背叛合谋的内生动力：在卡特尔合谋点上，双方均不在各自的最佳反应曲线上，任何一方单方面偷产移动【至】自己的反应曲线均可提高利润，生动展现了卡特尔组织内生的囚徒困境。'
       },
       {
         en: 'Convergence to Perfect Competition: As the number of competing Cournot firms (N) increases toward infinity, the market price converges to marginal cost (P -> MC), and total output approaches competitive equilibrium!',

@@ -2,7 +2,7 @@ import { EconomicModel, GraphCalculationOutput, ScenarioPreset, CurveSpec, KeyPo
 import { solve2x2Game, PayoffMatrix2x2 } from '../economicMath';
 
 export interface GameTheoryParams {
-  presetScenario: 'prisoners_dilemma' | 'advertising_war' | 'coordination_game' | 'no_dominant_strategy';
+  presetScenario: 'prisoners_dilemma' | 'advertising_war' | 'no_dominant_strategy';
   tl1: number; tl2: number; // Top-Left (Cooperate, Cooperate)
   tr1: number; tr2: number; // Top-Right (Cooperate, Cheat)
   bl1: number; bl2: number; // Bottom-Left (Cheat, Cooperate)
@@ -195,11 +195,31 @@ export const gameTheoryModel: EconomicModel = {
       BR: { p1: params.br1, p2: params.br2 }
     };
 
-    const action1Names: [string, string] = ['High Price / Cooperate', 'Low Price / Cheat'];
-    const action2Names: [string, string] = ['High Price / Cooperate', 'Low Price / Cheat'];
+    const isAdWar = params.presetScenario === 'advertising_war';
+    const topEn = isAdWar ? 'Do Not Advertise' : 'High Price (Cooperate)';
+    const botEn = isAdWar ? 'Advertise' : 'Low Price (Cheat)';
+    const topZh = isAdWar ? '不打广告（合作）' : '高价（合作合谋）';
+    const botZh = isAdWar ? '打广告（竞争）' : '低价（削价背叛）';
+    const action1Names: [string, string] = [topEn, botEn];
+    const action2Names: [string, string] = [topEn, botEn];
 
     // Solve game dynamically
     const solution = solve2x2Game(matrix, action1Names, action2Names);
+
+    // Dynamic max joint profit (cartel optimum) and actual Nash equilibrium joint profit
+    const allCells: Array<{ id: 'TL' | 'TR' | 'BL' | 'BR'; sum: number }> = [
+      { id: 'TL', sum: matrix.TL.p1 + matrix.TL.p2 },
+      { id: 'TR', sum: matrix.TR.p1 + matrix.TR.p2 },
+      { id: 'BL', sum: matrix.BL.p1 + matrix.BL.p2 },
+      { id: 'BR', sum: matrix.BR.p1 + matrix.BR.p2 }
+    ];
+    const bestJoint = allCells.reduce((acc, c) => (c.sum > acc.sum ? c : acc), allCells[0]);
+    const nashJointStr =
+      solution.nashEquilibria.length === 0
+        ? 'No pure Nash'
+        : solution.nashEquilibria
+            .map((cell) => `$${matrix[cell].p1 + matrix[cell].p2} (${cell})`)
+            .join(', ');
 
     // Coordinate mapping for 2x2 Matrix Graphic on SVG (Domain 0 to 100 x 0 to 100)
     // Top-Left: x in [0, 50], y in [50, 100]
@@ -212,7 +232,7 @@ export const gameTheoryModel: EconomicModel = {
       {
         id: 'vertDiv',
         name: { en: 'Vertical Cell Boundary', zh: '矩阵垂直分界线' },
-        shortLabel: 'Div',
+        shortLabel: 'V-Div',
         points: [{ x: 50, y: 0 }, { x: 50, y: 100 }],
         color: '#475569',
         strokeWidth: 2,
@@ -223,7 +243,7 @@ export const gameTheoryModel: EconomicModel = {
       {
         id: 'horizDiv',
         name: { en: 'Horizontal Cell Boundary', zh: '矩阵水平分界线' },
-        shortLabel: 'Div',
+        shortLabel: 'H-Div',
         points: [{ x: 0, y: 50 }, { x: 100, y: 50 }],
         color: '#475569',
         strokeWidth: 2,
@@ -315,17 +335,17 @@ export const gameTheoryModel: EconomicModel = {
     // Custom Interactive Payoff Schedule Table
     const customTable = {
       title: { en: 'Full 2x2 Oligopoly Payoff Matrix & Strategy Breakdown', zh: '2x2 寡头博弈完整收益矩阵与占优策略推导表' },
-      subtitle: { en: 'Player 1 (Row, Blue Payoff) vs. Player 2 (Column, Red Payoff)', zh: '厂商 1（行玩家，蓝色数字）vs. 厂商 2（列玩家，红色数字）' },
+      subtitle: { en: 'First number = Firm 1 (Row), Second number = Firm 2 (Column)', zh: '前一个数字 = 厂商 1（行），后一个数字 = 厂商 2（列）' },
       headers: [
         { en: 'Firm 1 Action \\ Firm 2 Action', zh: '厂商 1 策略 \\ 厂商 2 策略' },
-        { en: 'Firm 2: High Price (Cooperate)', zh: '厂商 2：高价（合作合谋）' },
-        { en: 'Firm 2: Low Price (Cheat)', zh: '厂商 2：低价（削价背叛）' },
+        { en: `Firm 2: ${topEn}`, zh: `厂商 2：${topZh}` },
+        { en: `Firm 2: ${botEn}`, zh: `厂商 2：${botZh}` },
         { en: 'Firm 1 Dominant Check', zh: '厂商 1 占优策略对比' }
       ],
       rows: [
         {
           id: 'row-firm1-top',
-          label: { en: 'Firm 1: High Price (Cooperate)', zh: '厂商 1：高价（合作合谋）' },
+          label: { en: `Firm 1: ${topEn}`, zh: `厂商 1：${topZh}` },
           values: [
             `($${matrix.TL.p1}, $${matrix.TL.p2})${solution.nashEquilibria.includes('TL') ? ' ★ NASH' : ''}`,
             `($${matrix.TR.p1}, $${matrix.TR.p2})${solution.nashEquilibria.includes('TR') ? ' ★ NASH' : ''}`,
@@ -335,13 +355,23 @@ export const gameTheoryModel: EconomicModel = {
         },
         {
           id: 'row-firm1-bottom',
-          label: { en: 'Firm 1: Low Price (Cheat)', zh: '厂商 1：低价（削价背叛）' },
+          label: { en: `Firm 1: ${botEn}`, zh: `厂商 1：${botZh}` },
           values: [
             `($${matrix.BL.p1}, $${matrix.BL.p2})${solution.nashEquilibria.includes('BL') ? ' ★ NASH' : ''}`,
             `($${matrix.BR.p1}, $${matrix.BR.p2})${solution.nashEquilibria.includes('BR') ? ' ★ NASH' : ''}`,
             matrix.BL.p1 > matrix.TL.p1 && matrix.BR.p1 > matrix.TR.p1 ? 'Dominates' : 'Does not strictly dominate'
           ],
           highlight: solution.p1DominantStrategy === 'Bottom'
+        },
+        {
+          id: 'row-firm2-check',
+          label: { en: 'Firm 2 Dominant Check', zh: '厂商 2 占优策略对比' },
+          values: [
+            matrix.TL.p2 > matrix.TR.p2 && matrix.BL.p2 > matrix.BR.p2 ? 'Dominates' : 'Does not strictly dominate',
+            matrix.TR.p2 > matrix.TL.p2 && matrix.BR.p2 > matrix.BL.p2 ? 'Dominates' : 'Does not strictly dominate',
+            '—'
+          ],
+          highlight: solution.p2DominantStrategy !== 'None'
         }
       ]
     };
@@ -350,13 +380,13 @@ export const gameTheoryModel: EconomicModel = {
       {
         id: 'p1DomResult',
         label: { en: 'Firm 1 Dominant Strategy', zh: '厂商 1 占优策略' },
-        value: solution.p1DominantStrategy === 'Top' ? 'High Price (Cooperate)' : solution.p1DominantStrategy === 'Bottom' ? 'Low Price (Cheat / Defect)' : 'No Dominant Strategy',
+        value: solution.p1DominantStrategy === 'Top' ? topEn : solution.p1DominantStrategy === 'Bottom' ? botEn : 'No Dominant Strategy',
         color: '#2563eb'
       },
       {
         id: 'p2DomResult',
         label: { en: 'Firm 2 Dominant Strategy', zh: '厂商 2 占优策略' },
-        value: solution.p2DominantStrategy === 'Left' ? 'High Price (Cooperate)' : solution.p2DominantStrategy === 'Right' ? 'Low Price (Cheat / Defect)' : 'No Dominant Strategy',
+        value: solution.p2DominantStrategy === 'Left' ? topEn : solution.p2DominantStrategy === 'Right' ? botEn : 'No Dominant Strategy',
         color: '#d97706'
       },
       {
@@ -368,13 +398,13 @@ export const gameTheoryModel: EconomicModel = {
       {
         id: 'dilemmaResult',
         label: { en: 'Prisoner’s Dilemma', zh: '是否构成囚徒困境' },
-        value: solution.isPrisonersDilemma ? 'YES (Collusion Defeated)' : 'NO (Harmonious / Standard)',
-        color: solution.isPrisonersDilemma ? '#ef4444' : '#059669'
+        value: solution.isPrisonersDilemma ? 'YES (Collusion Defeated)' : 'NO (Not a Prisoner’s Dilemma)',
+        color: solution.isPrisonersDilemma ? '#ef4444' : '#64748b'
       },
       {
         id: 'cartelJointProfit',
-        label: { en: 'Cartel Collusion vs Nash Joint Profit', zh: '合谋联合利润 vs 纳什联合利润' },
-        value: `$${matrix.TL.p1 + matrix.TL.p2} vs $${matrix.BR.p1 + matrix.BR.p2}`,
+        label: { en: 'Max Joint Profit vs Nash Joint Profit', zh: '最大联合利润 vs 纳什联合利润' },
+        value: `$${bestJoint.sum} (${bestJoint.id}) vs ${nashJointStr}`,
         color: '#7c3aed'
       }
     ];
@@ -401,8 +431,8 @@ export const gameTheoryModel: EconomicModel = {
 
     return {
       axes: {
-        xLabel: { en: 'Firm 2 Strategy: Left = High Price | Right = Low Price', zh: '厂商 2 策略轴：左侧 = 高价合作 | 右侧 = 低价背叛' },
-        yLabel: { en: 'Firm 1 Strategy: Top = High Price | Bottom = Low Price', zh: '厂商 1 策略轴：上方 = 高价合作 | 下方 = 低价背叛' },
+        xLabel: { en: `Firm 2 Strategy: Left = ${topEn} | Right = ${botEn}`, zh: `厂商 2 策略轴：左侧 = ${topZh} | 右侧 = ${botZh}` },
+        yLabel: { en: `Firm 1 Strategy: Top = ${topEn} | Bottom = ${botEn}`, zh: `厂商 1 策略轴：上方 = ${topZh} | 下方 = ${botZh}` },
         xMin: 0,
         xMax: 100,
         yMin: 0,

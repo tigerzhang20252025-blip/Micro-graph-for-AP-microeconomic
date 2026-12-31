@@ -202,16 +202,24 @@ export const costCurvesModel: EconomicModel = {
     const qMinAVC = (3 * costParams.m1) / (4 * costParams.m2);
     const minAVC = evaluateAVC(costParams, qMinAVC);
 
-    // Minimum of ATC: numerically solve MC(q) = ATC(q)
+    // Minimum of ATC: coarse scan + Newton-Raphson refinement on d(ATC)/dQ = 0
     let qMinATC = 20;
     let minATC = 999;
-    for (let candidateQ = 5; candidateQ <= 45; candidateQ += 0.1) {
+    for (let candidateQ = 5; candidateQ <= 45; candidateQ += 0.25) {
       const atcCandidate = evaluateATC(costParams, candidateQ);
       if (atcCandidate < minATC) {
         minATC = atcCandidate;
         qMinATC = candidateQ;
       }
     }
+    for (let iter = 0; iter < 6; iter++) {
+      const grad = -costParams.m1 / 2 + (2 * costParams.m2 / 3) * qMinATC - costParams.fixedCost / (qMinATC * qMinATC);
+      const hess = (2 * costParams.m2 / 3) + (2 * costParams.fixedCost) / (qMinATC * qMinATC * qMinATC);
+      if (Math.abs(hess) > 1e-9) {
+        qMinATC = Math.max(5, Math.min(45, qMinATC - grad / hess));
+      }
+    }
+    minATC = evaluateATC(costParams, qMinATC);
 
     // Generate Curve Points
     const xMax = 48;
@@ -295,67 +303,77 @@ export const costCurvesModel: EconomicModel = {
       });
     }
 
-    // Key points (Minimum ATC, Minimum AVC, and Current output Q)
-    const points: KeyPointSpec[] = [
-      {
+    // Key points (respect curve visibility toggles)
+    const points: KeyPointSpec[] = [];
+    if (params.showATC) {
+      points.push({
         id: 'minATCPoint',
         label: { en: 'Minimum ATC (Productive Efficiency / MES)', zh: 'ATC 最低点（生产有效规模 MES）' },
         shortLabel: 'Min ATC',
-        x: Number(qMinATC.toFixed(1)),
-        y: Number(minATC.toFixed(1)),
+        x: Number(qMinATC.toFixed(2)),
+        y: Number(minATC.toFixed(2)),
         color: '#2563eb',
         showDropLines: true,
         xLabel: `Q=${qMinATC.toFixed(1)}`,
         yLabel: `$${minATC.toFixed(1)}`
-      },
-      {
+      });
+    }
+    if (params.showAVC) {
+      points.push({
         id: 'minAVCPoint',
         label: { en: 'Minimum AVC (Short-Run Shutdown Price)', zh: 'AVC 最低点（短期停产临界价格）' },
         shortLabel: 'Shutdown',
-        x: Number(qMinAVC.toFixed(1)),
-        y: Number(minAVC.toFixed(1)),
+        x: Number(qMinAVC.toFixed(2)),
+        y: Number(minAVC.toFixed(2)),
         color: '#d97706',
         showDropLines: true,
         xLabel: `Q=${qMinAVC.toFixed(1)}`,
         yLabel: `$${minAVC.toFixed(1)}`
-      },
-      {
+      });
+    }
+    if (params.showATC) {
+      points.push({
         id: 'choicePoint',
         label: { en: `Current Output Q = ${q}`, zh: `当前产量 Q = ${q}` },
         shortLabel: `Q=${q}`,
         x: q,
-        y: Number(atcVal.toFixed(1)),
+        y: Number(atcVal.toFixed(2)),
         color: '#059669',
         showDropLines: true,
         xLabel: `Q=${q}`,
         yLabel: `ATC=$${atcVal.toFixed(1)}`
-      }
-    ];
+      });
+    }
 
     // Shaded Area between ATC and AVC representing Total Fixed Cost: (ATC - AVC) * Q = TFC
-    const shadedAreas: ShadedAreaSpec[] = [
-      {
-        id: 'tfcArea',
-        label: { en: `Total Fixed Cost Box: AFC × Q = $${params.fixedCost}`, zh: `总固定成本矩形面积：AFC × Q = $${params.fixedCost}` },
-        points: [
-          { x: 0, y: avcVal },
-          { x: q, y: avcVal },
-          { x: q, y: atcVal },
-          { x: 0, y: atcVal }
-        ],
-        fill: '#8b5cf6',
-        opacity: 0.2,
-        pattern: 'dots',
-        value: params.fixedCost,
-        valuePrefix: '$',
-        visible: true
-      }
-    ];
+    const shadedAreas: ShadedAreaSpec[] = (params.showATC && params.showAVC) || params.showAFC
+      ? [
+          {
+            id: 'tfcArea',
+            label: { en: 'Total Fixed Cost Box (AFC × Q)', zh: '总固定成本矩形（AFC × Q）' },
+            points: [
+              { x: 0, y: avcVal },
+              { x: q, y: avcVal },
+              { x: q, y: atcVal },
+              { x: 0, y: atcVal }
+            ],
+            fill: '#8b5cf6',
+            opacity: 0.2,
+            pattern: 'dots',
+            value: params.fixedCost,
+            valuePrefix: '$',
+            visible: true
+          }
+        ]
+      : [];
 
     // Custom Interactive Cost Schedule Table
     const customTable = {
       title: { en: 'Discrete Production & Cost Schedule (CED Unit 3.2)', zh: '离散产出与各类成本测算对照表（CED 第三单元 3.2）' },
-      subtitle: { en: 'Formulas: TC = FC + VC, ATC = TC/Q, MC = ΔTC/ΔQ', zh: '核心公式：TC = FC + VC，ATC = TC/Q，MC = ΔTC/ΔQ' },
+      subtitle: {
+        en: 'Formulas: TC = FC + VC, ATC = TC/Q, MC = dTC/dQ (instantaneous slope at each sampled Q)',
+        zh: '公式：TC = FC + VC，ATC = TC/Q，MC = dTC/dQ（表列瞬时边际成本，与连续曲线一致）'
+      },
       headers: [
         { en: 'Quantity (Q)', zh: '产出量 (Q)' },
         { en: 'Fixed Cost (FC)', zh: '固定成本 (FC)' },
@@ -399,7 +417,7 @@ export const costCurvesModel: EconomicModel = {
         label: { en: 'Marginal Cost (MC at Q)', zh: '当前边际成本（MC）' },
         value: `$${mcVal.toFixed(2)}`,
         color: '#dc2626',
-        formula: 'ΔTC / ΔQ'
+        formula: 'dTC / dQ'
       },
       {
         id: 'atcResult',
@@ -425,13 +443,13 @@ export const costCurvesModel: EconomicModel = {
       {
         id: 'minATCResult',
         label: { en: 'Min ATC (Productive Efficiency Price)', zh: '最低平均总成本（生产效率价格）' },
-        value: `$${minATC.toFixed(2)} (at Q=${qMinATC.toFixed(0)})`,
+        value: `$${minATC.toFixed(2)} (at Q=${qMinATC.toFixed(1)})`,
         color: '#059669'
       },
       {
         id: 'shutdownResult',
         label: { en: 'Short-Run Shutdown Price (Min AVC)', zh: '短期停产临界价格（Min AVC）' },
-        value: `$${minAVC.toFixed(2)} (at Q=${qMinAVC.toFixed(0)})`,
+        value: `$${minAVC.toFixed(2)} (at Q=${qMinAVC.toFixed(1)})`,
         color: '#d97706'
       }
     ];

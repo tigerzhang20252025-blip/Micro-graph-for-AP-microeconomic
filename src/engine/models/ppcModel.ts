@@ -3,8 +3,8 @@ import { generatePPCPoints } from '../economicMath';
 
 export interface PPCParams {
   costShape: 'bowed' | 'linear'; // increasing vs constant opportunity cost
-  techConsumerGoods: number;    // 60 to 120 (Max Good X)
-  techCapitalGoods: number;     // 60 to 120 (Max Good Y)
+  techConsumerGoods: number;    // 70 to 130 (Max Good X)
+  techCapitalGoods: number;     // 70 to 130 (Max Good Y)
   productionX: number;          // 0 to max X
   showGrowthShift: boolean;
 }
@@ -62,7 +62,7 @@ const presets: ScenarioPreset[] = [
     },
     description: {
       en: 'A technological breakthrough specific to capital goods pivots the curve outward along the vertical axis.',
-      zh: '专门针对资本品生产的技术突破使曲线以横轴为支点向上外旋扩展，拓宽未来生产可能性边界。'
+      zh: '专门针对资本品生产的技术突破使曲线以横轴截距为支点向上外旋扩展，拓宽未来生产可能性边界。'
     },
     params: {
       costShape: 'bowed',
@@ -108,12 +108,12 @@ export const ppcModel: EconomicModel = {
         zh: '消费品生产量（物品 X）'
       },
       min: 0,
-      max: 100,
+      max: 130,
       step: 2,
       unit: 'units',
       help: {
-        en: 'Slide to move the economy’s allocation along the Production Possibility frontier.',
-        zh: '拖动以沿着生产可能性边界移动经济体的资源配置组合。'
+        en: 'Slide along the PPC (auto-clamped to current X capacity).',
+        zh: '拖动以沿边界移动（自动限制在当前 X 轴最大产能内）。'
       }
     },
     {
@@ -178,16 +178,20 @@ export const ppcModel: EconomicModel = {
     }
 
     // Opportunity cost of next consumer good: |dY/dX|
+    const isAtVerticalTangent = power === 2 && actualY <= 0.5;
     let oppCost = 0;
     if (power === 1) {
       oppCost = maxY / maxX;
-    } else {
-      if (actualY > 0.5) {
-        oppCost = (maxY * maxY * actualX) / (maxX * maxX * actualY);
-      } else {
-        oppCost = 10; // high slope near X-intercept
-      }
+    } else if (!isAtVerticalTangent) {
+      oppCost = (maxY * maxY * actualX) / (maxX * maxX * actualY);
     }
+    const lastUnitDiscreteCost =
+      isAtVerticalTangent && maxX > 1
+        ? Math.max(0, maxY * Math.sqrt(Math.max(0, 1 - ((actualX - 1) / maxX) ** 2)) - actualY)
+        : 0;
+    const oppCostDisplay = isAtVerticalTangent
+      ? `∞ (Last unit ≈ ${lastUnitDiscreteCost.toFixed(1)})`
+      : `${oppCost.toFixed(2)} Capital Goods`;
 
     // Generate curve points
     const currentCurvePoints = generatePPCPoints(maxX, maxY, power, 40);
@@ -264,9 +268,7 @@ export const ppcModel: EconomicModel = {
         label: { en: 'Attainable Production Set', zh: '可实现生产集合' },
         points: [
           { x: 0, y: 0 },
-          { x: 0, y: maxY },
-          ...currentCurvePoints,
-          { x: maxX, y: 0 }
+          ...currentCurvePoints
         ],
         fill: '#3b82f6',
         opacity: 0.1,
@@ -290,22 +292,29 @@ export const ppcModel: EconomicModel = {
       },
       {
         id: 'oppCostPerUnit',
-        label: { en: 'Per-Unit Opportunity Cost (ΔY/ΔX)', zh: '单位机会成本（ΔY/ΔX）' },
-        value: `${oppCost.toFixed(2)} Capital Goods`,
+        label: { en: 'Per-Unit Opportunity Cost |ΔY/ΔX|', zh: '单位机会成本 |ΔY/ΔX|' },
+        value: oppCostDisplay,
         color: '#7c3aed',
         formula: '|d(Capital) / d(Consumer)|'
       },
       {
         id: 'efficiencyStatus',
         label: { en: 'Point A Status', zh: '点 A 运行状态' },
-        value: 'Productively Efficient (On PPC)',
+        value: 'Efficient (On PPC)',
         color: '#059669'
       }
     ];
 
+    const oppCostSentenceEn = isAtVerticalTangent
+      ? `At maximum Consumer Goods capacity, the curve is nearly vertical (slope → ∞; producing the last unit cost about ${lastUnitDiscreteCost.toFixed(1)} Capital Goods).`
+      : `Producing 1 additional Consumer Good currently requires sacrificing approximately ${oppCost.toFixed(2)} Capital Goods (${params.costShape === 'bowed' ? 'Increasing' : 'Constant'} Opportunity Cost).`;
+    const oppCostSentenceZh = isAtVerticalTangent
+      ? `已达消费品最大产能，边界趋于垂直（边际机会成本 → ∞；生产最后一单位约牺牲 ${lastUnitDiscreteCost.toFixed(1)} 单位资本品）。`
+      : `当前每增产 1 单位消费品，需要牺牲约 ${oppCost.toFixed(2)} 单位资本品（体现了机会成本${params.costShape === 'bowed' ? '递增' : '恒定'}规律）。`;
+
     const explanation = {
-      en: `At Point A (${actualX.toFixed(0)} Consumer Goods, ${actualY.toFixed(0)} Capital Goods), the economy achieves Productive Efficiency because all resources are fully and efficiently utilized. Producing 1 additional Consumer Good currently requires sacrificing approximately ${oppCost.toFixed(2)} Capital Goods (${params.costShape === 'bowed' ? 'Increasing' : 'Constant'} Opportunity Cost). Point B lies inside the PPC representing unemployment or underutilization, while Point C is currently unattainable without economic growth or international trade.`,
-      zh: `在生产点 A（${actualX.toFixed(0)} 单位消费品，${actualY.toFixed(0)} 单位资本品），经济体实现了“生产效率”（Productive Efficiency），所有资源均得到充分且最高效的利用。当前每增产 1 单位消费品，需要牺牲约 ${oppCost.toFixed(2)} 单位资本品（体现了机会成本${params.costShape === 'bowed' ? '递增' : '恒定'}规律）。点 B 位于曲线内部，代表资源闲置或高失业率；点 C 位于外部，若无经济增长或国际贸易则当前无法企及。`
+      en: `At Point A (${actualX.toFixed(0)} Consumer Goods, ${actualY.toFixed(0)} Capital Goods), the economy achieves Productive Efficiency because all resources are fully and efficiently utilized. ${oppCostSentenceEn} Point B lies inside the PPC representing unemployment or underutilization, while Point C is currently unattainable without economic growth or international trade.`,
+      zh: `在生产点 A（${actualX.toFixed(0)} 单位消费品，${actualY.toFixed(0)} 单位资本品），经济体实现了“生产效率”（Productive Efficiency），所有资源均得到充分且最高效的利用。${oppCostSentenceZh} 点 B 位于曲线内部，代表资源闲置或高失业率；点 C 位于外部，若无经济增长或国际贸易则当前无法企及。`
     };
 
     const analysisPoints = [
@@ -331,7 +340,7 @@ export const ppcModel: EconomicModel = {
         { en: 'Point', zh: '生产点位' },
         { en: 'Consumer Goods (X)', zh: '消费品产量（X）' },
         { en: 'Capital Goods (Y)', zh: '资本品产量（Y）' },
-        { en: 'Per-Unit Opp Cost', zh: '边际机会成本（ΔY/ΔX）' },
+        { en: 'Per-Unit Opp Cost', zh: '边际机会成本 |ΔY/ΔX|' },
         { en: 'Economic Status', zh: '经济效率判定' }
       ],
       rows: [
@@ -341,7 +350,7 @@ export const ppcModel: EconomicModel = {
           values: [
             `${actualX.toFixed(0)} units`,
             `${actualY.toFixed(0)} units`,
-            `${oppCost.toFixed(2)} Capital Goods`,
+            oppCostDisplay,
             { en: 'Productively Efficient (On Frontier)', zh: '生产有效（位于 PPC 边界上）' }
           ],
           highlight: true
@@ -352,7 +361,7 @@ export const ppcModel: EconomicModel = {
           values: [
             `${(maxX * 0.35).toFixed(0)} units`,
             `${(maxY * 0.35).toFixed(0)} units`,
-            'Zero Opportunity Cost',
+            { en: '0 moving outward (idle resources)', zh: '向边界外移时为 0（资源闲置）' },
             { en: 'Inefficient (Recession / High Unemployment)', zh: '生产低效（经济衰退 / 高失业率）' }
           ]
         },
@@ -362,7 +371,7 @@ export const ppcModel: EconomicModel = {
           values: [
             `${(maxX * 0.85).toFixed(0)} units`,
             `${(maxY * 0.85).toFixed(0)} units`,
-            'N/A (Unattainable)',
+            { en: 'N/A (Unattainable)', zh: '不适用（不可企及）' },
             { en: 'Unattainable with Current Resources', zh: '当前资源及技术下不可企及' }
           ]
         }

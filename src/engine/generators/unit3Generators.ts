@@ -1,5 +1,5 @@
 import { PracticeQuestion } from '../../data/practiceQuestions';
-import { randomInt, randomChoice, buildFourOptions } from './helper';
+import { randomInt, randomChoice, buildFourOptions, nextQuestionId } from './helper';
 
 export function generateProductionStagesQuestion(): PracticeQuestion {
   // Stages:
@@ -66,7 +66,7 @@ export function generateProductionStagesQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-prod-stage-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-prod-stage'),
     unit: 3,
     topicCode: '3.1',
     topicId: 'production-function-tp-mp-ap',
@@ -150,7 +150,7 @@ export function generateCostTaxShiftQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-cost-shift-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-cost-shift'),
     unit: 3,
     topicCode: '3.2',
     topicId: 'cost-curves-short-run',
@@ -244,7 +244,7 @@ export function generateShutdownDecisionQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-shutdown-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-shutdown'),
     unit: 3,
     topicCode: '3.6',
     topicId: 'shutdown-rule',
@@ -313,8 +313,8 @@ export function generateLratcScaleQuestion(): PracticeQuestion {
     [
       {
         text: {
-          en: `Law of Diminishing Marginal Returns: short-run marginal product declines because labor is fixed.`,
-          zh: `边际报酬递减规律：短期内由于劳动力固定导致边际产量下降。`
+          en: `Law of Diminishing Marginal Returns: short-run marginal product declines because additional units of variable labor are added to a fixed amount of capital.`,
+          zh: `边际报酬递减规律：短期内由于可变劳动力被持续追加到固定数量的资本/设备上，导致边际产量下降。`
         },
         explanation: {
           en: `Incorrect. The Law of Diminishing Marginal Returns applies strictly to the SHORT RUN where at least one factor is fixed; Economies of scale is a LONG-RUN concept where all inputs are variable.`,
@@ -345,7 +345,7 @@ export function generateLratcScaleQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-lratc-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-lratc'),
     unit: 3,
     topicCode: '3.3',
     topicId: 'lratc-economies-of-scale',
@@ -417,6 +417,7 @@ export function generateDiscreteCostScheduleQuestion(): PracticeQuestion {
   } while (targetMC === targetATC || targetATC === tfc);
 
   const ordinalQ = targetQ === 2 ? '2nd' : targetQ === 3 ? '3rd' : `${targetQ}th`;
+  const needsRounding = Math.abs(targetATC - currTC / targetQ) > 1e-9;
 
   const { options, correctOptionId } = buildFourOptions(
     {
@@ -464,15 +465,15 @@ export function generateDiscreteCostScheduleQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-discrete-cost-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-discrete-cost'),
     unit: 3,
     topicCode: '3.2',
     topicId: 'cost-curves-short-run',
     isDynamic: true,
     templateId: 'dyn-discrete-cost-schedule',
     prompt: {
-      en: `A firm's short-run cost schedule is: Q=0: TC=$${tc0}; Q=1: TC=$${tc1}; Q=2: TC=$${tc2}; Q=3: TC=$${tc3}; Q=4: TC=$${tc4}. What is the Marginal Cost (MC) and Average Total Cost (ATC) of producing the ${ordinalQ} unit?`,
-      zh: `某企业的短期总成本序列为：Q=0: TC=$${tc0}；Q=1: TC=$${tc1}；Q=2: TC=$${tc2}；Q=3: TC=$${tc3}；Q=4: TC=$${tc4}。求生产第 ${targetQ} 个单位产品时的边际成本（MC）以及该产量下的平均总成本（ATC）：`
+      en: `A firm's short-run cost schedule is: Q=0: TC=$${tc0}; Q=1: TC=$${tc1}; Q=2: TC=$${tc2}; Q=3: TC=$${tc3}; Q=4: TC=$${tc4}. What is the Marginal Cost (MC) and Average Total Cost (ATC) of producing the ${ordinalQ} unit?${needsRounding ? ' (Round ATC to one decimal place.)' : ''}`,
+      zh: `某企业的短期总成本序列为：Q=0: TC=$${tc0}；Q=1: TC=$${tc1}；Q=2: TC=$${tc2}；Q=3: TC=$${tc3}；Q=4: TC=$${tc4}。求生产第 ${targetQ} 个单位产品时的边际成本（MC）以及该产量下的平均总成本（ATC）${needsRounding ? '（ATC 保留一位小数）' : ''}：`
     },
     options,
     correctOptionId,
@@ -545,7 +546,7 @@ export function generatePerfectCompLongRunAdjustmentQuestion(): PracticeQuestion
   );
 
   return {
-    id: `dyn-pc-longrun-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-pc-longrun'),
     unit: 3,
     topicCode: '3.7',
     topicId: 'perfect-competition-side-by-side',

@@ -30,7 +30,7 @@ export const AP_DECISION_RULES: DecisionRule[] = [
     id: 'rule-mr-mc',
     name: { en: 'The Golden Rule of Profit Maximization', zh: '利润最大化黄金法则：MR = MC' },
     unit: 'Unit 3 & 4',
-    condition: 'MR = MC (with MC rising)',
+    condition: 'MR = MC (with MC rising; or last unit where MR ≥ MC for discrete schedules)',
     economicMeaning: {
       en: 'Every firm (whether competitive, monopoly, oligopoly, or monopolistic comp) maximizes total profit or minimizes loss where the additional revenue from the last unit equals its additional cost.',
       zh: '所有企业类型（无论完全竞争、纯垄断、寡头还是垄断竞争）均在最后一单位产品的边际收益等于其边际成本处实现总利润最大化或亏损最小化。'
@@ -42,16 +42,16 @@ export const AP_DECISION_RULES: DecisionRule[] = [
   },
   {
     id: 'rule-shutdown',
-    name: { en: 'The Short-Run Shutdown Rule', zh: '短期停产临界法则：P < min(AVC)' },
+    name: { en: 'The Short-Run Shutdown Rule: P < min(AVC)', zh: '短期停产临界法则：P < min(AVC)' },
     unit: 'Unit 3',
-    condition: 'P < AVC (or Total Revenue < Total Variable Cost)',
+    condition: 'P < AVC (for uniform-price firms; universally TR < TVC or AR < AVC)',
     economicMeaning: {
-      en: 'In the short run, fixed costs are sunk. If the market price cannot even cover Average Variable Cost, the firm shuts down immediately (Q = 0) to limit losses to Fixed Cost only.',
-      zh: '在短期内固定成本已沉没。若市场价格连平均可变成本都无法覆盖，企业必须立即停产（Q = 0），将亏损死死限定在固定成本之内。'
+      en: 'In the short run, fixed costs are sunk. If the uniform market price cannot even cover Average Variable Cost (i.e., TR < TVC), the firm shuts down immediately (Q = 0) to limit losses to Fixed Cost only. At P = AVC, the firm is indifferent.',
+      zh: '在短期内固定成本已沉没。若统一市场价格连平均可变成本都无法覆盖（即 TR < TVC），企业必须立即停产（Q = 0），将亏损严格限定在固定成本之内；当 P = AVC 时停产与否无差异。'
     },
     appliesTo: {
-      en: 'Competitive Firms & Price Makers in the Short Run',
-      zh: '短期内的所有制造与服务企业'
+      en: 'Uniform-price firms in the short run (universally TR < TVC for price discriminators)',
+      zh: '短期内的统一定价企业（若为价格歧视企业，则通用判据为 TR < TVC）'
     }
   },
   {
@@ -92,8 +92,8 @@ export const AP_DECISION_RULES: DecisionRule[] = [
       zh: '社会生产的商品数量恰好使得消费者的边际支付意愿等于生产的边际机会成本。社会总剩余达到极大，无谓损失为零。'
     },
     appliesTo: {
-      en: 'Perfect Competition in Long Run, Social Optimum in Externalities',
-      zh: '长期完全竞争市场、外部性社会最优状态'
+      en: 'Perfect Competition (short run & long run, absent externalities), Social Optimum in Externalities (MSB = MSC)',
+      zh: '完全竞争市场（短期与长期，无外部性）、外部性社会最优状态（MSB = MSC）'
     }
   }
 ];
@@ -110,7 +110,7 @@ export const AP_EXAM_MISTAKES: ExamMistake[] = [
       zh: '“当笔记本电脑价格下降时，对电脑的需求增加，导致需求曲线向右移动。”'
     },
     correctThinking: {
-      en: 'A change in the good\'s OWN PRICE causes a movement ALONG the existing demand curve (Change in Quantity Demanded, ΔQd). Only non-price determinants (income, preferences, substitutes, complements, expectations, number of buyers) SHIFT the entire curve (Change in Demand, ΔD).',
+      en: 'A change in the good\'s OWN PRICE causes a movement ALONG the existing demand curve (Change in Quantity Demanded, ΔQd). Only non-price determinants (income, preferences, prices of substitutes/complements, expectations, number of buyers) SHIFT the entire curve (Change in Demand, ΔD).',
       zh: '商品自身价格的变动只会引起在现有需求曲线上的“点沿线滑动（需求量变动，ΔQd）”。只有非价格外生变量（收入、偏好、替代品/互补品价格、预期、买家数量）才会导致“整条需求曲线左右平移（需求变动，ΔD）”。'
     },
     whyItMatters: {
@@ -167,7 +167,7 @@ export const AP_EXAM_MISTAKES: ExamMistake[] = [
       zh: '“买方垄断企业在 MRP = MFC 处雇佣，因此支付给工人的工资就是 MRP = MFC 交点的纵坐标高度。”'
     },
     correctThinking: {
-      en: 'MRP = MFC determines the QUANTITY of workers hired (L_m). But the WAGE paid is determined by the minimum wage workers are willing to accept for that quantity, which must be read vertically DOWN from the Labor Supply curve (S_L)! The height of MFC at L_m is the cost of the last worker, not the wage paid.',
+      en: 'MRP = MFC determines the QUANTITY of workers hired (L_m). But the WAGE paid is determined by the lowest (reservation) wage workers are willing to accept for that quantity, which must be read vertically DOWN from the Labor Supply curve (S_L)! The height of MFC at L_m is the cost of the last worker, not the wage paid.',
       zh: 'MRP = MFC 仅用于确定“最优雇佣人数（L_m）”。但实际支付的工资取决于工人们愿意为该人数工作的最低保留工资，必须垂直向下从劳动力供给线（S_L）上读取！MFC 在该处的纵坐标是增聘成本，绝非实付工资。'
     },
     whyItMatters: {
@@ -187,8 +187,8 @@ export const AP_FORMULAS: FormulaReference[] = [
       zh: 'P1, Q1：初始价格与数量；P2, Q2：变动后的新价格与数量。'
     },
     notes: {
-      en: 'Takes the absolute value |PED|. Values > 1 indicate elastic; values < 1 indicate inelastic; exactly 1 indicates unit elastic.',
-      zh: '通常取绝对值 |PED|。大于 1 为富有弹性；小于 1 为缺乏弹性；等于 1 为单位弹性。'
+      en: 'Usually quoted as |PED|. Values > 1 indicate elastic; values < 1 indicate inelastic; exactly 1 indicates unit elastic. (Note: MC = 0 is a special edge case where MR = 0 aligns with |PED| = 1.)',
+      zh: '通常取绝对值 |PED|。大于 1 为富有弹性；小于 1 为缺乏弹性；等于 1 为单位弹性。（注：当 MC = 0 时，利润最大化 MR = 0 恰好对应 |PED| = 1。）'
     }
   },
   {
@@ -196,8 +196,8 @@ export const AP_FORMULAS: FormulaReference[] = [
     name: { en: 'Marginal Revenue Product of Labor (MRP_L)', zh: '劳动力边际收益产品公式（MRP_L）' },
     formula: 'MRP_L = Marginal Product (MP_L) × Marginal Revenue (MR) = ΔTotal Revenue / ΔLabor',
     variables: {
-      en: 'MP_L: additional units produced by an extra worker; MR: marginal revenue per unit sold (equals Price in competitive markets).',
-      zh: 'MP_L：额外多雇一名工人增产的件数；MR：每卖一件获得的边际收益（在竞争市场上等于产品价格 P）。'
+      en: 'MP_L: additional units produced by an extra worker; MR: marginal revenue per unit sold (equals P in competitive product markets; declines with Q under imperfect competition).',
+      zh: 'MP_L：额外多雇一名工人增产的件数；MR：每多卖一件获得的边际收益（完全竞争产品市场等于价格 P；不完全竞争市场中随 Q 下降且 MR < P）。'
     },
     notes: {
       en: 'Forms the downward-sloping demand curve for labor due to diminishing marginal physical productivity.',
@@ -207,14 +207,14 @@ export const AP_FORMULAS: FormulaReference[] = [
   {
     id: 'form-gini',
     name: { en: 'Gini Coefficient Formula', zh: '基尼系数计算公式' },
-    formula: 'Gini = Area A / (Area A + Area B) = Area A / 0.5 = 2 × Area A',
+    formula: 'Gini = Area A / (Area A + Area B) = Area A / 0.5 = 2 × Area A  (on [0, 1] scale)',
     variables: {
-      en: 'Area A: Area between 45° line and Lorenz Curve; Area B: Area underneath the Lorenz Curve.',
-      zh: '面积 A：45 度完全平等线与洛伦兹曲线之间的围成面积；面积 B：洛伦兹曲线下方的面积。'
+      en: 'Area A: Area between 45° line and Lorenz Curve; Area B: Area underneath the Lorenz Curve. (If axes use 0–100%, Area A + Area B = 5,000.)',
+      zh: '面积 A：45 度完全平等线与洛伦兹曲线之间的围成面积；面积 B：洛伦兹曲线下方的面积。（若坐标轴采用 0–100%，则面积 A + B = 5,000。）'
     },
     notes: {
-      en: 'Ranges strictly from 0 (perfect equality) to 1 (perfect inequality). Post-tax Gini is lower than pre-tax market Gini.',
-      zh: '取值严格介于 0（绝对平等）与 1（绝对不平等）之间。税后可支配收入基尼系数低于税前初次分配。'
+      en: 'Ranges from 0 (perfect equality) to 1 (perfect inequality), inclusive (0 ≤ Gini ≤ 1). Under a progressive tax-and-transfer system, post-tax Gini is lower than pre-tax market Gini (proportional leaves it unchanged; regressive raises it).',
+      zh: '取值介于 0（绝对平等）与 1（绝对不平等）之间（含端点，0 ≤ Gini ≤ 1）。在累进税与转移支付体系下，税后可支配收入基尼系数低于税前初次分配（比例税不变，累退税上升）。'
     }
   }
 ];

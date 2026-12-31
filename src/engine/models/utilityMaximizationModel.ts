@@ -146,18 +146,24 @@ export const utilityMaximizationModel: EconomicModel = {
       }
     }
 
-    const muXStar = Math.max(0, 48 - 4 * bestQx);
-    const muYStar = Math.max(0, 64 - 8 * bestQy);
-    const muPerDollarX = muXStar / px;
-    const muPerDollarY = muYStar / py;
+    const muXStar = bestQx > 0 ? Math.max(0, 48 - 4 * bestQx) : 0;
+    const muYStar = bestQy > 0 ? Math.max(0, 64 - 8 * bestQy) : 0;
+    const muPerDollarX = bestQx > 0 ? muXStar / px : 0;
+    const muPerDollarY = bestQy > 0 ? muYStar / py : 0;
+
+    const consumedRatios = [
+      ...(bestQx > 0 ? [muPerDollarX] : []),
+      ...(bestQy > 0 ? [muPerDollarY] : [])
+    ];
+    const refLevel = consumedRatios.length > 0 ? Math.min(...consumedRatios) : 0;
 
     const xMax = 12;
     const yMax = Math.max(20, Math.ceil(Math.max(48 / px, 64 / py) / 5) * 5);
 
     const muPxPoints = generateLinearPoints(
       { intercept: 48 / px, slope: -4 / px },
-      0.5,
-      11,
+      0,
+      12,
       40,
       0,
       yMax
@@ -165,8 +171,8 @@ export const utilityMaximizationModel: EconomicModel = {
 
     const muPyPoints = generateLinearPoints(
       { intercept: 64 / py, slope: -8 / py },
-      0.5,
-      7.5,
+      0,
+      8,
       40,
       0,
       yMax
@@ -195,11 +201,11 @@ export const utilityMaximizationModel: EconomicModel = {
       },
       {
         id: 'equi-mu-ref',
-        name: { en: 'Target Equalized MU / $ Level', zh: '目标等边际性价比水平线' },
-        shortLabel: 'Eq MU/$',
+        name: { en: 'Last-Unit MU / $ Benchmark', zh: '最后购买单位 MU / $ 基准线' },
+        shortLabel: 'Last MU/$',
         points: [
-          { x: 0, y: Math.max(muPerDollarX, muPerDollarY) },
-          { x: xMax, y: Math.max(muPerDollarX, muPerDollarY) }
+          { x: 0, y: refLevel },
+          { x: xMax, y: refLevel }
         ],
         color: '#6b7280',
         strokeWidth: 1.5,
@@ -209,24 +215,28 @@ export const utilityMaximizationModel: EconomicModel = {
     ];
 
     const points: KeyPointSpec[] = [
-      {
-        id: 'opt-x-pt',
-        x: bestQx,
-        y: muPerDollarX,
-        shortLabel: 'X*',
-        label: { en: `Good X Optimum: Qx = ${bestQx} (MUx/Px = ${muPerDollarX.toFixed(1)})`, zh: `商品 X 最优量: Qx = ${bestQx} (MUx/Px = ${muPerDollarX.toFixed(1)})` },
-        color: '#2563eb',
-        showDropLines: true
-      },
-      {
-        id: 'opt-y-pt',
-        x: bestQy,
-        y: muPerDollarY,
-        shortLabel: 'Y*',
-        label: { en: `Good Y Optimum: Qy = ${bestQy} (MUy/Py = ${muPerDollarY.toFixed(1)})`, zh: `商品 Y 最优量: Qy = ${bestQy} (MUy/Py = ${muPerDollarY.toFixed(1)})` },
-        color: '#d97706',
-        showDropLines: true
-      }
+      ...(bestQx > 0
+        ? [{
+            id: 'opt-x-pt',
+            x: bestQx,
+            y: muPerDollarX,
+            shortLabel: 'X*',
+            label: { en: `Good X Optimum: Qx = ${bestQx} (MUx/Px = ${muPerDollarX.toFixed(1)})`, zh: `商品 X 最优量: Qx = ${bestQx} (MUx/Px = ${muPerDollarX.toFixed(1)})` },
+            color: '#2563eb',
+            showDropLines: true
+          }]
+        : []),
+      ...(bestQy > 0
+        ? [{
+            id: 'opt-y-pt',
+            x: bestQy,
+            y: muPerDollarY,
+            shortLabel: 'Y*',
+            label: { en: `Good Y Optimum: Qy = ${bestQy} (MUy/Py = ${muPerDollarY.toFixed(1)})`, zh: `商品 Y 最优量: Qy = ${bestQy} (MUy/Py = ${muPerDollarY.toFixed(1)})` },
+            color: '#d97706',
+            showDropLines: true
+          }]
+        : [])
     ];
 
     const tableRows: CustomTableRow[] = [];
@@ -292,26 +302,37 @@ export const utilityMaximizationModel: EconomicModel = {
       {
         id: 'muPxRatio',
         label: { en: 'Last Dollar Value on Good X (MUx / Px)', zh: '花在 X 最后一美元边际效用' },
-        value: `${muPerDollarX.toFixed(2)} utils/$`,
+        value: bestQx > 0 ? `${muPerDollarX.toFixed(2)} utils/$` : 'N/A (0 units)',
         color: '#2563eb'
       },
       {
         id: 'muPyRatio',
         label: { en: 'Last Dollar Value on Good Y (MUy / Py)', zh: '花在 Y 最后一美元边际效用' },
-        value: `${muPerDollarY.toFixed(2)} utils/$`,
+        value: bestQy > 0 ? `${muPerDollarY.toFixed(2)} utils/$` : 'N/A (0 units)',
         color: '#d97706'
       }
     ];
 
+    const cornerNoteEn = bestQx === 0
+      ? ' This is a corner solution (0 units of X purchased because even the 1st unit yields lower MU/$ than spending the budget on Y).'
+      : bestQy === 0
+      ? ' This is a corner solution (0 units of Y purchased because even the 1st unit yields lower MU/$ than spending the budget on X).'
+      : '';
+    const cornerNoteZh = bestQx === 0
+      ? '（当前为角点解：购买 0 件 X，因第 1 件 X 的每美元边际效用低于将预算用于购买 Y。）'
+      : bestQy === 0
+      ? '（当前为角点解：购买 0 件 Y，因第 1 件 Y 的每美元边际效用低于将预算用于购买 X。）'
+      : '';
+
     const explanation = {
-      en: `The consumer maximizes Total Utility at ${bestQx} units of X ($${bestQx * px}) and ${bestQy} units of Y ($${bestQy * py}), spending $${bestSpent} of the $${income} budget. With indivisible goods, the final MU-per-dollar values may be close rather than exactly equal, and unspent income can be optimal once every additional affordable unit has zero marginal utility.`,
-      zh: `消费者在购买 ${bestQx} 件 X（花费 $${bestQx * px}）与 ${bestQy} 件 Y（花费 $${bestQy * py}）时实现总效用最大化，共支出 $${bestSpent} / $${income}。由于商品不可分割，最后一单位的每美元边际效用可能只接近而非严格相等；当所有可额外购买单位的边际效用均为零时，保留未花完的预算也可能最优。`
+      en: `The consumer maximizes Total Utility at ${bestQx} units of X ($${bestQx * px}) and ${bestQy} units of Y ($${bestQy * py}), spending $${bestSpent} of the $${income} budget.${cornerNoteEn} With indivisible goods, the final MU-per-dollar values may be close rather than exactly equal, and unspent income can be optimal once every additional affordable unit has zero marginal utility.`,
+      zh: `消费者在购买 ${bestQx} 件 X（花费 $${bestQx * px}）与 ${bestQy} 件 Y（花费 $${bestQy * py}）时实现总效用最大化，共支出 $${bestSpent} / $${income}。${cornerNoteZh}由于商品不可分割，最后一单位的每美元边际效用可能只接近而非严格相等；当所有可额外购买单位的边际效用均为零时，保留未花完的预算也可能最优。`
     };
 
     const analysisPoints = [
       {
-        en: 'The Equi-Marginal Principle: Always purchase the good that provides the highest marginal utility per dollar (MU / P). Continue allocating sequential dollars until the entire budget is exhausted and MUx / Px = MUy / Py.',
-        zh: '等边际准则：每一块钱永远优先购买“每美元边际效用（MU / P）”最高的商品。随着边际效用递减，不断比较并购买性价比最高的商品，直至预算用尽且两者的 MU / P 齐平。'
+        en: 'The Equi-Marginal Principle: Always purchase the good that provides the highest marginal utility per dollar (MU / P). Continue allocating sequential dollars until the budget is exhausted (or remaining affordable units yield zero MU), aiming for MUx / Px ≈ MUy / Py on interior solutions.',
+        zh: '等边际准则：每一块钱永远优先购买“每美元边际效用（MU / P）”最高的商品。随着边际效用递减不断比较并分配预算，直至预算用尽（或所有可额外购买单位的边际效用均已降至 0）；在内点解下，两者的 MU / P 趋于相等。'
       },
       {
         en: 'Price Change Response: If the price of Good X rises, MUx / Px immediately drops. To re-equalize the condition, the consumer must buy LESS of Good X (which raises MUx due to diminishing marginal returns). This is the behavioral origin of the downward-sloping Demand curve!',

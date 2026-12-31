@@ -2,8 +2,8 @@ import { EconomicModel, GraphCalculationOutput, ScenarioPreset, CurveSpec, KeyPo
 
 export interface PublicGoodsParams {
   mb1Intercept: number;     // Consumer 1 willingness to pay intercept (20 to 50, default 35)
-  mb2Intercept: number;     // Consumer 2 willingness to pay intercept (20 to 50, default 45)
-  marginalCost: number;     // Constant or upward sloping MC (10 to 60, default 40)
+  mb2Intercept: number;     // Consumer 2 willingness to pay intercept (20 to 55, default 45)
+  marginalCost: number;     // Constant MC (15 to 65, default 40)
   showIndividualDemands: boolean;
   showVerticalSummation: boolean;
 }
@@ -42,8 +42,8 @@ const presets: ScenarioPreset[] = [
       zh: '搭便车问题与私人市场提供不足'
     },
     description: {
-      en: 'Non-excludability allows individuals to consume without paying (free riders). Private markets only produce where an individual\'s MB = MC (or 0), failing to account for the other consumer\'s benefit and creating deadweight loss.',
-      zh: '非排他性导致消费者企图免费搭便车。私人市场仅根据个体意愿提供（或甚至完全无人出资提供），严重忽视其他人的外部收益，造成严重的资源配置效率损失。'
+      en: 'Non-excludability allows individuals to consume without paying (free riders). Private markets only provide where an individual\'s MB >= MC (here $0 private provision since max individual MB is $35 < $45 MC), leaving social surplus unrealized.',
+      zh: '非排他性导致消费者企图免费搭便车。私人市场仅基于个体边际收益决定供给（此处个人最高意愿仅 $35 < MC $45，私人自发供给为 0），忽视他人收益并造成社会潜在福利损失。'
     },
     params: {
       mb1Intercept: 25,
@@ -167,11 +167,16 @@ export const publicGoodsModel: EconomicModel = {
       }
     }
 
-    qOpt = Math.max(0, Math.min(18, qOpt));
+    // Points generation (include exact kink coordinate so corner is never rounded off)
+    const qMax = Math.max(18, Math.ceil(Math.max(a1, a2) / slope));
+    qOpt = Math.max(0, Math.min(qMax, qOpt));
+    const qKink = Math.min(a1, a2) / slope;
 
-    // Points generation
-    const qMax = 18;
     const steps = 60;
+    const qGrid = Array.from({ length: steps + 1 }, (_, i) => (i / steps) * qMax);
+    if (qKink > 0 && qKink < qMax) qGrid.push(qKink);
+    qGrid.sort((x, y) => x - y);
+
     const mb1Points: Point2D[] = [];
     const mb2Points: Point2D[] = [];
     const msbPoints: Point2D[] = [];
@@ -180,8 +185,7 @@ export const publicGoodsModel: EconomicModel = {
       { x: qMax, y: mc }
     ];
 
-    for (let i = 0; i <= steps; i++) {
-      const q = (i / steps) * qMax;
+    for (const q of qGrid) {
       mb1Points.push({ x: Number(q.toFixed(2)), y: Number(mb1(q).toFixed(2)) });
       mb2Points.push({ x: Number(q.toFixed(2)), y: Number(mb2(q).toFixed(2)) });
       msbPoints.push({ x: Number(q.toFixed(2)), y: Number(msbFunc(q).toFixed(2)) });
@@ -273,12 +277,10 @@ export const publicGoodsModel: EconomicModel = {
     // Shaded net social benefit area
     const shadedAreas: ShadedAreaSpec[] = [];
     if (qOpt > 0) {
-      const benefitPoints: Point2D[] = [];
-      const stepsArea = 30;
-      for (let i = 0; i <= stepsArea; i++) {
-        const qVal = (i / stepsArea) * qOpt;
-        benefitPoints.push({ x: qVal, y: msbFunc(qVal) });
-      }
+      const benefitQs = Array.from({ length: 31 }, (_, i) => (i / 30) * qOpt);
+      if (qKink > 0 && qKink < qOpt) benefitQs.push(qKink);
+      benefitQs.sort((x, y) => x - y);
+      const benefitPoints: Point2D[] = benefitQs.map((qVal) => ({ x: qVal, y: msbFunc(qVal) }));
       benefitPoints.push({ x: qOpt, y: mc });
       benefitPoints.push({ x: 0, y: mc });
 
@@ -293,15 +295,15 @@ export const publicGoodsModel: EconomicModel = {
     }
 
     const maxMSB = a1 + a2;
-    const yMax = Math.max(100, Math.ceil(maxMSB / 10) * 10);
-    const yStep = yMax > 110 ? 25 : 20;
+    const yMax = Math.max(100, Math.ceil(maxMSB / 20) * 20);
+    const yStep = 20;
 
     return {
       axes: {
         xLabel: { en: 'Quantity of Public Good (Q)', zh: '公共物品提供数量（Q）' },
         yLabel: { en: 'Marginal Benefit & Cost ($ / unit)', zh: '边际收益与边际成本（$ / 单位）' },
         xMin: 0,
-        xMax: 18,
+        xMax: qMax,
         xStep: 3,
         yMin: 0,
         yMax,
@@ -340,8 +342,12 @@ export const publicGoodsModel: EconomicModel = {
         }
       ],
       explanation: {
-        en: `Because public goods are non-rival, both Consumer 1 and Consumer 2 can enjoy the exact same unit simultaneously. Therefore, the market demand curve is formed by VERTICAL summation: MSB = MB₁ + MB₂ ($${mb1(qOpt).toFixed(1)} + $${mb2(qOpt).toFixed(1)} = $${msbFunc(qOpt).toFixed(1)} at Q* = ${qOpt.toFixed(2)}). The socially optimal provision occurs where MSB = MC ($${mc}). Due to non-excludability and the free-rider problem, private competitive markets fail to provide this optimal output, justifying government intervention or public financing.`,
-        zh: `由于公共物品具备非竞争性，消费者 1 和消费者 2 可以同时享用完全相同的产出。因此，全社会的总需求曲线必须通过【垂直求和】得出：MSB = MB₁ + MB₂（在 Q* = ${qOpt.toFixed(2)} 时，各自意愿为 $${mb1(qOpt).toFixed(1)} 和 $${mb2(qOpt).toFixed(1)}，纵向相加为 $${msbFunc(qOpt).toFixed(1)}）。社会最优供给量位于 MSB = MC（$${mc}）交点处。由于非排他性与搭便车行为，自由私人市场无法自发提供该最优产量，必须通过政府公共财政资助或统一提供。`
+        en: mc >= totalIntercept
+          ? `Because combined maximum willingness to pay (MSB(0) = $${totalIntercept}) does not exceed marginal cost (MC = $${mc}), the socially optimal provision is Q* = 0. In this case, providing zero units is socially efficient — no government intervention is justified.`
+          : `Because public goods are non-rival, both Consumer 1 and Consumer 2 can enjoy the exact same unit simultaneously. Therefore, the market demand curve is formed by VERTICAL summation: MSB = MB₁ + MB₂ ($${mb1(qOpt).toFixed(1)} + $${mb2(qOpt).toFixed(1)} = $${msbFunc(qOpt).toFixed(1)} at Q* = ${qOpt.toFixed(2)}). The socially optimal provision occurs where MSB = MC ($${mc}). Due to non-excludability and the free-rider problem, private competitive markets fail to provide this optimal output, justifying government intervention or public financing.`,
+        zh: mc >= totalIntercept
+          ? `全社会最高总支付意愿 MSB(0) = $${totalIntercept} 不高于边际提供成本 MC = $${mc}，因此社会最优供给量为 Q* = 0。在此情形下，不提供该公共物品反而是社会有效率的，无需政府强制资助。`
+          : `由于公共物品具备非竞争性，消费者 1 和消费者 2 可以同时享用完全相同的产出。因此，全社会的总需求曲线必须通过【垂直求和】得出：MSB = MB₁ + MB₂（在 Q* = ${qOpt.toFixed(2)} 时，各自意愿为 $${mb1(qOpt).toFixed(1)} 和 $${mb2(qOpt).toFixed(1)}，纵向相加为 $${msbFunc(qOpt).toFixed(1)}）。社会最优供给量位于 MSB = MC（$${mc}）交点处。由于非排他性与搭便车行为，自由私人市场无法自发提供该最优产量，必须通过政府公共财政资助或统一提供。`
       },
       analysisPoints: [
         {

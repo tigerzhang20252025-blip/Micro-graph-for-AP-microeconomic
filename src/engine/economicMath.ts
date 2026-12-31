@@ -117,51 +117,122 @@ export function analyzeSimultaneousShifts(
     };
   }
 
+  // Single-curve shifts (unambiguous direction for both P and Q)
+  if (demandShift > 0 && supplyShift === 0) {
+    return {
+      priceDirection: 'increase',
+      quantityDirection: 'increase',
+      explanationEn: 'Demand ↑ (Supply unchanged): Equilibrium Price unequivocally INCREASES and Equilibrium Quantity unequivocally INCREASES.',
+      explanationZh: '需求增加（D↑，供给不变）：均衡价格确定上涨（P↑），均衡数量确定增加（Q↑）。'
+    };
+  }
+
+  if (demandShift < 0 && supplyShift === 0) {
+    return {
+      priceDirection: 'decrease',
+      quantityDirection: 'decrease',
+      explanationEn: 'Demand ↓ (Supply unchanged): Equilibrium Price unequivocally DECREASES and Equilibrium Quantity unequivocally DECREASES.',
+      explanationZh: '需求减少（D↓，供给不变）：均衡价格确定下跌（P↓），均衡数量确定减少（Q↓）。'
+    };
+  }
+
+  if (demandShift === 0 && supplyShift > 0) {
+    return {
+      priceDirection: 'decrease',
+      quantityDirection: 'increase',
+      explanationEn: 'Supply ↑ (Demand unchanged): Equilibrium Price unequivocally DECREASES and Equilibrium Quantity unequivocally INCREASES.',
+      explanationZh: '供给增加（S↑，需求不变）：均衡价格确定下跌（P↓），均衡数量确定增加（Q↑）。'
+    };
+  }
+
+  if (demandShift === 0 && supplyShift < 0) {
+    return {
+      priceDirection: 'increase',
+      quantityDirection: 'decrease',
+      explanationEn: 'Supply ↓ (Demand unchanged): Equilibrium Price unequivocally INCREASES and Equilibrium Quantity unequivocally DECREASES.',
+      explanationZh: '供给减少（S↓，需求不变）：均衡价格确定上涨（P↑），均衡数量确定减少（Q↓）。'
+    };
+  }
+
   if (demandShift > 0 && supplyShift > 0) {
     // Both increase: Q unambiguously increases, P is indeterminate
+    const isEqual = demandShift === supplyShift;
     const pTendency = demandShift > supplyShift ? 'rose' : demandShift < supplyShift ? 'fell' : 'stayed constant';
-    const pTendencyZh = demandShift > supplyShift ? '上涨' : demandShift < supplyShift ? '下跌' : '基本持平';
+    const pTendencyZh = demandShift > supplyShift ? '上涨' : demandShift < supplyShift ? '下跌' : '保持不变';
+    const reasonEn = isEqual
+      ? 'because both shifts have equal magnitude'
+      : `because the ${demandShift > supplyShift ? 'demand' : 'supply'} shift magnitude is larger`;
+    const reasonZh = isEqual
+      ? '因供求平移幅度相等'
+      : `因${demandShift > supplyShift ? '需求' : '供给'}平移幅度更大`;
     return {
       priceDirection: 'indeterminate',
       quantityDirection: 'increase',
-      explanationEn: `Demand ↑ and Supply ↑: Equilibrium Quantity unequivocally INCREASES. Equilibrium Price is INDETERMINATE (here P ${pTendency} because the ${demandShift >= supplyShift ? 'demand' : 'supply'} shift magnitude is larger).`,
-      explanationZh: `需求增加（D↑）且供给增加（S↑）：均衡数量确定增加（Q↑）。均衡价格不确定（Indeterminate，此处因${demandShift >= supplyShift ? '需求' : '供给'}平移幅度更大，价格总体${pTendencyZh}）。`
+      explanationEn: `Demand ↑ and Supply ↑: Equilibrium Quantity unequivocally INCREASES. Equilibrium Price is INDETERMINATE (here P ${pTendency} ${reasonEn}).`,
+      explanationZh: `需求增加（D↑）且供给增加（S↑）：均衡数量确定增加（Q↑）。均衡价格不确定（Indeterminate，此处${reasonZh}，价格${pTendencyZh}）。`
     };
   }
 
   if (demandShift < 0 && supplyShift < 0) {
     // Both decrease: Q unambiguously decreases, P is indeterminate
-    const pTendency = Math.abs(demandShift) > Math.abs(supplyShift) ? 'fell' : Math.abs(demandShift) < Math.abs(supplyShift) ? 'rose' : 'stayed constant';
-    const pTendencyZh = Math.abs(demandShift) > Math.abs(supplyShift) ? '下跌' : Math.abs(demandShift) < Math.abs(supplyShift) ? '上涨' : '基本持平';
+    const dMag = Math.abs(demandShift);
+    const sMag = Math.abs(supplyShift);
+    const isEqual = dMag === sMag;
+    const pTendency = dMag > sMag ? 'fell' : dMag < sMag ? 'rose' : 'stayed constant';
+    const pTendencyZh = dMag > sMag ? '下跌' : dMag < sMag ? '上涨' : '保持不变';
+    const reasonEn = isEqual
+      ? 'because both shifts have equal magnitude'
+      : `because the ${dMag > sMag ? 'demand' : 'supply'} shift magnitude is larger`;
+    const reasonZh = isEqual
+      ? '因供求平移幅度相等'
+      : `因${dMag > sMag ? '需求' : '供给'}平移幅度更大`;
     return {
       priceDirection: 'indeterminate',
       quantityDirection: 'decrease',
-      explanationEn: `Demand ↓ and Supply ↓: Equilibrium Quantity unequivocally DECREASES. Equilibrium Price is INDETERMINATE (here P ${pTendency} based on relative shift sizes).`,
-      explanationZh: `需求减少（D↓）且供给减少（S↓）：均衡数量确定减少（Q↓）。均衡价格不确定（Indeterminate，此处价格${pTendencyZh}）。`
+      explanationEn: `Demand ↓ and Supply ↓: Equilibrium Quantity unequivocally DECREASES. Equilibrium Price is INDETERMINATE (here P ${pTendency} ${reasonEn}).`,
+      explanationZh: `需求减少（D↓）且供给减少（S↓）：均衡数量确定减少（Q↓）。均衡价格不确定（Indeterminate，此处${reasonZh}，价格${pTendencyZh}）。`
     };
   }
 
   if (demandShift > 0 && supplyShift < 0) {
     // Demand increases, Supply decreases: P unambiguously increases, Q is indeterminate
-    const qTendency = demandShift > Math.abs(supplyShift) ? 'increased' : demandShift < Math.abs(supplyShift) ? 'decreased' : 'stayed constant';
-    const qTendencyZh = demandShift > Math.abs(supplyShift) ? '增加' : demandShift < Math.abs(supplyShift) ? '减少' : '基本持平';
+    const dMag = demandShift;
+    const sMag = Math.abs(supplyShift);
+    const isEqual = dMag === sMag;
+    const qTendency = dMag > sMag ? 'increased' : dMag < sMag ? 'decreased' : 'stayed constant';
+    const qTendencyZh = dMag > sMag ? '增加' : dMag < sMag ? '减少' : '保持不变';
+    const reasonEn = isEqual
+      ? 'because both shifts have equal magnitude'
+      : `because the ${dMag > sMag ? 'demand' : 'supply'} shift dominates`;
+    const reasonZh = isEqual
+      ? '因供求平移幅度相等'
+      : `因${dMag > sMag ? '需求' : '供给'}平移幅度更大`;
     return {
       priceDirection: 'increase',
       quantityDirection: 'indeterminate',
-      explanationEn: `Demand ↑ and Supply ↓: Equilibrium Price unequivocally INCREASES. Equilibrium Quantity is INDETERMINATE (here Q ${qTendency} because the ${demandShift >= Math.abs(supplyShift) ? 'demand' : 'supply'} shift dominates).`,
-      explanationZh: `需求增加（D↑）且供给减少（S↓）：均衡价格确定上涨（P↑）。均衡数量不确定（Indeterminate，此处数量${qTendencyZh}）。`
+      explanationEn: `Demand ↑ and Supply ↓: Equilibrium Price unequivocally INCREASES. Equilibrium Quantity is INDETERMINATE (here Q ${qTendency} ${reasonEn}).`,
+      explanationZh: `需求增加（D↑）且供给减少（S↓）：均衡价格确定上涨（P↑）。均衡数量不确定（Indeterminate，此处${reasonZh}，数量${qTendencyZh}）。`
     };
   }
 
   // demandShift < 0 && supplyShift > 0
   // Demand decreases, Supply increases: P unambiguously decreases, Q is indeterminate
-  const qTendency = Math.abs(demandShift) < supplyShift ? 'increased' : Math.abs(demandShift) > supplyShift ? 'decreased' : 'stayed constant';
-  const qTendencyZh = Math.abs(demandShift) < supplyShift ? '增加' : Math.abs(demandShift) > supplyShift ? '减少' : '基本持平';
+  const dMag = Math.abs(demandShift);
+  const sMag = supplyShift;
+  const isEqual = dMag === sMag;
+  const qTendency = dMag < sMag ? 'increased' : dMag > sMag ? 'decreased' : 'stayed constant';
+  const qTendencyZh = dMag < sMag ? '增加' : dMag > sMag ? '减少' : '保持不变';
+  const reasonEn = isEqual
+    ? 'because both shifts have equal magnitude'
+    : `because the ${sMag > dMag ? 'supply' : 'demand'} shift dominates`;
+  const reasonZh = isEqual
+    ? '因供求平移幅度相等'
+    : `因${sMag > dMag ? '供给' : '需求'}平移幅度更大`;
   return {
     priceDirection: 'decrease',
     quantityDirection: 'indeterminate',
-    explanationEn: `Demand ↓ and Supply ↑: Equilibrium Price unequivocally DECREASES. Equilibrium Quantity is INDETERMINATE (here Q ${qTendency} based on relative shift sizes).`,
-    explanationZh: `需求减少（D↓）且供给增加（S↑）：均衡价格确定下跌（P↓）。均衡数量不确定（Indeterminate，此处数量${qTendencyZh}）。`
+    explanationEn: `Demand ↓ and Supply ↑: Equilibrium Price unequivocally DECREASES. Equilibrium Quantity is INDETERMINATE (here Q ${qTendency} ${reasonEn}).`,
+    explanationZh: `需求减少（D↓）且供给增加（S↑）：均衡价格确定下跌（P↓）。均衡数量不确定（Indeterminate，此处${reasonZh}，数量${qTendencyZh}）。`
   };
 }
 
@@ -176,14 +247,28 @@ export function generateLinearPoints(
   yMin: number = 0,
   yMax: number = 100
 ): Point2D[] {
+  let startX = xMin;
+  let endX = xMax;
+
+  // Clip x interval directly to [yMin, yMax] so curve ends land exactly on axis borders
+  if (Math.abs(params.slope) > 1e-9) {
+    const xAtYMin = (yMin - params.intercept) / params.slope;
+    const xAtYMax = (yMax - params.intercept) / params.slope;
+    const lo = Math.min(xAtYMin, xAtYMax);
+    const hi = Math.max(xAtYMin, xAtYMax);
+    startX = Math.max(xMin, lo);
+    endX = Math.min(xMax, hi);
+    if (startX > endX) return [];
+  } else {
+    if (params.intercept < yMin || params.intercept > yMax) return [];
+  }
+
   const points: Point2D[] = [];
-  const dx = (xMax - xMin) / steps;
+  const dx = (endX - startX) / steps;
   for (let i = 0; i <= steps; i++) {
-    const x = xMin + i * dx;
+    const x = startX + i * dx;
     const y = evaluateLinearPrice(params, x);
-    if (y >= yMin - 1 && y <= yMax + 1) {
-      points.push({ x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) });
-    }
+    points.push({ x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) });
   }
   return points;
 }
@@ -205,8 +290,8 @@ export function evaluateMC(p: CostFunctionParams, q: number): number {
 }
 
 export function evaluateAVC(p: CostFunctionParams, q: number): number {
-  if (q <= 0) return p.m0;
   const tax = p.perUnitTax || 0;
+  if (q <= 0) return p.m0 + tax;
   return p.m0 - (p.m1 / 2) * q + (p.m2 / 3) * q * q + tax;
 }
 
@@ -282,13 +367,13 @@ export function solve2x2Game(matrix: PayoffMatrix2x2, p1ActionNames: [string, st
   // Prisoner's Dilemma Check:
   // Both have strictly dominant strategies leading to a Nash equilibrium that yields strictly lower payoffs than mutual cooperation.
   let isPrisonersDilemma = false;
+  let betterCell: ('TL' | 'TR' | 'BL' | 'BR') | undefined;
   if (p1Dominant !== 'None' && p2Dominant !== 'None' && nash.length === 1) {
     const nashCell = nash[0];
     const nashP1 = matrix[nashCell].p1;
     const nashP2 = matrix[nashCell].p2;
-    // Check if there is another cell where BOTH players are strictly better off
     const cells: ('TL' | 'TR' | 'BL' | 'BR')[] = ['TL', 'TR', 'BL', 'BR'];
-    const betterCell = cells.find(c => c !== nashCell && matrix[c].p1 > nashP1 && matrix[c].p2 > nashP2);
+    betterCell = cells.find(c => c !== nashCell && matrix[c].p1 > nashP1 && matrix[c].p2 > nashP2);
     if (betterCell) {
       isPrisonersDilemma = true;
     }
@@ -296,9 +381,12 @@ export function solve2x2Game(matrix: PayoffMatrix2x2, p1ActionNames: [string, st
 
   const p1Name = p1Dominant === 'Top' ? p1ActionNames[0] : p1Dominant === 'Bottom' ? p1ActionNames[1] : 'None';
   const p2Name = p2Dominant === 'Left' ? p2ActionNames[0] : p2Dominant === 'Right' ? p2ActionNames[1] : 'None';
+  const nashWordEn = nash.length === 1 ? 'Equilibrium' : 'Equilibria';
+  const betterDescEn = betterCell === 'TL' ? 'mutual cooperation (TL)' : `another Pareto-superior outcome (${betterCell})`;
+  const betterDescZh = betterCell === 'TL' ? '双方合作结果（TL）' : `另一帕累托更优结果（${betterCell}）`;
 
-  const explanationEn = `Player 1 ${p1Dominant !== 'None' ? 'has a strictly dominant strategy: ' + p1Name : 'has NO dominant strategy'}. Player 2 ${p2Dominant !== 'None' ? 'has a strictly dominant strategy: ' + p2Name : 'has NO dominant strategy'}. Found ${nash.length} pure Nash Equilibrium: [${nash.join(', ')}]. ${isPrisonersDilemma ? "Classic Prisoner's Dilemma detected: non-cooperative Nash equilibrium yields lower collective payoff than mutual cooperation." : ''}`;
-  const explanationZh = `玩家 1（行玩家）${p1Dominant !== 'None' ? '具有严格占优策略：【' + p1Name + '】' : '无占优策略'}。玩家 2（列玩家）${p2Dominant !== 'None' ? '具有严格占优策略：【' + p2Name + '】' : '无占优策略'}。共找到 ${nash.length} 个纯策略纳什均衡：【${nash.join(', ')}】。${isPrisonersDilemma ? '检测到经典“囚徒困境”特征：非合作纳什均衡的整体收益严格劣于双方互信合谋的合作结果。' : ''}`;
+  const explanationEn = `Player 1 ${p1Dominant !== 'None' ? 'has a strictly dominant strategy: ' + p1Name : 'has NO dominant strategy'}. Player 2 ${p2Dominant !== 'None' ? 'has a strictly dominant strategy: ' + p2Name : 'has NO dominant strategy'}. Found ${nash.length} pure Nash ${nashWordEn}: [${nash.join(', ')}].${isPrisonersDilemma ? ` Classic Prisoner's Dilemma detected: the non-cooperative Nash equilibrium yields strictly lower payoffs for both players than ${betterDescEn}.` : ''}`;
+  const explanationZh = `玩家 1（行玩家）${p1Dominant !== 'None' ? '具有严格占优策略：【' + p1Name + '】' : '无占优策略'}。玩家 2（列玩家）${p2Dominant !== 'None' ? '具有严格占优策略：【' + p2Name + '】' : '无占优策略'}。共找到 ${nash.length} 个纯策略纳什均衡：【${nash.join(', ') || '无'}】。${isPrisonersDilemma ? `检测到经典“囚徒困境”特征：非合作纳什均衡下双方收益均严格低于${betterDescZh}。` : ''}`;
 
   return {
     p1DominantStrategy: p1Dominant,

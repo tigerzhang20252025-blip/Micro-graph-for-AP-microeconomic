@@ -27,6 +27,7 @@ export const LearningMode: React.FC = () => {
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [wasSkipped, setWasSkipped] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
   const [completedActivities, setCompletedActivities] = useState<Record<string, boolean>>({});
 
@@ -55,6 +56,7 @@ export const LearningMode: React.FC = () => {
 
   const handleSubmit = () => {
     if (selectedOptionId) {
+      setWasSkipped(false);
       setIsSubmitted(true);
       const chosen = currentActivity.options.find((o) => o.id === selectedOptionId);
       if (chosen?.isCorrect) {
@@ -64,12 +66,14 @@ export const LearningMode: React.FC = () => {
   };
 
   const handleSkipAndReveal = () => {
+    setWasSkipped(true);
     setIsSubmitted(true);
   };
 
   const handleReset = () => {
     setSelectedOptionId(null);
     setIsSubmitted(false);
+    setWasSkipped(false);
     setShowHint(false);
   };
 
@@ -77,6 +81,7 @@ export const LearningMode: React.FC = () => {
     setActiveLearningActivityId(activityId);
     setSelectedOptionId(null);
     setIsSubmitted(false);
+    setWasSkipped(false);
     setShowHint(false);
   };
 
@@ -272,11 +277,15 @@ export const LearningMode: React.FC = () => {
                   className={`p-4 rounded-xl border flex items-start gap-3 ${
                     isCorrect
                       ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                      : wasSkipped
+                      ? 'bg-blue-50 border-blue-200 text-blue-950'
                       : 'bg-amber-50 border-amber-300 text-amber-950'
                   }`}
                 >
                   {isCorrect ? (
                     <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  ) : wasSkipped ? (
+                    <BookOpen className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
                   ) : (
                     <XCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                   )}
@@ -284,9 +293,13 @@ export const LearningMode: React.FC = () => {
                     <p className="font-bold">
                       {isCorrect
                         ? t.predictionCorrectBanner
+                        : wasSkipped
+                        ? language === 'zh'
+                          ? '📖 已直接揭示图表结果，请对照下方推导理解变化机制。'
+                          : '📖 Graph answer revealed — review the step-by-step derivation below.'
                         : t.predictionIncorrectBanner}
                     </p>
-                    {selectedOption && (
+                    {selectedOption && !wasSkipped && (
                       <p className="text-xs leading-relaxed opacity-90">
                         {tr(selectedOption.feedback)}
                       </p>

@@ -1,11 +1,21 @@
 import { PracticeOption } from '../../data/practiceQuestions';
 import { BilingualText } from '../../types/registry';
 
+let questionIdCounter = 0;
+
+export function nextQuestionId(prefix: string): string {
+  questionIdCounter += 1;
+  return `${prefix}-${Date.now()}-${questionIdCounter}-${randomInt(100, 999)}`;
+}
+
 export function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
 export function randomChoice<T>(arr: T[]): T {
+  if (arr.length === 0) {
+    throw new Error('randomChoice called with an empty array');
+  }
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
@@ -32,8 +42,28 @@ export function buildFourOptions(
   correctOpt: { text: BilingualText; explanation: BilingualText },
   distractors: Array<{ text: BilingualText; explanation: BilingualText }>
 ): { options: PracticeOption[]; correctOptionId: 'A' | 'B' | 'C' | 'D' } {
-  // Ensure we have at least 3 distractors
-  const chosenDistractors = shuffleArray(distractors).slice(0, 3);
+  if (distractors.length < 3) {
+    throw new Error(`buildFourOptions requires at least 3 distractors, got ${distractors.length}`);
+  }
+  // Ensure we pick 3 distractors whose text does not collide with the correct answer or each other
+  const seenEn = new Set<string>([correctOpt.text.en.trim()]);
+  const seenZh = new Set<string>([correctOpt.text.zh.trim()]);
+  const chosenDistractors: Array<{ text: BilingualText; explanation: BilingualText }> = [];
+
+  for (const d of shuffleArray(distractors)) {
+    const en = d.text.en.trim();
+    const zh = d.text.zh.trim();
+    if (!seenEn.has(en) && !seenZh.has(zh)) {
+      seenEn.add(en);
+      seenZh.add(zh);
+      chosenDistractors.push(d);
+    }
+    if (chosenDistractors.length === 3) break;
+  }
+
+  if (chosenDistractors.length < 3) {
+    throw new Error(`buildFourOptions found fewer than 3 unique distractors for "${correctOpt.text.en}"`);
+  }
   
   const rawList: RawOptionSpec[] = [
     { isCorrect: true, text: correctOpt.text, explanation: correctOpt.explanation },

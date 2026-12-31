@@ -46,7 +46,7 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
     },
     graphTargetParams: {
       costShape: 'bowed',
-      techCapitalGoods: 150,
+      techCapitalGoods: 130,
       techConsumerGoods: 100,
       productionX: 55,
       showGrowthShift: true
@@ -94,8 +94,8 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       }
     ],
     hint: {
-      en: 'Think about what happens at the extreme point on the vertical axis where Capital Goods = 0.',
-      zh: '思考位于纵轴上的极端点：当全社会生产 0 单位资本品时，消费品的最大产出量会受技术变化影响吗？'
+      en: 'Think about what happens at the extreme point on the horizontal (X) axis where Capital Goods = 0.',
+      zh: '思考位于横轴（X 轴）上的极端点：当全社会生产 0 单位资本品时，消费品的最大产出量会受技术变化影响吗？'
     },
     stepByStepExplanation: [
       {
@@ -155,18 +155,6 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       {
         id: 'opt-a',
         label: {
-          en: 'Price unambiguously INCREASES (P* ↑); Quantity is INDETERMINATE (Q* ?).',
-          zh: '均衡价格必然上涨（P* ↑）；均衡数量不确定（Q* 属于 Indeterminate）。'
-        },
-        isCorrect: true,
-        feedback: {
-          en: 'Correct! Demand ↑ drives P ↑ and Q ↑; Supply ↓ drives P ↑ and Q ↓. Both shifts push Price up (unambiguous increase), but their effects on Quantity oppose each other, making Q* indeterminate without knowing shift magnitudes.',
-          zh: '完全正确！D↑ 推动 P↑ 且 Q↑；S↓ 推动 P↑ 且 Q↓。两者的价格效应同向（必然推升价格 P*↑），但对数量的作用方向完全相抵，因此均衡数量 Q* 属于不确定（Indeterminate）。'
-        }
-      },
-      {
-        id: 'opt-b',
-        label: {
           en: 'Quantity unambiguously INCREASES (Q* ↑); Price is INDETERMINATE (P* ?).',
           zh: '均衡数量必然增加（Q* ↑）；均衡价格不确定（P* 属于 Indeterminate）。'
         },
@@ -174,6 +162,18 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
         feedback: {
           en: 'Incorrect. If Demand increases (Q ↑) and Supply decreases (Q ↓), the quantity forces work in opposite directions, so Quantity cannot be unambiguously increasing.',
           zh: '错误。需求增加促使数量上升（Q↑），但供给减少促使数量下降（Q↓），二者对数量的作用力互相反向，数量绝不可能确定增加。'
+        }
+      },
+      {
+        id: 'opt-b',
+        label: {
+          en: 'Price unambiguously INCREASES (P* ↑); Quantity is INDETERMINATE (Q* ?).',
+          zh: '均衡价格必然上涨（P* ↑）；均衡数量不确定（Q* 属于 Indeterminate）。'
+        },
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! Demand ↑ drives P ↑ and Q ↑; Supply ↓ drives P ↑ and Q ↓. Both shifts push Price up (unambiguous increase), but their effects on Quantity oppose each other, making Q* indeterminate without knowing shift magnitudes.',
+          zh: '完全正确！D↑ 推动 P↑ 且 Q↑；S↓ 推动 P↑ 且 Q↓。两者的价格效应同向（必然推升价格 P*↑），但对数量的作用方向完全相抵，因此均衡数量 Q* 属于不确定（Indeterminate）。'
         }
       },
       {
@@ -215,7 +215,7 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
   {
     id: 'learn-binding-price-ceiling',
     topicId: 'price-controls-ceilings-floors',
-    modelId: 'market-equilibrium-welfare',
+    modelId: 'price-controls-ceilings-floors',
     unit: 2,
     title: {
       en: 'Price Controls: The Consequences of a Binding Price Ceiling',
@@ -251,13 +251,13 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       {
         id: 'opt-a',
         label: {
-          en: 'A persistent shortage (Qd > Qs) emerges; actual transactions drop to Qs, generating deadweight loss.',
-          zh: '市场出现持续性短缺（Qd > Qs）；实际交易量被供给端 Qs 限制而骤降，产生社会净无谓损失（DWL）。'
+          en: 'Total economic surplus increases because poor consumers get cheaper bread with zero efficiency loss.',
+          zh: '社会总福利显著上升，因为低收入家庭享受到了低价食品，且完全没有任何效率损失。'
         },
-        isCorrect: true,
+        isCorrect: false,
         feedback: {
-          en: 'Spot on! At the lower controlled price ($35), quantity demanded expands while quantity supplied contracts. Because voluntary exchange requires willing sellers, actual quantity transacted is restricted to Qs, reducing total surplus and creating deadweight loss.',
-          zh: '完全正确！在低限价（$35）下，消费者需求量急剧扩张，但面包店因利润微薄而削减供应。在自愿交易市场中，交易量只能以较小的一方（即供给量 Qs）为准，产出被强制压低，造成配置低效率与无谓损失。'
+          en: 'Incorrect. While lucky consumers who actually secure bread gain, many consumers leave empty-handed due to shortages, and producers suffer severe losses, causing a net deadweight loss to society.',
+          zh: '错误。尽管极少数买到低价面包的幸运儿确实受益，但大量排队家庭空手而归，生产商利润暴跌，社会总剩余净缩水，产生不可逆的无谓损失。'
         }
       },
       {
@@ -275,13 +275,13 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       {
         id: 'opt-c',
         label: {
-          en: 'Total economic surplus increases because poor consumers get cheaper bread with zero efficiency loss.',
-          zh: '社会总福利显著上升，因为低收入家庭享受到了低价食品，且完全没有任何效率损失。'
+          en: 'A persistent shortage (Qd > Qs) emerges; actual transactions drop to Qs, generating deadweight loss.',
+          zh: '市场出现持续性短缺（Qd > Qs）；实际交易量被供给端 Qs 限制而骤降，产生社会净无谓损失（DWL）。'
         },
-        isCorrect: false,
+        isCorrect: true,
         feedback: {
-          en: 'Incorrect. While lucky consumers who actually secure bread gain, many consumers leave empty-handed due to shortages, and producers suffer severe losses, causing a net deadweight loss to society.',
-          zh: '错误。尽管极少数买到低价面包的幸运儿确实受益，但大量排队家庭空手而归，生产商利润暴跌，社会总剩余净缩水，产生不可逆的无谓损失。'
+          en: 'Spot on! At the lower controlled price ($35), quantity demanded expands while quantity supplied contracts. Because voluntary exchange requires willing sellers, actual quantity transacted is restricted to Qs, reducing total surplus and creating deadweight loss.',
+          zh: '完全正确！在低限价（$35）下，消费者需求量急剧扩张，但面包店因利润微薄而削减供应。在自愿交易市场中，交易量只能以较小的一方（即供给量 Qs）为准，产出被强制压低，造成配置低效率与无谓损失。'
         }
       }
     ],
@@ -295,12 +295,12 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
         zh: '第一步：判断管制是否有效：法定最高限价 $35 < 市场自发均衡价 $50，因此该上限具有法律约束力（Binding）。'
       },
       {
-        en: 'Step 2: Compare quantities: Lower price encourages consumers (Qd expands to 65), but discourages suppliers (Qs contracts to 35).',
-        zh: '第二步：比较供求数量：低价刺激了需求量（Qd 增至 65），但重挫了供应量（Qs 骤降至 35）。'
+        en: 'Step 2: Compare quantities: Lower price encourages consumers (Qd expands to 68.75 ≈ 68.8), but discourages suppliers (Qs contracts to 31.25 ≈ 31.3).',
+        zh: '第二步：比较供求数量：低价刺激了需求量（Qd 增至 68.75 ≈ 68.8），但重挫了供应量（Qs 骤降至 31.25 ≈ 31.3）。'
       },
       {
-        en: 'Step 3: Actual volume & DWL: Market transactions equal min(Qd, Qs) = 35. Mutually beneficial trades between Q = 35 and Q = 50 are destroyed, creating deadweight loss.',
-        zh: '第三步：实际成交量与 DWL：实际成交量取决于短板 min(Qd, Qs) = 35。原先在 35 到 50 之间原本能够互利双赢的交易被硬生生阻断，形成了无谓损失三角形。'
+        en: 'Step 3: Actual volume & DWL: Market transactions equal min(Qd, Qs) = 31.25. Mutually beneficial trades between Q = 31.25 and Q = 50 are destroyed, creating deadweight loss.',
+        zh: '第三步：实际成交量与 DWL：实际成交量取决于短板 min(Qd, Qs) = 31.25。原先在 31.25 到 50 之间原本能够互利双赢的交易被硬生生阻断，形成了无谓损失三角形。'
       }
     ],
     keyTakeaway: {
@@ -382,7 +382,7 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       }
     ],
     hint: {
-      en: 'Remember the economic definition of Marginal Cost: MC = ΔVariable Cost / ΔQ. Does an annual licensing fee change when you make 1 extra unit of output?',
+      en: 'Remember the economic definition of Marginal Cost: MC = ΔTotal Cost / ΔQ = ΔVariable Cost / ΔQ. Does an annual licensing fee change when you make 1 extra unit of output?',
       zh: '牢记边际成本的定义：MC = Δ总成本 / ΔQ = Δ可变成本 / ΔQ。多生产 1 件产品，需要多缴年度执照费吗？显然不需要！'
     },
     stepByStepExplanation: [
@@ -407,7 +407,7 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
   {
     id: 'learn-monopoly-first-degree',
     topicId: 'monopoly-price-discrimination',
-    modelId: 'monopoly-single-price',
+    modelId: 'monopoly-price-discrimination',
     unit: 4,
     title: {
       en: 'Price Discrimination: What Happens When Monopoly Perfectly Price Discriminates?',
@@ -441,18 +441,6 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       {
         id: 'opt-a',
         label: {
-          en: 'MR curve becomes identical to the Demand curve; Consumer Surplus drops to $0 (all converted to monopoly profit); Deadweight Loss is eliminated (DWL = $0)!',
-          zh: 'MR 曲线与需求曲线 D 完全重合；消费者剩余归零（全部被掠夺转化为垄断利润）；无谓损失完全消除（DWL = $0）！'
-        },
-        isCorrect: true,
-        feedback: {
-          en: 'Spot on! Because the firm can charge each customer their exact willingness to pay without cutting price on previous units, MR = Price = Demand. The firm produces up to MR = MC, which is also P = MC (allocative efficiency, DWL = 0), capturing all surplus as profit.',
-          zh: '完全正确！由于厂商按每位买家的最高意愿单独收费且无需为增产而对之前客户降价，MR 与需求曲线 D 完全重合。厂商生产直至 MR = MC，此时恰好也是 P = MC（达到配置效率，DWL 归零），但全社会的所有剩余全部被厂商化为利润。'
-        }
-      },
-      {
-        id: 'opt-b',
-        label: {
           en: 'Consumer Surplus increases because more consumers are able to buy the good.',
           zh: '消费者剩余大幅上升，因为更多消费者能够买到该商品。'
         },
@@ -460,6 +448,18 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
         feedback: {
           en: 'Incorrect. Although more consumers receive the good, every single buyer pays their absolute maximum willingness to pay, leaving Consumer Surplus = $0.',
           zh: '错误。虽然买到商品的消费者人数确实变多了，但每位买家都付出了其最高心理价位（支付意愿减去售价 = 0），消费者剩余完全归零。'
+        }
+      },
+      {
+        id: 'opt-b',
+        label: {
+          en: 'MR curve becomes identical to the Demand curve; Consumer Surplus drops to $0 (all converted to producer surplus; Profit = PS − TFC); Deadweight Loss is eliminated (DWL = $0)!',
+          zh: 'MR 曲线与需求曲线 D 完全重合；消费者剩余归零（全部转化为生产者剩余，利润 = PS − TFC）；无谓损失完全消除（DWL = $0）！'
+        },
+        isCorrect: true,
+        feedback: {
+          en: 'Spot on! Because the firm can charge each customer their exact willingness to pay without cutting price on previous units, MR = Price = Demand. The firm produces up to MR = MC, which is also P = MC (allocative efficiency, DWL = 0), converting all surplus into producer surplus (Profit = PS − TFC).',
+          zh: '完全正确！由于厂商按每位买家的最高意愿单独收费且无需为增产而对之前客户降价，MR 与需求曲线 D 完全重合。厂商生产直至 MR = MC，此时恰好也是 P = MC（达到配置效率，DWL 归零），全社会总剩余全部转化为生产者剩余（经济利润 = PS − TFC）。'
         }
       },
       {
@@ -489,13 +489,13 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
         zh: '第二步：在完全价格歧视下，每位买家都被索取最大支付意愿，厂商多卖一件得到的收益就是该件的售价，因此 MR 与 Demand 完全重合。'
       },
       {
-        en: 'Step 3: Profit maximization rule MR = MC leads to producing Q = 60 (where Demand cuts MC). All consumer surplus is transformed into monopoly profit, but DWL disappears.',
-        zh: '第三步：按 MR = MC 生产导致产量扩张至 60（需求曲线与 MC 相交处）。全社会消费者剩余被全部抽干转化为垄断利润，但社会净死重损失彻底消失。'
+        en: 'Step 3: Profit maximization rule MR = MC leads to producing Q = 60 (where Demand cuts MC). All consumer surplus is transformed into producer surplus (Economic Profit = PS − TFC), and DWL disappears.',
+        zh: '第三步：按 MR = MC 生产导致产量扩张至 60（需求曲线与 MC 相交处）。全社会消费者剩余全部转化为生产者剩余（经济利润 = PS − TFC），社会净无谓损失彻底消失。'
       }
     ],
     keyTakeaway: {
-      en: 'Perfect price discrimination eliminates deadweight loss and achieves allocative efficiency (P = MC), but transfers 100% of consumer surplus into producer surplus.',
-      zh: '完全价格歧视消除了无谓损失并达成了配置效率（P = MC），但将全社会的消费者剩余 100% 剥夺并转化为生产者超额利润。'
+      en: 'Perfect price discrimination eliminates deadweight loss and achieves allocative efficiency (P = MC), transferring 100% of total surplus into producer surplus (Profit = PS − TFC).',
+      zh: '完全价格歧视消除了无谓损失并达成了配置效率（P = MC），将全社会总剩余 100% 转化为生产者剩余（经济利润 = PS − TFC）。'
     }
   },
   {
@@ -533,13 +533,13 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       {
         id: 'opt-a',
         label: {
-          en: 'Employment INCREASES (from 12.2 to 14.7 workers) and wages rise simultaneously!',
-          zh: '雇佣人数显著增加（从 12.2 人增加到 14.7 人），工人工资同时大幅上升！'
+          en: 'Employment remains unchanged because monopsonies never alter hiring decisions.',
+          zh: '雇佣人数完全不变，因为垄断买家从不改变其雇佣决策。'
         },
-        isCorrect: true,
+        isCorrect: false,
         feedback: {
-          en: 'Correct! In monopsony, the employer kept hiring low because adding a worker previously forced higher wages for all existing workers (making MFC > Wage). A minimum wage makes MFC perfectly flat at $32, removing the disincentive to hire and expanding employment to the competitive level!',
-          zh: '完全正确！在买方垄断中，雇主之前故意压制招工，是因为每多雇一人就必须给现有全员加薪（导致 MFC 陡峭高于工资）。法定最低工资强制将受控区间的边际要素成本线削平在 $32，消除了雇主压低产量的动力，使就业人数扩大至社会有效水平！'
+          en: 'Incorrect. The minimum wage fundamentally alters the slope and shape of the Marginal Factor Cost (MFC) curve facing the firm.',
+          zh: '错误。最低工资彻底重构了雇主面对的边际要素成本（MFC）曲线的形态与水平，必然改变雇佣决策。'
         }
       },
       {
@@ -557,13 +557,13 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       {
         id: 'opt-c',
         label: {
-          en: 'Employment remains unchanged because monopsonies never alter hiring decisions.',
-          zh: '雇佣人数完全不变，因为垄断买家从不改变其雇佣决策。'
+          en: 'Employment INCREASES (from 12.2 to 14.7 workers) and wages rise simultaneously!',
+          zh: '雇佣人数显著增加（从 12.2 人增加到 14.7 人），工人工资同时大幅上升！'
         },
-        isCorrect: false,
+        isCorrect: true,
         feedback: {
-          en: 'Incorrect. The minimum wage fundamentally alters the slope and shape of the Marginal Factor Cost (MFC) curve facing the firm.',
-          zh: '错误。最低工资彻底重构了雇主面对的边际要素成本（MFC）曲线的形态与水平，必然改变雇佣决策。'
+          en: 'Correct! In monopsony, the employer kept hiring low because adding a worker previously forced higher wages for all existing workers (making MFC > Wage). A minimum wage makes MFC perfectly flat at $32, removing the disincentive to hire and expanding employment to the competitive level!',
+          zh: '完全正确！在买方垄断中，雇主之前故意压制招工，是因为每多雇一人就必须给现有全员加薪（导致 MFC 陡峭高于工资）。法定最低工资强制将受控区间的边际要素成本线削平在 $32，消除了雇主压低产量的动力，使就业人数扩大至社会有效水平！'
         }
       }
     ],
@@ -621,18 +621,6 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
       {
         id: 'opt-a',
         label: {
-          en: 'A per-unit Pigouvian tax equal to Marginal External Cost (T = MEC = $24), shifting private supply MPC upward to coincide with MSC.',
-          zh: '征收精确等于边际外部成本的单位庇古税（T = MEC = $24），推动私人边际成本 MPC 向上平移并与社会边际成本 MSC 重合。'
-        },
-        isCorrect: true,
-        feedback: {
-          en: 'Correct! A per-unit tax of $24 forces the polluter to internalize the full social damage of its production. The effective supply curve shifts up by $24 to MSC, output contracts to the socially efficient quantity (28 units), and deadweight loss becomes $0.',
-          zh: '完全正确！每单位 $24 的从量税迫使排污企业将外部社会成本完全内部化。有效供给线向上平移 $24 与 MSC 重合，产量被压缩至社会最优水平（28 单位），死重损失降为 $0。'
-        }
-      },
-      {
-        id: 'opt-b',
-        label: {
           en: 'An annual lump-sum tax of $24,000 on the factory.',
           zh: '对化工厂征收每年 $24,000 的一次性定额环境规费。'
         },
@@ -640,6 +628,18 @@ export const LEARNING_ACTIVITIES: LearningActivity[] = [
         feedback: {
           en: 'Incorrect. As learned in Unit 3, lump-sum taxes do not change Marginal Cost (MC), so they do not reduce pollution or output in the short run.',
           zh: '错误。正如第三单元所学，定额税绝不改变边际成本（MC），因此无法在短期内迫使企业削减产量或减少排污。'
+        }
+      },
+      {
+        id: 'opt-b',
+        label: {
+          en: 'A per-unit Pigouvian tax equal to Marginal External Cost (T = MEC = $24), shifting private supply MPC upward to coincide with MSC.',
+          zh: '征收精确等于边际外部成本的单位庇古税（T = MEC = $24），推动私人边际成本 MPC 向上平移并与社会边际成本 MSC 重合。'
+        },
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! A per-unit tax of $24 forces the polluter to internalize the full social damage of its production. The effective supply curve shifts up by $24 to MSC, output contracts to the socially efficient quantity (28 units), and deadweight loss becomes $0.',
+          zh: '完全正确！每单位 $24 的从量税迫使排污企业将外部社会成本完全内部化。有效供给线向上平移 $24 与 MSC 重合，产量被压缩至社会最优水平（28 单位），死重损失降为 $0。'
         }
       },
       {

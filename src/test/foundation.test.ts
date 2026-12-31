@@ -2,6 +2,7 @@ import { AP_TOPICS, AP_UNITS } from '../data/topicRegistry';
 import { translations } from '../i18n/translations';
 import { getModelById } from '../engine/models/index';
 import { resolveGraphDomain } from '../engine/graphDomain';
+import { analyzeSimultaneousShifts } from '../engine/economicMath';
 import { GraphCalculationOutput, SecondaryGraphSpec } from '../types/graph';
 import { LEARNING_ACTIVITIES } from '../data/learningActivities';
 import { PRACTICE_QUESTIONS } from '../data/practiceQuestions';
@@ -453,7 +454,7 @@ const costFiltered = searchDictionary('', { category: 'cost' });
 assert(costFiltered.every(t => t.category === 'cost'), 'Filter by category "cost" returns only cost terms');
 
 // 23. Full AP Micro Topic Coverage Dynamic Question Generator Audit
-console.log('\n--- 23. Expanded 100% AP Topic Dynamic Generator Audit (31 Templates) ---');
+console.log('\n--- 23. Expanded 100% AP Topic Dynamic Generator Audit (32 Templates) ---');
 assert(DYNAMIC_QUESTION_TEMPLATES.length >= 30, `Registered dynamic templates: ${DYNAMIC_QUESTION_TEMPLATES.length} (>= 30 covering all AP topics)`);
 
 // Check each unit has at least 4 dynamic generators
@@ -554,7 +555,7 @@ const ptCurrL = prodStage3Neg.points.find(p => p.id === 'pt-current-l');
 assert(ptCurrL !== undefined && ptCurrL.y < 0 && prodStage3Neg.axes.yMin < 0, 'Production function Stage III places negative MP point below x-axis');
 
 // 25e. Cost Curves table row deduplication when TFC=40 coincides with sample Q
-const costTfc40 = costCurvesModel.calculate({ fixedCost: 40, variableCostMultiplier: 1.0, lumpSumTax: 0, outputQ: 5 });
+const costTfc40 = costCurvesModel.calculate({ fixedCost: 40, perUnitTax: 0, chosenQuantity: 5 });
 const costRowIds = (costTfc40.customTable?.rows || []).map(r => r.id);
 assert(new Set(costRowIds).size === costRowIds.length, 'Cost curves table rows have strictly unique IDs when fixedCost=40');
 
@@ -717,15 +718,16 @@ for (const tmpl of DYNAMIC_QUESTION_TEMPLATES) {
       fuzzOk = false;
       break;
     }
-    if (tmpl.templateId === 'dyn-cross-income-elasticity') {
-      const mPct = q.prompt.en.match(/rises by (\d+)%[^.]*?changes by (-?\d+)%/);
+    if (tmpl.templateId === 'dyn-elasticity-cross-income') {
+      const mPct = q.prompt.en.match(/increases by (\d+)%[^.]*?changes by ([+-]?\d+)%/);
       if (mPct) {
         const denom = Number(mPct[1]);
         const numer = Number(mPct[2]);
         const ratio = (numer / denom).toFixed(2);
         const corrOpt = q.options.find(o => o.id === q.correctOptionId)!;
-        if (!corrOpt.text.en.includes(ratio.replace('-', '')) && !corrOpt.text.en.includes(ratio)) {
-          console.error(`Elasticity arithmetic mismatch in ${tmpl.templateId}: ${numer}/${denom}=${ratio}, opt=${corrOpt.text.en}`);
+        const expected = Number(ratio) > 0 ? `+${ratio}` : ratio;
+        if (!corrOpt.text.en.includes(expected) && !corrOpt.text.en.includes(ratio)) {
+          console.error(`Elasticity arithmetic mismatch in ${tmpl.templateId}: ${numer}/${denom}=${expected}, opt=${corrOpt.text.en}`);
           fuzzOk = false;
           break;
         }
@@ -826,10 +828,119 @@ assert(
     : `Graph visibility audit found ${graphVisibilityErrors.length} issues:\n${graphVisibilityErrors.slice(0, 12).join('\n')}`
 );
 
+// 27. Audit Remediation Regression Suite
+console.log('\n--- 27. Audit Remediation Regression Checks ---');
+
+// 27a. Single-curve & equal-magnitude shift analysis
+const dOnlyUp = analyzeSimultaneousShifts(10, 0);
+const sOnlyDown = analyzeSimultaneousShifts(0, -10);
+const equalOpp = analyzeSimultaneousShifts(20, -20);
+assert(
+  dOnlyUp.priceDirection === 'increase' && dOnlyUp.quantityDirection === 'increase' &&
+  sOnlyDown.priceDirection === 'increase' && sOnlyDown.quantityDirection === 'decrease' &&
+  equalOpp.priceDirection === 'increase' && equalOpp.quantityDirection === 'indeterminate' &&
+  equalOpp.explanationEn.includes('stayed constant'),
+  'analyzeSimultaneousShifts handles single-curve and equal-magnitude shifts accurately'
+);
+
+// 27b. Market Equilibrium negative supply intercept & combined tax/subsidy net intervention
+const negSupEq = marketEquilibriumModel.calculate({ demandShift: 0, supplyShift: 26, taxPerUnit: 0, subsidyPerUnit: 0, priceControlMode: 'none', controlledPrice: 50, showBaselineComparison: false });
+const negSupPS = negSupEq.shadedAreas.find(a => a.id === 'ps');
+assert(negSupPS !== undefined && negSupPS.points.every(p => p.y >= 0), 'Negative supply intercept clamps producer surplus polygon to y >= 0');
+const netTaxSub = marketEquilibriumModel.calculate({ demandShift: 0, supplyShift: 0, taxPerUnit: 16, subsidyPerUnit: 6, priceControlMode: 'none', controlledPrice: 50, showBaselineComparison: false });
+const netTaxOnly = marketEquilibriumModel.calculate({ demandShift: 0, supplyShift: 0, taxPerUnit: 10, subsidyPerUnit: 0, priceControlMode: 'none', controlledPrice: 50, showBaselineComparison: false });
+assert(
+  netTaxSub.results.find(r => r.id === 'dwl')?.value === netTaxOnly.results.find(r => r.id === 'dwl')?.value,
+  'Simultaneous tax ($16) and subsidy ($6) nets cleanly to a $10 tax wedge'
+);
+
+// 27c. Utility corner solution
+const utilCorner = utilityMaximizationModel.calculate({ income: 10, priceX: 10, priceY: 2 });
+assert(
+  utilCorner.results.some(r => String(r.value).includes('N/A (0 units)')) ||
+  (utilCorner.customTable?.rows || []).some(r => JSON.stringify(r).includes('N/A (0 units)')),
+  'Utility maximization flags zero-consumed corner solution as N/A (0 units)'
+);
+
+// 27d. Perfect competition negative supply intercept & zero-trade market
+const pcZeroTrade = perfectCompetitionModel.calculate({ marketDemandShift: -60, firmFixedCost: 110, firmEntryExitAdjustment: 0 });
+assert(String(pcZeroTrade.results.find(r => r.id === 'firmQResult')?.value).includes('SHUTDOWN'), 'Zero-trade competitive market triggers firm shutdown');
+
+// 27e. Natural monopoly preset strictly falling ATC & P=MC loss
+const natPreset = monopolyModel.presets?.find(p => p.id === 'natural-monopoly-falling-atc');
+assert(natPreset !== undefined, 'Natural monopoly preset exists');
+const natSocial = monopolyModel.calculate({ ...monopolyModel.defaultParams, ...natPreset!.params, regulationType: 'socially_optimal' });
+assert(natSocial.shadedAreas.some(a => a.id === 'monopolyLoss' && a.visible), 'Natural monopoly preset under P = MC incurs economic loss');
+
+// 27f. Dynamic cartel joint profit calculation
+const nonPdGame = gameTheoryModel.calculate({ presetScenario: 'no_dominant_strategy', tl1: 15, tl2: 20, tr1: 80, tr2: 60, bl1: 10, bl2: 10, br1: 30, br2: 25 });
+assert(nonPdGame.explanation.en.includes('140') || JSON.stringify(nonPdGame.results).includes('140'), 'Game theory computes cartelJointProfit dynamically (80 + 60 = 140)');
+
+// 27g. Factor market competitive binding min wage explanation & dynamic DWL label
+const compMinWage = factorMarketModel.calculate({ marketStructure: 'competitive_firm', laborProductPrice: 5, minWageRate: 45 });
+assert(compMinWage.explanation.en.toLowerCase().includes('surplus') || compMinWage.explanation.en.toLowerCase().includes('unemployment'), 'Competitive binding minimum wage explains labor surplus/unemployment');
+
+// 27h. Public goods Q* = 0 explanation
+const pgZero = publicGoodsModel.calculate({ mb1Intercept: 10, mb2Intercept: 10, marginalCost: 40 });
+assert(String(pgZero.results.find(r => r.label.en.includes('Socially Optimal Quantity'))?.value).startsWith('0'), 'Public goods sets Q* = 0 when MC >= total intercept');
+
+// 27i. Lorenz high-exponent ratio & Gini = 0 explanation
+const lorenzExtreme = lorenzCurveModel.calculate({ inequalityExponent: 4.5, redistributionEffect: 0 });
+const ratioStr = String(lorenzExtreme.results.find(r => r.id === 'topToBottomRatio')?.value || '');
+assert(parseFloat(ratioStr) > 500, `Lorenz α=4.5 preserves un-clamped quintile ratio (${ratioStr})`);
+const lorenzZero = lorenzCurveModel.calculate({ inequalityExponent: 1.0, redistributionEffect: 0 });
+assert(lorenzZero.explanation.en.toLowerCase().includes('equal'), 'Lorenz rawGini = 0 uses equality explanation');
+
+// 27j. Cournot A <= c shutdown
+const cournotShutdown = cournotDuopolyModel.calculate({ demandIntercept: 30, marginalCost: 40, demandSlope: 1.0 });
+assert(String(cournotShutdown.results.find(r => r.id === 'cournotQ')?.value).includes('0'), 'Cournot duopoly produces 0 when A <= c');
+
+// 27k. Dictionary search accuracy & punctuation/unit guards
+assert(!searchDictionary('match').some(t => t.id === 'term-atc' || t.id === 'term-total-cost'), 'Search "match" does not falsely hit ATC/TC via reverse substring');
+assert(searchDictionary('比较优势（CA）')[0]?.id === 'term-comparative-advantage', 'Search "比较优势（CA）" ranks Comparative Advantage #1');
+assert(searchDictionary('', { unit: 0 }).length === 0, 'Dictionary search with unit: 0 returns empty array');
+assert(searchDictionary('MR=MC').some(t => t.id === 'term-profit-max-rule'), 'Search "MR=MC" finds Profit Maximization rule');
+
+// 27l. Mock exam exact counts & zero duplicate IDs
+for (const size of [15, 30, 60]) {
+  const exam = generateMockExamQuestions(size);
+  assert(exam.length === size && new Set(exam.map(q => q.id)).size === size, `Mock exam (${size}) has exact length and zero duplicate IDs`);
+}
+
+// 27m. Positive externality topic targeting & price-control prompt integrity
+const posExtQ = generateRandomDynamicQuestion(6, 'positive-externalities');
+assert(posExtQ.topicId === 'positive-externalities', 'Unit 6 positive-externalities generator returns a positive externality question');
+const pcTmpl = DYNAMIC_QUESTION_TEMPLATES.find(t => t.templateId === 'dyn-price-controls-binding');
+if (pcTmpl) {
+  const pcQ = pcTmpl.generate();
+  assert(!pcQ.prompt.en.includes('(if ceiling)'), 'dyn-price-controls-binding prompt does not leak "(if ceiling)"');
+}
+const nmTmpl = DYNAMIC_QUESTION_TEMPLATES.find(t => t.templateId === 'dyn-natural-monopoly-regulation');
+if (nmTmpl) {
+  const nmQ = nmTmpl.generate();
+  const pairs = [...nmQ.prompt.en.matchAll(/Q=(\d+): P=\$\d+, ATC=\$(\d+)/g)];
+  const mcMatch = nmQ.prompt.en.match(/MC = \$(\d+)/);
+  if (pairs.length === 3 && mcMatch) {
+    const mcNum = Number(mcMatch[1]);
+    const tfcs = pairs.map(m => (Number(m[2]) - mcNum) * Number(m[1]));
+    assert(tfcs[0] === tfcs[1] && tfcs[1] === tfcs[2], `dyn-natural-monopoly-regulation keeps constant TFC across all 3 rows (${tfcs.join(', ')})`);
+  } else {
+    assert(false, 'dyn-natural-monopoly-regulation prompt exposes 3 exact (Q, P, ATC) rows and MC');
+  }
+}
+
+// 27n. Dictionary CED topicCode & formula accuracy + balanced answer keys
+assert(!ECONOMIC_DICTIONARY.some(t => t.topicCode === '4.6'), 'No dictionary entry uses nonexistent topicCode 4.6');
+assert(ECONOMIC_DICTIONARY.find(t => t.id === 'term-law-of-supply')?.formula?.includes('P ↓ -> Q_S ↓') === true, 'term-law-of-supply formula shows P ↓ -> Q_S ↓');
+const mcqCorrectDist = new Set(PRACTICE_QUESTIONS.map(q => q.correctOptionId));
+assert(mcqCorrectDist.size === 4, 'Classic practice MCQs balance correctOptionId across all 4 letters A/B/C/D');
+const actFirstCount = LEARNING_ACTIVITIES.filter(a => a.options[0]?.isCorrect).length;
+assert(actFirstCount < LEARNING_ACTIVITIES.length / 2, `Learning activities do not always place correct answer first (${actFirstCount}/${LEARNING_ACTIVITIES.length})`);
+
 console.log('\n==============================================');
 if (failedTests === 0) {
-  console.log('🎉 ALL 26 AUDIT SUITES PASSED WITH 0 FAILURES!');
-  console.log('💎 100% COMPLETE AP MICROECONOMICS GRAPH, 31-TEMPLATE DYNAMIC PRACTICE & ANTI-COLLISION ENGINE VERIFIED!');
+  console.log('🎉 ALL 27 AUDIT SUITES PASSED WITH 0 FAILURES!');
+  console.log('💎 100% COMPLETE AP MICROECONOMICS GRAPH, 32-TEMPLATE DYNAMIC PRACTICE & ANTI-COLLISION ENGINE VERIFIED!');
 } else {
   console.error(`💥 AUDIT FAILED WITH ${failedTests} FAILURES`);
   process.exit(1);

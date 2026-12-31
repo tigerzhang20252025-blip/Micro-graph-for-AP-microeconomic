@@ -1,8 +1,8 @@
 import { EconomicModel, GraphCalculationOutput, ScenarioPreset, CurveSpec, KeyPointSpec, ShadedAreaSpec, CustomTableSpec, Point2D } from '../../types/graph';
 
 export interface LorenzParams {
-  inequalityExponent: number; // alpha: 1.0 to 5.0 (default 2.5)
-  redistributionEffect: number; // 0 to 40% tax & transfer mitigation (default 0)
+  inequalityExponent: number; // alpha: 1.0 to 4.5 (default 2.5)
+  redistributionEffect: number; // 0 to 50% tax & transfer mitigation (default 0)
 }
 
 const defaultParams: LorenzParams = {
@@ -18,8 +18,8 @@ const presets: ScenarioPreset[] = [
       zh: '中度不平等（基尼系数 ≈ 0.40，典型发达市场）'
     },
     description: {
-      en: 'Standard market distribution before redistributive fiscal policy. Bottom 20% receives roughly 5% of income, while top 20% earns over 45%.',
-      zh: '未经过大规模财政再分配的市场初次分配。底层 20% 人口仅占约 5% 收入，顶层 20% 人口占有超过 45% 的国民收入。'
+      en: 'Standard market distribution before redistributive fiscal policy. Bottom 20% receives roughly 2.4% of income, while top 20% earns about 40.5%.',
+      zh: '未经过大规模财政再分配的市场初次分配。底层 20% 人口仅占约 2.4% 收入，顶层 20% 人口占有约 40.5% 的国民收入。'
     },
     params: {
       inequalityExponent: 2.33,
@@ -107,8 +107,8 @@ export const lorenzCurveModel: EconomicModel = {
   ],
 
   calculate(params: Record<string, any>): GraphCalculationOutput {
-    const rawAlpha = Number(params.inequalityExponent) || 2.5;
-    const redist = Number(params.redistributionEffect) || 0;
+    const rawAlpha = Number.isFinite(Number(params.inequalityExponent)) && params.inequalityExponent !== '' ? Number(params.inequalityExponent) : 2.5;
+    const redist = Number.isFinite(Number(params.redistributionEffect)) && params.redistributionEffect !== '' ? Number(params.redistributionEffect) : 0;
 
     const effectiveAlpha = 1.0 + (rawAlpha - 1.0) * (1 - redist / 100);
 
@@ -245,7 +245,7 @@ export const lorenzCurveModel: EconomicModel = {
         {
           id: 'q1',
           label: { en: 'Lowest 20% (First Quintile)', zh: '最低 20%（第一五等分位）' },
-          values: ['20%', `${q20.toFixed(1)}%`, `${incQ1.toFixed(1)}%`, '20.0%']
+          values: ['20%', `${q20 < 0.5 ? q20.toFixed(2) : q20.toFixed(1)}%`, `${incQ1 < 0.5 ? incQ1.toFixed(2) : incQ1.toFixed(1)}%`, '20.0%']
         },
         {
           id: 'q2',
@@ -282,7 +282,7 @@ export const lorenzCurveModel: EconomicModel = {
       {
         id: 'topToBottomRatio',
         label: { en: 'Top 20% / Bottom 20% Ratio', zh: '顶层与底层 20% 收入倍数' },
-        value: `${(incQ5 / Math.max(0.1, incQ1)).toFixed(1)}×`,
+        value: incQ1 > 1e-9 ? `${(incQ5 / incQ1).toFixed(1)}×` : '∞',
         color: '#2563eb',
         formula: 'Q5 Share / Q1 Share'
       },
@@ -305,19 +305,27 @@ export const lorenzCurveModel: EconomicModel = {
       }
     ];
 
+    const rawQ1 = Math.pow(0.2, rawAlpha) * 100;
+    const rawQ1Label = rawQ1 >= 0.1 ? `${rawQ1.toFixed(1)}%` : '<0.1%';
+    const incQ1Label = incQ1 >= 0.1 ? `${incQ1.toFixed(1)}%` : `${incQ1.toFixed(2)}%`;
+
     const explanation = {
       en: redist > 0
-        ? `Fiscal Policy in Action: Progressive income taxation combined with social transfer programs (e.g., food assistance, earned income tax credits) has successfully reduced the Gini coefficient from ${rawGini.toFixed(3)} down to ${gini.toFixed(3)}. The Lorenz curve has bowed inward toward the 45-degree line, increasing the bottom quintile's share from ${Math.pow(0.2, rawAlpha) * 100 > 0.1 ? (Math.pow(0.2, rawAlpha) * 100).toFixed(1) : '<1'}% to ${incQ1.toFixed(1)}% of national income.`
-        : `Understanding the Lorenz Curve: The horizontal axis plots the cumulative percentage of households from poorest to richest; the vertical axis plots the cumulative percentage of total national income earned. In a hypothetical world of perfect equality, 20% of people earn 20% of income, 50% earn 50%, etc., creating the 45-degree line. Because actual income is distributed unequally, the Lorenz curve bows downward. The Gini coefficient measures the size of Area A (between the 45° line and Lorenz curve) relative to the total triangle (A + B = 0.5). A Gini of ${gini.toFixed(3)} indicates that the top 20% earns ${incQ5.toFixed(1)}% of total income while the bottom 20% captures only ${incQ1.toFixed(1)}%.`,
+        ? rawGini <= 1e-6
+          ? `The market distribution is already at perfect equality (Gini = 0.000, every quintile earns 20.0%), so progressive redistribution has no further equalizing effect.`
+          : `Fiscal Policy in Action: Progressive income taxation combined with social transfer programs (e.g., food assistance, earned income tax credits) reduces the Gini coefficient from ${rawGini.toFixed(3)} down to ${gini.toFixed(3)}. The Lorenz curve bows inward toward the 45-degree line, increasing the bottom quintile's share from ${rawQ1Label} to ${incQ1Label} of national income.`
+        : `Understanding the Lorenz Curve: The horizontal axis plots the cumulative percentage of households from poorest to richest; the vertical axis plots the cumulative percentage of total national income earned. In a hypothetical world of perfect equality, 20% of people earn 20% of income, 50% earn 50%, etc., creating the 45-degree line. Because actual income is distributed unequally, the Lorenz curve bows downward. The Gini coefficient measures the size of Area A (between the 45° line and Lorenz curve) relative to the total triangle (A + B). A Gini of ${gini.toFixed(3)} indicates that the top 20% earns ${incQ5.toFixed(1)}% of total income while the bottom 20% captures only ${incQ1Label}.`,
       zh: redist > 0
-        ? `财政再分配机制生效：通过对高收入群体征收累进所得税，并对低收入家庭发放定向福利转移支付（如工作所得税抵免、食品券补贴），成功将基尼系数从 ${rawGini.toFixed(3)} 压降至 ${gini.toFixed(3)}。洛伦兹曲线显著向 45 度平等线内收，使最低 20% 底层家庭的收入占比从之前的微弱份额提高到 ${incQ1.toFixed(1)}%。`
-        : `洛伦兹曲线深度解读：横轴代表由穷到富排序的累积家庭人口百分比；纵轴代表这些家庭所获得的累积国民收入百分比。在理论上的“完全平等”社会中，20% 人口赚得 20% 收入，50% 人口赚得 50% 收入，形成一条 45 度的绝对对角线。现实中由于收入分配存在差距，洛伦兹曲线永远向右下方凹陷。基尼系数精确计算面积 A（对角线与洛伦兹曲线之间）占总三角形 (A + B = 0.5) 的比值。当前的基尼系数为 ${gini.toFixed(3)}，表明最高收入的 20% 人口瓜分了全社会 ${incQ5.toFixed(1)}% 的总收入，而最低收入的 20% 人口仅分得 ${incQ1.toFixed(1)}%。`
+        ? rawGini <= 1e-6
+          ? `原始市场分配已处于完全平等状态（基尼系数 = 0.000，每个五等分位组均占 20.0%），累进再分配无进一步均等化空间。`
+          : `财政再分配机制生效：通过对高收入群体征收累进所得税，并对低收入家庭发放定向福利转移支付（如工作所得税抵免、食品券补贴），成功将基尼系数从 ${rawGini.toFixed(3)} 压降至 ${gini.toFixed(3)}。洛伦兹曲线显著向 45 度平等线内收，使最低 20% 底层家庭的收入占比从税前的 ${rawQ1Label} 提高到 ${incQ1Label}。`
+        : `洛伦兹曲线深度解读：横轴代表由穷到富排序的累积家庭人口百分比；纵轴代表这些家庭所获得的累积国民收入百分比。在理论上的“完全平等”社会中，20% 人口赚得 20% 收入，50% 人口赚得 50% 收入，形成一条 45 度的绝对对角线。现实中由于收入分配存在差距，洛伦兹曲线永远向右下方凹陷。基尼系数精确计算面积 A（对角线与洛伦兹曲线之间）占总三角形 (A + B) 的比值。当前的基尼系数为 ${gini.toFixed(3)}，表明最高收入的 20% 人口瓜分了全社会 ${incQ5.toFixed(1)}% 的总收入，而最低收入的 20% 人口仅分得 ${incQ1Label}。`
     };
 
     const analysisPoints = [
       {
-        en: 'The Gini Ratio Formula: Gini = Area A / (Area A + Area B). Since Area A + Area B is always equal to 0.5 (half of the 100×100 unit square), Gini = 2 × Area A. Scale ranges strictly from 0 (perfect equality) to 1 (pure inequality).',
-        zh: '基尼系数数学公式：基尼系数 = 面积 A / (面积 A + 面积 B)。因为 (A + B) 恒等于整个 100×100 坐标正方形的一半（即 0.5），故基尼系数 = 2 × 面积 A。数值严格介于 0（绝对平等）与 1（一人独占全部财富）之间。'
+        en: 'The Gini Ratio Formula: Gini = Area A / (Area A + Area B). On a normalized 0–1 unit square, A + B = 0.5, so Gini = 2 × Area A (on a 0–100% scale, A + B = 5,000). Scale ranges from 0 (perfect equality) to 1 (complete inequality), inclusive.',
+        zh: '基尼系数数学公式：基尼系数 = 面积 A / (面积 A + 面积 B)。在 0–1 标准化单位正方形下，A + B = 0.5，故基尼系数 = 2 × 面积 A（在 0–100% 百分比坐标下，A + B = 5,000）。取值范围为 [0, 1]（0 代表绝对平等，1 代表完全不平等）。'
       },
       {
         en: 'Market Income vs Disposable Income: Pre-tax market income produces a higher Gini coefficient. Post-tax and transfer disposable income produces a lower Gini coefficient, demonstrating how fiscal policy alters the distribution.',

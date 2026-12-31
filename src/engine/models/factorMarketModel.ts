@@ -129,16 +129,17 @@ export const factorMarketModel: EconomicModel = {
 
   calculate(params: Record<string, any>): GraphCalculationOutput {
     const isMonopsony = (params.marketStructure || 'monopsony') === 'monopsony';
-    const P = Number(params.laborProductPrice) || 5;
-    const mp0 = Number(params.marginalProductBase) || 24;
-    const mpSlope = Number(params.mpDiminishingRate) || 1.2;
-    const minWage = Number(params.minWageRate) || 0;
+    const parseNum = (v: any, fallback: number) => (v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
+    const P = parseNum(params.laborProductPrice, 5);
+    const mp0 = parseNum(params.marginalProductBase, 24);
+    const mpSlope = parseNum(params.mpDiminishingRate, 1.2);
+    const minWage = Math.max(0, parseNum(params.minWageRate, 0));
 
     const mrpIntercept = P * mp0;
     const mrpSlope = P * mpSlope;
 
-    const a = isMonopsony ? (Number(params.laborSupplyBase) || 10) : 35;
-    const b = isMonopsony ? (Number(params.laborSupplySlope) || 1.5) : 0;
+    const a = isMonopsony ? parseNum(params.laborSupplyBase, 10) : 35;
+    const b = isMonopsony ? parseNum(params.laborSupplySlope, 1.5) : 0;
 
     const mfcIntercept = a;
     const mfcSlope = isMonopsony ? 2 * b : 0;
@@ -209,7 +210,18 @@ export const factorMarketModel: EconomicModel = {
       },
       {
         id: 'sl',
-        name: { en: isMonopsony ? 'Labor Supply (S_L / Average Factor Cost)' : 'Labor Supply (S_L = MFC = W*)', zh: isMonopsony ? '劳动力供给（S_L / 平均要素成本）' : '劳动力供给（S_L = MFC = W*）' },
+        name: {
+          en: isMonopsony
+            ? 'Labor Supply (S_L / Average Factor Cost)'
+            : bindingWage
+            ? `Labor Supply (Effective MFC = $${minWage.toFixed(0)}/hr Floor)`
+            : 'Labor Supply (S_L = MFC = W*)',
+          zh: isMonopsony
+            ? '劳动力供给（S_L / 平均要素成本）'
+            : bindingWage
+            ? `劳动力供给（有效 MFC = $${minWage.toFixed(0)}/hr 最低工资）`
+            : '劳动力供给（S_L = MFC = W*）'
+        },
         shortLabel: isMonopsony ? 'S_L' : 'S_L=MFC',
         points: slPoints,
         color: '#059669',
@@ -233,16 +245,20 @@ export const factorMarketModel: EconomicModel = {
         const flatEnd = Math.min(xMax, lFlatCapacity);
         const mfcAfterFloor = mfcIntercept + mfcSlope * flatEnd;
         mfcPoints = [{ x: 0, y: minWage }, { x: flatEnd, y: minWage }];
-        if (flatEnd < xMax && mfcAfterFloor <= yMax) {
-          mfcPoints.push({ x: flatEnd, y: mfcAfterFloor });
-          mfcPoints.push(...generateLinearPoints(
-            { intercept: mfcIntercept, slope: mfcSlope },
-            flatEnd,
-            Math.min(xMax, (yMax - mfcIntercept) / (mfcSlope || 1)),
-            40,
-            0,
-            yMax
-          ).slice(1));
+        if (flatEnd < xMax) {
+          if (mfcAfterFloor <= yMax) {
+            mfcPoints.push({ x: flatEnd, y: mfcAfterFloor });
+            mfcPoints.push(...generateLinearPoints(
+              { intercept: mfcIntercept, slope: mfcSlope },
+              flatEnd,
+              Math.min(xMax, (yMax - mfcIntercept) / (mfcSlope || 1)),
+              40,
+              0,
+              yMax
+            ).slice(1));
+          } else {
+            mfcPoints.push({ x: flatEnd, y: yMax });
+          }
         }
       }
 
@@ -324,8 +340,8 @@ export const factorMarketModel: EconomicModel = {
     if (bindingWage) {
       points.push({
         id: 'min-wage-outcome',
-        x: Number(lActual.toFixed(1)),
-        y: Number(wActual.toFixed(1)),
+        x: lActual,
+        y: wActual,
         shortLabel: 'E_min',
         label: {
           en: `Minimum Wage Outcome (L=${lActual.toFixed(1)}, W=$${wActual.toFixed(1)})`,
@@ -341,9 +357,17 @@ export const factorMarketModel: EconomicModel = {
     const shadedAreas: ShadedAreaSpec[] = [];
 
     if (dwl > 0.01) {
+      const dwlLabel = !isMonopsony && bindingWage
+        ? { en: `Minimum Wage Deadweight Loss ($${dwl.toFixed(2)})`, zh: `最低工资死重损失（$${dwl.toFixed(2)}）` }
+        : isMonopsony && bindingWage && minWage > wComp
+        ? { en: `Minimum Wage Deadweight Loss ($${dwl.toFixed(2)})`, zh: `最低工资死重损失（$${dwl.toFixed(2)}）` }
+        : isMonopsony && bindingWage
+        ? { en: `Remaining Monopsony Deadweight Loss ($${dwl.toFixed(2)})`, zh: `剩余买方垄断死重损失（$${dwl.toFixed(2)}）` }
+        : { en: `Monopsony Deadweight Loss ($${dwl.toFixed(2)})`, zh: `买方垄断死重损失（$${dwl.toFixed(2)}）` };
+
       shadedAreas.push({
         id: 'mono-dwl',
-        label: { en: `Monopsony Deadweight Loss ($${dwl.toFixed(1)})`, zh: `买方垄断死重损失 ($${dwl.toFixed(1)})` },
+        label: dwlLabel,
         points: [
           { x: lActual, y: mrpIntercept - mrpSlope * lActual },
           { x: lComp, y: wComp },
@@ -355,20 +379,33 @@ export const factorMarketModel: EconomicModel = {
       });
     }
 
+    const actualLFormula = bindingWage
+      ? isMonopsony && minWage <= wComp
+        ? 'S_L = W_min (constrained by supply)'
+        : 'MRP = W_min rule'
+      : isMonopsony
+      ? 'MRP = MFC rule'
+      : 'MRP = W* rule';
+    const actualWFormula = bindingWage
+      ? 'Statutory minimum wage (W_min)'
+      : isMonopsony
+      ? 'From S_L curve'
+      : 'Market wage';
+
     const results = [
       {
         id: 'actualL',
         label: { en: 'Labor Hired (Employment L)', zh: '实际雇佣人数（L）' },
         value: `${lActual.toFixed(1)} workers`,
         color: '#2563eb',
-        formula: isMonopsony ? 'MRP = MFC rule' : 'MRP = W* rule'
+        formula: actualLFormula
       },
       {
         id: 'actualW',
         label: { en: 'Wage Rate Paid (W)', zh: '支付工资率（W）' },
         value: `$${wActual.toFixed(2)}/hr`,
         color: '#059669',
-        formula: isMonopsony ? 'From S_L curve' : 'Market wage'
+        formula: actualWFormula
       },
       {
         id: 'compL',
@@ -395,19 +432,31 @@ export const factorMarketModel: EconomicModel = {
         ? minWage > 0 && !bindingWage
           ? `A minimum wage of $${minWage.toFixed(2)} is below the monopsony wage of $${wMonoRaw.toFixed(2)}, so it is nonbinding: employment and wages remain at ${lActual.toFixed(1)} workers and $${wActual.toFixed(2)}.`
           : bindingWage && minWage <= wComp
-          ? `Remarkable Monopsony Phenomenon: Setting a minimum wage of $${minWage.toFixed(2)} actually INCREASES employment from ${lMonoRaw.toFixed(1)} to ${lActual.toFixed(1)} workers while simultaneously raising wages from $${wMonoRaw.toFixed(2)} to $${wActual.toFixed(2)}! Because the minimum wage eliminates the monopsonist's incentive to restrict hiring, MFC becomes horizontal at $${minWage.toFixed(2)}.`
+          ? `Remarkable Monopsony Phenomenon: Setting a minimum wage of $${minWage.toFixed(2)} actually INCREASES employment from ${lMonoRaw.toFixed(1)} to ${lActual.toFixed(1)} workers while simultaneously raising wages from $${wMonoRaw.toFixed(2)} to $${wActual.toFixed(2)}! Because the minimum wage makes MFC horizontal at $${minWage.toFixed(2)} up to the labor supply curve, the firm expands hiring along S_L (leaving $${dwl.toFixed(2)} in remaining DWL).`
+          : bindingWage && minWage < mrpAtMono
+          ? `A minimum wage of $${minWage.toFixed(2)} exceeds the competitive wage ($${wComp.toFixed(2)}) but remains below the unregulated monopsony MFC ($${mrpAtMono.toFixed(2)}). Employment (${lActual.toFixed(1)} workers, set by MRP = W_min) is STILL higher than unregulated monopsony hiring (${lMonoRaw.toFixed(1)}), though below competitive L_c (${lComp.toFixed(1)}), creating a labor surplus of ${Math.max(0, lFlatCapacity - lActual).toFixed(1)} workers and $${dwl.toFixed(2)} in deadweight loss.`
           : bindingWage
-          ? `A minimum wage of $${minWage.toFixed(2)} exceeds the competitive wage of $${wComp.toFixed(2)}. The firm hires only ${lActual.toFixed(1)} workers where MRP equals the wage floor, creating unemployment and $${dwl.toFixed(1)} in deadweight loss.`
-          : `Because the monopsonist is the sole buyer of labor, hiring an additional worker forces it to raise wages for all previous workers. Hence, MFC lies above Labor Supply. The monopsonist hires where MRP = MFC (${lMonoRaw.toFixed(1)} workers), but pays only $${wMonoRaw.toFixed(2)} from the Labor Supply curve. This creates wage exploitation ($${(mrpAtMono - wMonoRaw).toFixed(2)} markdown below MRP) and $${dwl.toFixed(1)} in deadweight loss.`
+          ? `A minimum wage of $${minWage.toFixed(2)} exceeds the unregulated monopsony MFC ($${mrpAtMono.toFixed(2)}). The firm cuts employment to ${lActual.toFixed(1)} workers (at or below the monopsony level ${lMonoRaw.toFixed(1)}) where MRP = W_min, creating a labor surplus of ${Math.max(0, lFlatCapacity - lActual).toFixed(1)} workers and $${dwl.toFixed(2)} in deadweight loss.`
+          : `Because the monopsonist is the sole buyer of labor, hiring an additional worker forces it to raise wages for all previous workers. Hence, MFC lies above Labor Supply. The monopsonist hires where MRP = MFC (${lMonoRaw.toFixed(1)} workers), but pays only $${wMonoRaw.toFixed(2)} from the Labor Supply curve. This creates wage exploitation ($${(mrpAtMono - wMonoRaw).toFixed(2)} markdown below MRP) and $${dwl.toFixed(2)} in deadweight loss.`
+        : bindingWage
+        ? `In a competitive factor market, a binding minimum wage of $${minWage.toFixed(2)} exceeds the equilibrium market wage W* ($${wComp.toFixed(2)}). This raises the firm's effective horizontal MFC to $${minWage.toFixed(2)}, reducing employment from ${lComp.toFixed(1)} to ${lActual.toFixed(1)} workers (where MRP_L = W_min), causing unemployment and $${dwl.toFixed(2)} in deadweight loss.`
+        : minWage > 0
+        ? `A minimum wage of $${minWage.toFixed(2)} is below the competitive equilibrium wage W* ($${wComp.toFixed(2)}), so it is nonbinding. The firm remains a wage-taker hiring ${lComp.toFixed(1)} workers at $${wComp.toFixed(2)} (MRP_L = W*), achieving allocative efficiency.`
         : `In a competitive factor market, the individual firm is a wage-taker facing a perfectly horizontal labor supply curve (S_L = MFC = W* = $${wComp.toFixed(2)}). The firm maximizes profit by hiring workers up to the point where MRP_L = W* (${lComp.toFixed(1)} workers). Factor resources are allocatively efficient.`,
       zh: isMonopsony
         ? minWage > 0 && !bindingWage
           ? `$${minWage.toFixed(2)} 的最低工资低于买方垄断工资 $${wMonoRaw.toFixed(2)}，因而不具有约束力：就业与工资仍为 ${lActual.toFixed(1)} 人和 $${wActual.toFixed(2)}。`
           : bindingWage && minWage <= wComp
-          ? `罕见的买方垄断经济奇迹：设立 $${minWage.toFixed(2)} 的法定最低工资，竟然将雇佣量从 ${lMonoRaw.toFixed(1)} 人扩大到 ${lActual.toFixed(1)} 人，同时将工人工资从 $${wMonoRaw.toFixed(2)} 提高到 $${wActual.toFixed(2)}！这是因为最低工资消除了垄断雇主压低产量的动力，使 MFC 在受控范围内变平。`
+          ? `罕见的买方垄断经济奇迹：设立 $${minWage.toFixed(2)} 的法定最低工资，竟然将雇佣量从 ${lMonoRaw.toFixed(1)} 人扩大到 ${lActual.toFixed(1)} 人，同时将工人工资从 $${wMonoRaw.toFixed(2)} 提高到 $${wActual.toFixed(2)}！因为在供给曲线 S_L 左侧，MFC 被锁定在水平的最低工资线上，企业沿着供给线扩大雇佣（剩余无谓损失为 $${dwl.toFixed(2)}）。`
+          : bindingWage && minWage < mrpAtMono
+          ? `$${minWage.toFixed(2)} 的最低工资虽高于竞争工资（$${wComp.toFixed(2)}），但仍低于无管制买方垄断的 MFC（$${mrpAtMono.toFixed(2)}）。企业在 MRP = W_min 处雇佣 ${lActual.toFixed(1)} 人，仍高于无管制垄断雇佣量（${lMonoRaw.toFixed(1)} 人），但低于竞争水平（${lComp.toFixed(1)} 人），造成约 ${Math.max(0, lFlatCapacity - lActual).toFixed(1)} 人的劳动力过剩与 $${dwl.toFixed(2)} 的无谓损失。`
           : bindingWage
-          ? `$${minWage.toFixed(2)} 的最低工资高于竞争工资 $${wComp.toFixed(2)}。企业仅在 MRP 等于最低工资处雇佣 ${lActual.toFixed(1)} 人，造成失业与 $${dwl.toFixed(1)} 的无谓损失。`
-          : `由于买方垄断是当地唯一的劳动力买家，增聘一名工人必须给所有已有员工同等加薪，导致 MFC 显著陡峭于劳动力供给曲线。企业在 MRP = MFC 处雇佣 ${lMonoRaw.toFixed(1)} 人，却顺着劳动供给线仅支付 $${wMonoRaw.toFixed(2)} 的低工资，产生 $${(mrpAtMono - wMonoRaw).toFixed(2)} 的“工资剥削（Wage Markdown）”与 $${dwl.toFixed(1)} 的社会死重损失。`
+          ? `$${minWage.toFixed(2)} 的最低工资已高于或等于无管制买方垄断的 MFC（$${mrpAtMono.toFixed(2)}）。企业在 MRP = W_min 处仅雇佣 ${lActual.toFixed(1)} 人（不高于无管制水平 ${lMonoRaw.toFixed(1)} 人），造成约 ${Math.max(0, lFlatCapacity - lActual).toFixed(1)} 人的劳动力过剩与 $${dwl.toFixed(2)} 的无谓损失。`
+          : `由于买方垄断是当地唯一的劳动力买家，增聘一名工人必须给所有已有员工同等加薪，导致 MFC 显著陡峭于劳动力供给曲线。企业在 MRP = MFC 处雇佣 ${lMonoRaw.toFixed(1)} 人，却顺着劳动供给线仅支付 $${wMonoRaw.toFixed(2)} 的低工资，产生 $${(mrpAtMono - wMonoRaw).toFixed(2)} 的“工资剥削（Wage Markdown）”与 $${dwl.toFixed(2)} 的社会死重损失。`
+        : bindingWage
+        ? `在完全竞争要素市场中，具有约束力的最低工资 $${minWage.toFixed(2)} 高于均衡工资 W*（$${wComp.toFixed(2)}），将企业的有效水平 MFC 抬高至 $${minWage.toFixed(2)}，导致雇佣量由 ${lComp.toFixed(1)} 人缩减至 ${lActual.toFixed(1)} 人（满足 MRP_L = W_min），造成失业与 $${dwl.toFixed(2)} 的无谓损失。`
+        : minWage > 0
+        ? `$${minWage.toFixed(2)} 的最低工资低于竞争均衡工资 W*（$${wComp.toFixed(2)}），不具有约束力。企业仍作为工资接受者在 MRP_L = W* 处雇佣 ${lComp.toFixed(1)} 人，维持配置效率。`
         : `在完全竞争要素市场中，个别企业是工资接受者，面对完全水平的劳动力供给曲线（S_L = MFC = W* = $${wComp.toFixed(2)}）。企业遵循边际分析法雇佣员工直至 MRP_L = W*（${lComp.toFixed(1)} 人），要素市场达到社会配置最优。`
     };
 

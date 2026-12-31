@@ -94,7 +94,7 @@ export const TopicLibrary: React.FC = () => {
 
           <div className="pt-2 flex flex-wrap gap-2 text-xs text-blue-200/80">
             <span className="bg-white/10 px-2.5 py-1 rounded-lg">6 Units (100% CED Coverage)</span>
-            <span className="bg-white/10 px-2.5 py-1 rounded-lg">20+ Graphical Models Registry</span>
+            <span className="bg-white/10 px-2.5 py-1 rounded-lg">19 Interactive Graph Engines</span>
             <span className="bg-white/10 px-2.5 py-1 rounded-lg">English & Simplified Chinese</span>
           </div>
         </div>

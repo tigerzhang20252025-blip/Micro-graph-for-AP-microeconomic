@@ -1,5 +1,5 @@
 import { PracticeQuestion } from '../../data/practiceQuestions';
-import { randomInt, randomChoice, buildFourOptions } from './helper';
+import { randomInt, randomChoice, buildFourOptions, nextQuestionId } from './helper';
 
 export function generateMarketEquilibriumSurplusQuestion(): PracticeQuestion {
   // P = a - b*Q and P = c + d*Q
@@ -30,8 +30,8 @@ export function generateMarketEquilibriumSurplusQuestion(): PracticeQuestion {
     {
       text: { en: `$${targetVal.toLocaleString()}`, zh: `$${targetVal.toLocaleString()}` },
       explanation: {
-        en: `Correct! Equilibrium occurs where Demand equals Supply: ${a} - Q = ${c} + Q => Q* = ${qStar}, P* = $${pStar}. ${targetNameEn} = 1/2 * base * height = 1/2 * ${qStar} * ${askCS ? a - pStar : pStar - c} = $${targetVal}.`,
-        zh: `回答正确！市场供求平衡：${a} - Q = ${c} + Q => Q* = ${qStar}，P* = $${pStar}。${targetNameZh} = 1/2 * 底 * 高 = 1/2 * ${qStar} * ${askCS ? a - pStar : pStar - c} = $${targetVal}。`
+        en: `Correct! Equilibrium occurs where Demand equals Supply: ${a} - Q = ${c} + Q => Q* = ${qStar}, P* = $${pStar}. ${targetNameEn} = 1/2 * base * height = 1/2 * ${qStar} * ${askCS ? a - pStar : pStar - c} = $${targetVal.toLocaleString()}.`,
+        zh: `回答正确！市场供求平衡：${a} - Q = ${c} + Q => Q* = ${qStar}，P* = $${pStar}。${targetNameZh} = 1/2 * 底 * 高 = 1/2 * ${qStar} * ${askCS ? a - pStar : pStar - c} = $${targetVal.toLocaleString()}。`
       }
     },
     [
@@ -45,8 +45,8 @@ export function generateMarketEquilibriumSurplusQuestion(): PracticeQuestion {
       {
         text: { en: `$${revenueDistractor.toLocaleString()}`, zh: `$${revenueDistractor.toLocaleString()}` },
         explanation: {
-          en: `Incorrect. $${revenueDistractor} is the Total Market Revenue (P* * Q*), not the surplus area.`,
-          zh: `错误。$${revenueDistractor} 是市场总收入（P* × Q*），而非经济剩余面积。`
+          en: `Incorrect. $${revenueDistractor.toLocaleString()} is the Total Market Revenue (P* * Q*), not the surplus area.`,
+          zh: `错误。$${revenueDistractor.toLocaleString()} 是市场总收入（P* × Q*），而非经济剩余面积。`
         }
       },
       {
@@ -60,7 +60,7 @@ export function generateMarketEquilibriumSurplusQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-mkt-eq-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-mkt-eq'),
     unit: 2,
     topicCode: '2.6',
     topicId: 'market-equilibrium-welfare',
@@ -73,21 +73,19 @@ export function generateMarketEquilibriumSurplusQuestion(): PracticeQuestion {
     options,
     correctOptionId,
     overallExplanation: {
-      en: `Equilibrium: ${a} - Q = ${c} + Q => 2Q = ${a - c} => Q* = ${qStar}, P* = $${pStar}. Consumer Surplus is the triangle below Demand and above P*: CS = 1/2 * (${a} - ${pStar}) * ${qStar} = $${cs}. Producer Surplus is below P* and above Supply: PS = 1/2 * (${pStar} - ${c}) * ${qStar} = $${ps}.`,
-      zh: `求解均衡：${a} - Q = ${c} + Q => 2Q = ${a - c} => Q* = ${qStar}，P* = $${pStar}。消费者剩余为需求线下方、价格线上方的三角形：1/2 × (${a} - ${pStar}) × ${qStar} = $${cs}。生产者剩余为价格线下方、供给线上方的三角形：1/2 × (${pStar} - ${c}) × ${qStar} = $${ps}。`
+      en: `Equilibrium: ${a} - Q = ${c} + Q => 2Q = ${a - c} => Q* = ${qStar}, P* = $${pStar}. Consumer Surplus is the triangle below Demand and above P*: CS = 1/2 * (${a} - ${pStar}) * ${qStar} = $${cs.toLocaleString()}. Producer Surplus is below P* and above Supply: PS = 1/2 * (${pStar} - ${c}) * ${qStar} = $${ps.toLocaleString()}.`,
+      zh: `求解均衡：${a} - Q = ${c} + Q => 2Q = ${a - c} => Q* = ${qStar}，P* = $${pStar}。消费者剩余为需求线下方、价格线上方的三角形：1/2 × (${a} - ${pStar}) × ${qStar} = $${cs.toLocaleString()}。生产者剩余为价格线下方、供给线上方的三角形：1/2 × (${pStar} - ${c}) × ${qStar} = $${ps.toLocaleString()}。`
     }
   };
 }
 
 export function generateElasticityTotalRevenueQuestion(): PracticeQuestion {
   const p1 = randomChoice([10, 20]);
-  const p2 = p1 * 2; // price doubles
+  const p2 = Math.round(p1 * 1.2); // +20% modest jump so midpoint and initial-base elasticities agree
   const isElastic = Math.random() > 0.5;
 
-  // If elastic: quantity drops by more than price increases (e.g. from 100 to 30) -> TR drops
-  // If inelastic: quantity drops by less than price increases (e.g. from 100 to 80) -> TR rises
   const q1 = 100;
-  const q2 = isElastic ? 30 : 80;
+  const q2 = isElastic ? 60 : 90;
 
   const tr1 = p1 * q1;
   const tr2 = p2 * q2;
@@ -140,7 +138,7 @@ export function generateElasticityTotalRevenueQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-ped-tr-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-ped-tr'),
     unit: 2,
     topicCode: '2.3',
     topicId: 'price-elasticity-demand',
@@ -201,7 +199,7 @@ export function generateExciseTaxDwlQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-tax-dwl-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-tax-dwl'),
     unit: 2,
     topicCode: '2.8',
     topicId: 'gov-intervention-taxes-deadweight',
@@ -222,14 +220,21 @@ export function generateExciseTaxDwlQuestion(): PracticeQuestion {
 
 export function generatePriceControlQuestion(): PracticeQuestion {
   const isCeiling = Math.random() > 0.5;
-  const pStar = 50;
-  const pControl = isCeiling ? 35 : 65; // binding
-  const qD = isCeiling ? 70 : 30;
-  const qS = isCeiling ? 30 : 70;
-  const diff = Math.abs(qD - qS); // 40 units
+  const pStar = randomChoice([40, 50, 60]);
+  const deltaP = randomChoice([10, 15, 20]);
+  const pControl = isCeiling ? pStar - deltaP : pStar + deltaP; // strictly binding
+  const qBase = randomChoice([40, 50, 60]);
+  const dq = randomChoice([15, 20]);
+  const qD = isCeiling ? qBase + dq : qBase - dq;
+  const qS = isCeiling ? qBase - dq : qBase + dq;
+  const qShort = Math.min(qD, qS);
+  const qLong = Math.max(qD, qS);
+  const diff = qLong - qShort;
 
   const resultTypeEn = isCeiling ? 'shortage' : 'surplus';
   const resultTypeZh = isCeiling ? '短缺' : '过剩';
+  const policyEn = isCeiling ? `a legal maximum price (price ceiling) of $${pControl}` : `a legal minimum price (price floor) of $${pControl}`;
+  const policyZh = isCeiling ? `最高限价（价格上限）$${pControl}` : `最低限价（价格下限）$${pControl}`;
 
   const { options, correctOptionId } = buildFourOptions(
     {
@@ -238,8 +243,8 @@ export function generatePriceControlQuestion(): PracticeQuestion {
         zh: `一个有约束力的价格${isCeiling ? '上限' : '下限'}，造成 ${diff} 单位的产品${resultTypeZh}`
       },
       explanation: {
-        en: `Correct! Because the price ${isCeiling ? 'ceiling ($35) is set BELOW' : 'floor ($65) is set ABOVE'} equilibrium ($50), it is binding. At this price, ${isCeiling ? 'Qd (70) > Qs (30)' : 'Qs (70) > Qd (30)'}, creating a ${resultTypeEn} of ${diff} units.`,
-        zh: `回答正确！因为价格${isCeiling ? '上限（$35）设定在均衡价（$50）下方' : '下限（$65）设定在均衡价（$50）上方'}，因此具备法定约束力。在该价格下，${isCeiling ? '需求量（70）大于供给量（30）' : '供给量（70）大于需求量（30）'}，造成 ${diff} 单位的${resultTypeZh}。`
+        en: `Correct! Because the price ${isCeiling ? `ceiling ($${pControl}) is set BELOW` : `floor ($${pControl}) is set ABOVE`} equilibrium ($${pStar}), it is binding. At this price, ${isCeiling ? `Qd (${qD}) > Qs (${qS})` : `Qs (${qS}) > Qd (${qD})`}, creating a ${resultTypeEn} of ${diff} units.`,
+        zh: `回答正确！因为价格${isCeiling ? `上限（$${pControl}）设定在均衡价（$${pStar}）下方` : `下限（$${pControl}）设定在均衡价（$${pStar}）上方`}，因此具备法定约束力。在该价格下，${isCeiling ? `需求量（${qD}）大于供给量（${qS}）` : `供给量（${qS}）大于需求量（${qD}）`}，造成 ${diff} 单位的${resultTypeZh}。`
       }
     },
     [
@@ -265,27 +270,27 @@ export function generatePriceControlQuestion(): PracticeQuestion {
       },
       {
         text: {
-          en: `A binding price control where market quantity traded expands to 70 units`,
-          zh: `一个有约束力的价格管制，使实际市场交易量扩大到 70 单位`
+          en: `A binding price control where market quantity traded expands to ${qLong} units`,
+          zh: `一个有约束力的价格管制，使实际市场交易量扩大到 ${qLong} 单位`
         },
         explanation: {
-          en: `Incorrect. Transactions require voluntary trade; actual quantity traded is limited by the shorter side of the market (30 units).`,
-          zh: `错误。市场自愿交易量受制于供求较少的一方（Short side of market），实际交易量仅为 30 单位。`
+          en: `Incorrect. Transactions require voluntary trade; actual quantity traded is limited by the shorter side of the market (${qShort} units).`,
+          zh: `错误。市场自愿交易量受制于供求较少的一方（Short side of market），实际交易量仅为 ${qShort} 单位。`
         }
       }
     ]
   );
 
   return {
-    id: `dyn-price-control-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-price-control'),
     unit: 2,
     topicCode: '2.8',
     topicId: 'price-controls-ceilings-floors',
     isDynamic: true,
     templateId: 'dyn-price-controls-binding',
     prompt: {
-      en: `In a market with equilibrium price P* = $${pStar}, the government enacts a legal maximum price of $${pControl} (if ceiling) or legal minimum price of $${pControl} (if floor). At $${pControl}, Quantity Demanded is ${qD} units and Quantity Supplied is ${qS} units. What is the market outcome?`,
-      zh: `在均衡价格为 P* = $${pStar} 的市场上，政府颁布了法定管制价格 $${pControl}。在 $${pControl} 下，消费者的需求量为 ${qD} 单位，生产者的供给量为 ${qS} 单位。该政策的市场结果是什么？`
+      en: `In a market with equilibrium price P* = $${pStar}, the government enacts ${policyEn}. At $${pControl}, Quantity Demanded is ${qD} units and Quantity Supplied is ${qS} units. What is the market outcome?`,
+      zh: `在均衡价格为 P* = $${pStar} 的市场上，政府颁布了${policyZh}。在 $${pControl} 下，消费者的需求量为 ${qD} 单位，生产者的供给量为 ${qS} 单位。该政策的市场结果是什么？`
     },
     options,
     correctOptionId,
@@ -354,8 +359,8 @@ export function generateCrossIncomeElasticityQuestion(): PracticeQuestion {
       [
         {
           text: {
-            en: `XED = ${(-xedCoeff).toFixed(2)}; the goods are ${pair.relation === 'substitute' ? 'complements' : 'substitutes'}.`,
-            zh: `交叉价格弹性 XED = ${(-xedCoeff).toFixed(2)}；两种物品属于${pair.relation === 'substitute' ? '互补品' : '替代品'}。`
+            en: `XED = ${-xedCoeff > 0 ? '+' : ''}${(-xedCoeff).toFixed(2)}; the goods are ${pair.relation === 'substitute' ? 'complements' : 'substitutes'}.`,
+            zh: `交叉价格弹性 XED = ${-xedCoeff > 0 ? '+' : ''}${(-xedCoeff).toFixed(2)}；两种物品属于${pair.relation === 'substitute' ? '互补品' : '替代品'}。`
           },
           explanation: {
             en: `Incorrect. The sign of the elasticity was reversed.`,
@@ -386,9 +391,9 @@ export function generateCrossIncomeElasticityQuestion(): PracticeQuestion {
     );
 
     return {
-      id: `dyn-xed-${Date.now()}-${randomInt(100, 999)}`,
+      id: nextQuestionId('dyn-xed'),
       unit: 2,
-      topicCode: '2.4',
+      topicCode: '2.5',
       topicId: 'price-elasticity-demand',
       isDynamic: true,
       templateId: 'dyn-elasticity-cross-income',
@@ -428,8 +433,8 @@ export function generateCrossIncomeElasticityQuestion(): PracticeQuestion {
       [
         {
           text: {
-            en: `YED = ${(-yed).toFixed(2)}; the good is ${isNormal ? 'an inferior good' : 'a normal good'}.`,
-            zh: `收入弹性 YED = ${(-yed).toFixed(2)}；该物品属于${isNormal ? '劣等品' : '正常品'}。`
+            en: `YED = ${-yed > 0 ? '+' : ''}${(-yed).toFixed(2)}; the good is ${isNormal ? 'an inferior good' : 'a normal good'}.`,
+            zh: `收入弹性 YED = ${-yed > 0 ? '+' : ''}${(-yed).toFixed(2)}；该物品属于${isNormal ? '劣等品' : '正常品'}。`
           },
           explanation: {
             en: `Incorrect. Inverted the positive/negative sign of the calculation.`,
@@ -460,7 +465,7 @@ export function generateCrossIncomeElasticityQuestion(): PracticeQuestion {
     );
 
     return {
-      id: `dyn-yed-${Date.now()}-${randomInt(100, 999)}`,
+      id: nextQuestionId('dyn-yed'),
       unit: 2,
       topicCode: '2.5',
       topicId: 'price-elasticity-demand',
@@ -550,7 +555,7 @@ export function generateTariffWelfareQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-tariff-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-tariff'),
     unit: 2,
     topicCode: '2.9',
     topicId: 'international-trade-tariffs',
@@ -660,7 +665,7 @@ export function generateSimultaneousShiftsQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-double-shift-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-double-shift'),
     unit: 2,
     topicCode: '2.7',
     topicId: 'market-equilibrium-welfare',

@@ -109,7 +109,7 @@ const presets: ScenarioPreset[] = [
     params: {
       demandIntercept: 110,
       demandSlope: -0.9,
-      mcSlope: 0.2,
+      mcSlope: 0,
       fixedCost: 420,
       isPriceDiscrimination: false,
       regulationType: 'none'
@@ -208,6 +208,14 @@ export const monopolyModel: EconomicModel = {
     const qMonopoly = (a - mcIntercept) / (2 * b + mcSlope);
     const pMonopoly = a - b * qMonopoly;
 
+    // Fair-return solution for reference table
+    const qaRef = b + 0.5 * mcSlope;
+    const qbRef = a - mcIntercept;
+    const discRef = qbRef * qbRef - 4 * qaRef * params.fixedCost;
+    const qFRRef = discRef >= 0 ? (qbRef + Math.sqrt(discRef)) / (2 * qaRef) : Math.max(0.5, qbRef / (2 * qaRef));
+    const pFRRef = a - b * qFRRef;
+    const isTrueNatMonoAtSO = evaluateFirmATC(qSO) > pSO;
+
     // Determine actual operating Q and P depending on discrimination or regulation
     let actualQ = qMonopoly;
     let actualP = pMonopoly;
@@ -221,14 +229,11 @@ export const monopolyModel: EconomicModel = {
       actualP = pSO;
     } else if (params.regulationType === 'fair_return') {
       // Fair return: P = ATC => (b + 0.5*mcSlope)*Q^2 - (a - mcIntercept)*Q + FC = 0
-      const qa = b + 0.5 * mcSlope;
-      const qb = a - mcIntercept;
-      const disc = qb * qb - 4 * qa * params.fixedCost;
-      if (disc >= 0) {
-        actualQ = (qb + Math.sqrt(disc)) / (2 * qa);
+      if (discRef >= 0) {
+        actualQ = qFRRef;
       } else {
-        // Demand is below ATC everywhere; choose quantity minimizing unit gap (ATC - P)
-        actualQ = Math.max(0.5, qb / (2 * qa));
+        // Demand is below ATC everywhere; qb/(2*qa) minimizes total loss (ATC - P) * Q
+        actualQ = Math.max(0.5, qbRef / (2 * qaRef));
       }
       actualP = a - b * actualQ;
     }
@@ -238,27 +243,26 @@ export const monopolyModel: EconomicModel = {
 
     // Welfare Calculations:
     let cs = 0;
-    let profit = 0;
+    let rawProfit = 0;
     let dwl = 0;
 
     if (params.isPriceDiscrimination) {
-      // Entire area between Demand and MC up to Q_so is captured as profit; CS = 0; DWL = 0
+      // Entire area between Demand and MC up to Q_so is captured as PS; CS = 0; DWL = 0
       cs = 0;
       dwl = 0;
-      // Total revenue is area under demand from 0 to actualQ
       const totalRevenueDiscrim = 0.5 * (a + actualP) * actualQ;
       const totalCost = atcAtQ * actualQ;
-      profit = totalRevenueDiscrim - totalCost;
+      rawProfit = totalRevenueDiscrim - totalCost;
     } else {
       cs = Math.max(0, 0.5 * (a - actualP) * actualQ);
-      profit = (actualP - atcAtQ) * actualQ;
+      rawProfit = (actualP - atcAtQ) * actualQ;
       if (Math.abs(actualQ - qSO) > 1e-4) {
-        // Triangle between Demand and MC from actualQ to qSO (covers both under- and over-production)
         const pDemandAtQ = a - b * actualQ;
         const pMCAtQ = mcIntercept + mcSlope * actualQ;
         dwl = Math.abs(0.5 * (pDemandAtQ - pMCAtQ) * (qSO - actualQ));
       }
     }
+    const profit = Math.abs(rawProfit) < 0.05 ? 0 : rawProfit;
 
     // Generate Curves
     const qUpperLimit = Math.max(qSO, actualQ);
@@ -329,23 +333,32 @@ export const monopolyModel: EconomicModel = {
       }
     ];
 
-    // Key points
+    // Key points (accurately labeled per pricing/regulation regime)
+    const isSociallyOptimalReg = !params.isPriceDiscrimination && params.regulationType === 'socially_optimal';
+    const isFairReturnReg = !params.isPriceDiscrimination && params.regulationType === 'fair_return';
+    const pShort = isSociallyOptimalReg ? 'P_so' : isFairReturnReg ? 'P_fr' : params.isPriceDiscrimination ? 'P_min' : 'Pm';
+    const qShort = isSociallyOptimalReg ? 'Q_so' : isFairReturnReg ? 'Q_fr' : params.isPriceDiscrimination ? 'Q_so' : 'Qm';
+    const ruleShort = params.isPriceDiscrimination ? 'MR(=D)=MC' : isSociallyOptimalReg ? 'P=MC' : isFairReturnReg ? 'P=ATC' : 'MR=MC';
+
     const points: KeyPointSpec[] = [
       {
         id: 'chosenPricePoint',
         label: { en: `Price on Demand ($${actualP.toFixed(1)})`, zh: `需求线对应价格（$${actualP.toFixed(1)}）` },
-        shortLabel: `Pm=$${actualP.toFixed(1)}`,
+        shortLabel: `${pShort}=$${actualP.toFixed(1)}`,
         x: Number(actualQ.toFixed(1)),
         y: Number(actualP.toFixed(1)),
         color: '#2563eb',
         showDropLines: true,
-        xLabel: `Qm=${actualQ.toFixed(1)}`,
-        yLabel: `Pm=$${actualP.toFixed(1)}`
+        xLabel: `${qShort}=${actualQ.toFixed(1)}`,
+        yLabel: `${pShort}=$${actualP.toFixed(1)}`
       },
       {
         id: 'mrMcInter',
-        label: { en: 'MR = MC Intersection', zh: 'MR = MC 最优产量交点' },
-        shortLabel: 'MR=MC',
+        label: {
+          en: params.isPriceDiscrimination ? 'MR(=D) = MC Intersection' : isSociallyOptimalReg ? 'P = MC Regulated Point' : isFairReturnReg ? 'MC at Regulated Q_fr' : 'MR = MC Intersection',
+          zh: params.isPriceDiscrimination ? 'MR(=D) = MC 交点' : isSociallyOptimalReg ? 'P = MC 管制点' : isFairReturnReg ? 'Q_fr 处边际成本 MC' : 'MR = MC 最优产量交点'
+        },
+        shortLabel: isFairReturnReg ? 'MC(Q_fr)' : ruleShort,
         x: Number(actualQ.toFixed(1)),
         y: Number(mcAtQ.toFixed(1)),
         color: '#dc2626',
@@ -462,6 +475,9 @@ export const monopolyModel: EconomicModel = {
       });
     }
 
+    const singleProfitRef = (pMonopoly - evaluateFirmATC(qMonopoly)) * qMonopoly;
+    const fmtSignedDollar = (val: number) => (val > 0 ? `+$${val.toFixed(1)}` : val < 0 ? `-$${Math.abs(val).toFixed(1)}` : '$0.0');
+
     // Custom Interactive Table
     const customTable = {
       title: { en: 'Monopoly vs. Perfect Competition & Regulatory Pricing Comparison', zh: '垄断定价、完全竞争与两类政府价格管制对照表' },
@@ -480,7 +496,7 @@ export const monopolyModel: EconomicModel = {
           values: [
             'MR = MC, Price from Demand',
             `Qm = ${qMonopoly.toFixed(1)}, Pm = $${pMonopoly.toFixed(1)}`,
-            `+$${((pMonopoly - evaluateFirmATC(qMonopoly)) * qMonopoly).toFixed(1)}`,
+            fmtSignedDollar(singleProfitRef),
             `Inefficient (DWL = $${(0.5 * (pMonopoly - (mcIntercept + mcSlope * qMonopoly)) * (qSO - qMonopoly)).toFixed(1)})`
           ],
           highlight: !params.isPriceDiscrimination && params.regulationType === 'none'
@@ -491,7 +507,7 @@ export const monopolyModel: EconomicModel = {
           values: [
             'Each buyer charged exact willingness to pay',
             `Q = ${qSO.toFixed(1)} (Allocative Efficient)`,
-            'Maximum Profit (All Surplus Captured)',
+            'All TS captured as PS; Profit = TS − TFC',
             'Efficient! DWL = $0, but CS = $0'
           ],
           highlight: params.isPriceDiscrimination
@@ -502,21 +518,25 @@ export const monopolyModel: EconomicModel = {
           values: [
             'P = MC (Marginal Cost Pricing)',
             `Q = ${qSO.toFixed(1)}, P = $${pSO.toFixed(1)}`,
-            'May suffer loss if natural monopoly (needs subsidy)',
+            evaluateFirmATC(qSO) > pSO ? `Loss: -$${((evaluateFirmATC(qSO) - pSO) * qSO).toFixed(1)} (needs subsidy)` : `Profit: ${fmtSignedDollar((pSO - evaluateFirmATC(qSO)) * qSO)}`,
             'Allocatively Efficient (DWL = $0)'
           ],
-          highlight: params.regulationType === 'socially_optimal'
+          highlight: !params.isPriceDiscrimination && params.regulationType === 'socially_optimal'
         },
         {
           id: 'row-fair-return',
           label: { en: 'Fair-Return Regulation (P = ATC)', zh: '公平回报率定价管制（P = ATC）' },
           values: [
             'P = ATC (Average Cost Pricing)',
-            'Output between Qm and Q_so',
-            'Zero Economic Profit (Break-even)',
-            'Minor DWL, but firm stays solvent without subsidy'
+            isTrueNatMonoAtSO
+              ? `Q_fr = ${qFRRef.toFixed(1)} (between Qm & Q_so), P = $${pFRRef.toFixed(1)}`
+              : `Q_fr = ${qFRRef.toFixed(1)} (> Q_so=${qSO.toFixed(1)}), P = $${pFRRef.toFixed(1)}`,
+            discRef >= 0 ? 'Zero Economic Profit (Break-even)' : 'ATC > Demand everywhere (unviable without subsidy)',
+            isTrueNatMonoAtSO
+              ? 'Underproduction DWL, firm breaks even'
+              : 'Overproduction DWL (Q_fr > Q_so since P_so > ATC)'
           ],
-          highlight: params.regulationType === 'fair_return'
+          highlight: !params.isPriceDiscrimination && params.regulationType === 'fair_return'
         }
       ]
     };
@@ -524,24 +544,24 @@ export const monopolyModel: EconomicModel = {
     const results = [
       {
         id: 'monopolyQ',
-        label: { en: 'Optimal Output (Q)', zh: '垄断最优产量（Q）' },
+        label: { en: isSociallyOptimalReg ? 'Regulated Output (Q_so)' : isFairReturnReg ? 'Regulated Output (Q_fr)' : 'Optimal Output (Q)', zh: isSociallyOptimalReg ? '管制产量（Q_so）' : isFairReturnReg ? '管制产量（Q_fr）' : '垄断最优产量（Q）' },
         value: `${actualQ.toFixed(1)} units`,
         color: '#2563eb',
-        formula: params.isPriceDiscrimination ? 'MR(=D) = MC' : 'MR = MC'
+        formula: params.isPriceDiscrimination ? 'MR(=D) = MC' : isSociallyOptimalReg ? 'P = MC' : isFairReturnReg ? 'P = ATC' : 'MR = MC'
       },
       {
         id: 'monopolyP',
-        label: { en: 'Market Price (P)', zh: '垄断索取价格（P）' },
+        label: { en: 'Market Price (P)', zh: '市场销售价格（P）' },
         value: params.isPriceDiscrimination ? `Marginal $${actualP.toFixed(1)} (Ranges $${actualP.toFixed(0)}–$${a})` : `$${actualP.toFixed(1)}`,
         color: '#2563eb',
-        formula: 'Price from Demand Curve'
+        formula: isFairReturnReg ? 'P = ATC on Demand' : isSociallyOptimalReg ? 'P = MC on Demand' : 'Price from Demand Curve'
       },
       {
         id: 'profitResult',
         label: { en: 'Economic Profit / (Loss)', zh: '超额经济利润 / （亏损）' },
-        value: profit >= 0 ? `+$${profit.toFixed(1)}` : `-$${Math.abs(profit).toFixed(1)}`,
+        value: fmtSignedDollar(profit),
         color: profit > 1 ? '#10b981' : profit < -1 ? '#dc2626' : '#059669',
-        formula: '(P - ATC) × Q'
+        formula: params.isPriceDiscrimination ? 'TS − TFC' : '(P - ATC) × Q'
       },
       {
         id: 'psResult',
@@ -555,7 +575,7 @@ export const monopolyModel: EconomicModel = {
         label: { en: 'Deadweight Loss (DWL)', zh: '社会无谓损失（DWL）' },
         value: `$${dwl.toFixed(1)}`,
         color: dwl > 1 ? '#dc2626' : '#059669',
-        formula: '1/2 × (Pm - MC) × (Q_so - Qm)'
+        formula: dwl <= 1 ? 'DWL = $0 (Efficient)' : '1/2 × |P - MC| × |Q_so - Q|'
       },
       {
         id: 'soOutput',
@@ -567,19 +587,19 @@ export const monopolyModel: EconomicModel = {
 
     const explanation = {
       en: params.isPriceDiscrimination
-        ? `Under Perfect Price Discrimination, the monopolist charges each consumer their exact willingness to pay. Consequently, MR coincides with the Demand curve. The firm produces where MR = MC (${actualQ.toFixed(1)} units), which equals the socially optimal quantity (P = MC). Deadweight Loss is ZERO, but Consumer Surplus is completely eliminated as all economic surplus (+$${profit.toFixed(1)}) is converted into monopoly profit!`
+        ? `Under Perfect Price Discrimination, the monopolist charges each consumer their exact willingness to pay. Consequently, MR coincides with the Demand curve. The firm produces where MR = MC (${actualQ.toFixed(1)} units), which equals the socially optimal quantity (P = MC). Deadweight Loss is ZERO, and Consumer Surplus is eliminated as all Total Surplus ($${producerSurplus.toFixed(1)}) becomes Producer Surplus — yielding Economic Profit = TS − TFC = ${fmtSignedDollar(profit)}!`
         : params.regulationType === 'socially_optimal'
-        ? `Under Socially Optimal Regulation, price is capped at P = MC ($${pSO.toFixed(1)}). Output expands to ${qSO.toFixed(1)} units, eliminating deadweight loss and achieving allocative efficiency.`
+        ? `Under Socially Optimal Regulation, price is capped at P = MC ($${pSO.toFixed(1)}). Output expands to ${qSO.toFixed(1)} units, eliminating deadweight loss and achieving allocative efficiency${profit < 0 ? ` (note: because ATC = $${atcAtQ.toFixed(1)} > P = $${pSO.toFixed(1)}, the firm suffers a loss of ${fmtSignedDollar(profit)} and requires a government subsidy to prevent long-run exit)` : ''}.`
         : params.regulationType === 'fair_return'
-        ? `Under Fair-Return Regulation, price is capped at P = ATC ($${actualP.toFixed(1)}). The firm produces ${actualQ.toFixed(1)} units and earns zero economic profit (normal accounting profit), preventing bankruptcy without government subsidies.`
-        : `To maximize profit, the single-price monopolist first finds where MR = MC (${actualQ.toFixed(1)} units), then projects UP to the Demand curve to charge P = $${actualP.toFixed(1)}. Because P ($${actualP.toFixed(1)}) exceeds MC ($${mcAtQ.toFixed(1)}), the monopoly restricts output below the socially efficient level (${qSO.toFixed(1)} units), creating an economic profit of +$${profit.toFixed(1)} and a Deadweight Loss of $${dwl.toFixed(1)}.`,
+        ? `Under Fair-Return Regulation, price is set at P = ATC ($${actualP.toFixed(1)}). The firm produces ${actualQ.toFixed(1)} units and earns zero economic profit (normal accounting profit), staying solvent without government subsidies.${actualQ > qSO ? ` Because ATC($${qSO.toFixed(1)} units) < P_so, Q_fr (${actualQ.toFixed(1)}) actually exceeds the allocatively efficient Q_so (${qSO.toFixed(1)}), creating $${dwl.toFixed(1)} in overproduction DWL.` : ` Output lies between Qm (${qMonopoly.toFixed(1)}) and Q_so (${qSO.toFixed(1)}), creating $${dwl.toFixed(1)} in DWL.`}`
+        : `To maximize profit, the single-price monopolist first finds where MR = MC (${actualQ.toFixed(1)} units), then projects UP to the Demand curve to charge P = $${actualP.toFixed(1)}. Because P ($${actualP.toFixed(1)}) exceeds MC ($${mcAtQ.toFixed(1)}), the monopoly restricts output below the socially efficient level (${qSO.toFixed(1)} units), earning economic profit of ${fmtSignedDollar(profit)} and creating a Deadweight Loss of $${dwl.toFixed(1)}.`,
       zh: params.isPriceDiscrimination
-        ? `在【完全一级价格歧视】下，垄断企业对每位买家精准索取其最高的保留支付意愿。因此，MR 曲线与需求曲线完全重合！厂商在 MR = MC 处生产 ${actualQ.toFixed(1)} 单位，这恰好等于社会最优配置产量（P = MC）。社会无谓损失彻底降为【零】，但消费者剩余被完全掠夺殆尽，全部社会剩余转化为高达 +$${profit.toFixed(1)} 的垄断暴利！`
+        ? `在【完全一级价格歧视】下，垄断企业对每位买家精准索取其最高的保留支付意愿。因此，MR 曲线与需求曲线完全重合！厂商在 MR = MC 处生产 ${actualQ.toFixed(1)} 单位，这恰好等于社会最优配置产量（P = MC）。社会无谓损失彻底降为【零】，消费者剩余归零，全部社会总剩余（$${producerSurplus.toFixed(1)}）转化为生产者剩余，扣除固定成本 TFC（$${params.fixedCost}）后经济利润为 ${fmtSignedDollar(profit)}！`
         : params.regulationType === 'socially_optimal'
-        ? `在【社会最优价格管制】下，价格被强制限定在 P = MC（$${pSO.toFixed(1)}）。产出扩大至 ${qSO.toFixed(1)} 单位，彻底消除了无谓损失，达成了全社会的配置效率。`
+        ? `在【社会最优价格管制】下，价格被强制限定在 P = MC（$${pSO.toFixed(1)}）。产出扩大至 ${qSO.toFixed(1)} 单位，彻底消除了无谓损失，达成了全社会的配置效率${profit < 0 ? `（因 ATC = $${atcAtQ.toFixed(1)} > P = $${pSO.toFixed(1)}，企业面临亏损 ${fmtSignedDollar(profit)}，长期需政府补贴防止退出）` : ''}。`
         : params.regulationType === 'fair_return'
-        ? `在【公平回报率管制】下，价格被限定在 P = ATC（$${actualP.toFixed(1)}）。厂商生产 ${actualQ.toFixed(1)} 单位，获得零经济利润（正常会计利润），既遏制了垄断暴利，又避免了自然垄断亏损破产。`
-        : `为实现利润最大化，单一定价垄断企业首先在 MR = MC 处确定产量（${actualQ.toFixed(1)} 单位），然后【垂直向上投影】到需求曲线上确定最高卖价 P = $${actualP.toFixed(1)}。因为价格 P（$${actualP.toFixed(1)}）显著高于边际成本 MC（$${mcAtQ.toFixed(1)}），垄断者人为限制了产量（低于社会最优水平 ${qSO.toFixed(1)} 单位），掠夺了 +$${profit.toFixed(1)} 的超额利润，并造成了 $${dwl.toFixed(1)} 的社会净无谓损失。`
+        ? `在【公平回报率管制】下，价格被限定在 P = ATC（$${actualP.toFixed(1)}）。厂商生产 ${actualQ.toFixed(1)} 单位，获得零经济利润（正常会计利润），无需政府财政补贴即可维持经营。${actualQ > qSO ? `由于此处 ATC(Q_so) < P_so，Q_fr（${actualQ.toFixed(1)}）反而大于配置最优 Q_so（${qSO.toFixed(1)}），产生 $${dwl.toFixed(1)} 的过度生产无谓损失。` : `产量介于 Qm（${qMonopoly.toFixed(1)}）与 Q_so（${qSO.toFixed(1)}）之间，产生 $${dwl.toFixed(1)} 的无谓损失。`}`
+        : `为实现利润最大化，单一定价垄断企业首先在 MR = MC 处确定产量（${actualQ.toFixed(1)} 单位），然后【垂直向上投影】到需求曲线上确定最高卖价 P = $${actualP.toFixed(1)}。因为价格 P（$${actualP.toFixed(1)}）显著高于边际成本 MC（$${mcAtQ.toFixed(1)}），垄断者人为限制了产量（低于社会最优水平 ${qSO.toFixed(1)} 单位），经济利润为 ${fmtSignedDollar(profit)}，并造成了 $${dwl.toFixed(1)} 的社会净无谓损失。`
     };
 
     const analysisPoints = [

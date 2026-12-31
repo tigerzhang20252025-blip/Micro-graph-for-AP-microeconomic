@@ -3,8 +3,7 @@ import { generateLinearPoints } from '../economicMath';
 
 export interface InternationalTradeParams {
   worldPrice: number;        // 15 to 45 (default 30)
-  tariffPerUnit: number;     // 0 to 25 (default 10)
-  quotaLimit?: number;
+  tariffPerUnit: number;     // 0 to 35 (default 12)
   tradePolicy: 'free_trade' | 'tariff' | 'autarky';
 }
 
@@ -376,10 +375,10 @@ export const internationalTradeModel: EconomicModel = {
           id: 'row-free',
           label: { en: 'Free International Trade', zh: '自由国际贸易' },
           values: [
-            `P = $${pw.toFixed(0)}, Q_dom = ${qSuppliedFree.toFixed(0)}, Q_dem = ${qDemandedFree.toFixed(0)}`,
-            `${freeTradeImports.toFixed(0)} units`,
-            '$0 (Zero Tariff)',
-            'DWL = $0 (Maximum Total Surplus)'
+            `P = $${pw.toFixed(0)}, Q_dom = ${qSuppliedFree.toFixed(1)}, Q_dem = ${qDemandedFree.toFixed(1)}`,
+            `${freeTradeImports.toFixed(1)} units`,
+            { en: '$0 (Zero Tariff)', zh: '$0（零关税）' },
+            { en: 'DWL = $0 (Maximum Total Surplus)', zh: 'DWL = $0（总剩余最大化）' }
           ],
           highlight: effectiveTariff === 0
         },
@@ -387,23 +386,23 @@ export const internationalTradeModel: EconomicModel = {
           id: 'row-tariff',
           label: { en: `Import Tariff ($${effectiveTariff.toFixed(0)}/unit)`, zh: `征收从量关税（$${effectiveTariff.toFixed(0)}/单位）` },
           values: [
-            `P = $${domesticPrice.toFixed(0)}, Q_dom = ${qSuppliedDomestic.toFixed(0)}, Q_dem = ${qDemandedDomestic.toFixed(0)}`,
-            `${imports.toFixed(0)} units (Contracted)`,
+            `P = $${domesticPrice.toFixed(0)}, Q_dom = ${qSuppliedDomestic.toFixed(1)}, Q_dem = ${qDemandedDomestic.toFixed(1)}`,
+            { en: `${imports.toFixed(1)} units (Contracted)`, zh: `${imports.toFixed(1)} 单位（已压缩）` },
             `+$${tariffRevenue.toFixed(1)}`,
-            `DWL = $${totalDWL.toFixed(1)} (Two Triangles)`
+            { en: `DWL = $${totalDWL.toFixed(1)} (Two Triangles)`, zh: `DWL = $${totalDWL.toFixed(1)}（双三角形）` }
           ],
-          highlight: effectiveTariff > 0 && domesticPrice < pAutarky
+          highlight: params.tradePolicy === 'tariff' && effectiveTariff > 0 && domesticPrice < pAutarky
         },
         {
           id: 'row-autarky',
           label: { en: 'Closed Economy (Autarky)', zh: '封闭经济（无贸易）' },
           values: [
-            `P = $${pAutarky.toFixed(0)}, Q = ${qAutarky.toFixed(0)} units`,
-            '0 units (Self-Sufficient)',
+            `P = $${pAutarky.toFixed(0)}, Q = ${qAutarky.toFixed(1)} units`,
+            { en: '0.0 units (Self-Sufficient)', zh: '0.0 单位（自给自足）' },
             '$0',
-            'Severe loss of gains from specialization'
+            { en: 'Loss of gains from specialization', zh: '丧失专业化与贸易利得' }
           ],
-          highlight: domesticPrice >= pAutarky
+          highlight: params.tradePolicy === 'autarky' || domesticPrice >= pAutarky
         }
       ]
     };
@@ -451,16 +450,20 @@ export const internationalTradeModel: EconomicModel = {
     ];
 
     const explanation = {
-      en: effectiveTariff === 0
-        ? `Under Free Trade at the world price (Pw = $${pw.toFixed(0)}), domestic consumers buy ${qDemandedFree.toFixed(0)} units while domestic producers supply ${qSuppliedFree.toFixed(0)} units, with the gap of ${freeTradeImports.toFixed(0)} units filled by imports. Total surplus is maximized with zero deadweight loss.`
+      en: params.tradePolicy === 'autarky'
+        ? `Under closed-economy Autarky, international trade is prohibited. The market clears strictly domestically at P* = $${pAutarky.toFixed(0)} and Q* = ${qAutarky.toFixed(1)} units with zero imports, foregoing $${totalDWL.toFixed(1)} in potential gains from trade relative to world price Pw = $${pw.toFixed(0)}.`
+        : effectiveTariff === 0
+        ? `Under Free Trade at the world price (Pw = $${pw.toFixed(0)}), domestic consumers buy ${qDemandedFree.toFixed(1)} units while domestic producers supply ${qSuppliedFree.toFixed(1)} units, with the gap of ${freeTradeImports.toFixed(1)} units filled by imports. Total surplus is maximized with zero deadweight loss.`
         : domesticPrice >= pAutarky
-        ? `The tariff is prohibitive (greater than or equal to $${(pAutarky - pw).toFixed(0)}), completely eliminating imports and reverting the market to closed autarky equilibrium (P* = $${pAutarky.toFixed(0)}, Q* = ${qAutarky.toFixed(0)}).`
-        : `A tariff of $${effectiveTariff.toFixed(0)} raises the domestic price to $${domesticPrice.toFixed(0)}. Domestic production expands from ${qSuppliedFree.toFixed(0)} to ${qSuppliedDomestic.toFixed(0)} units, domestic demand shrinks from ${qDemandedFree.toFixed(0)} to ${qDemandedDomestic.toFixed(0)} units, and imports contract to ${imports.toFixed(0)} units. While the government collects $${tariffRevenue.toFixed(1)} in revenue, society suffers $${totalDWL.toFixed(1)} in deadweight loss from production and consumption distortions (the classic two AP DWL triangles).`,
-      zh: effectiveTariff === 0
-        ? `在世界价格（Pw = $${pw.toFixed(0)}）的自由贸易下，国内消费者购买 ${qDemandedFree.toFixed(0)} 单位，国内生产者仅供应 ${qSuppliedFree.toFixed(0)} 单位，其余 ${freeTradeImports.toFixed(0)} 单位全部由低价进口补齐。社会总剩余达到最大，无谓损失为零。`
+        ? `The tariff is prohibitive (greater than or equal to $${(pAutarky - pw).toFixed(0)}), completely eliminating imports and reverting the market to closed autarky equilibrium (P* = $${pAutarky.toFixed(0)}, Q* = ${qAutarky.toFixed(1)}).`
+        : `A tariff of $${effectiveTariff.toFixed(0)} raises the domestic price to $${domesticPrice.toFixed(0)}. Domestic production expands from ${qSuppliedFree.toFixed(1)} to ${qSuppliedDomestic.toFixed(1)} units, domestic demand shrinks from ${qDemandedFree.toFixed(1)} to ${qDemandedDomestic.toFixed(1)} units, and imports contract to ${imports.toFixed(1)} units. While the government collects $${tariffRevenue.toFixed(2)} in revenue, society suffers $${totalDWL.toFixed(2)} in deadweight loss from production and consumption distortions (the classic two AP DWL triangles).`,
+      zh: params.tradePolicy === 'autarky'
+        ? `在封闭经济（Autarky）模式下，国际贸易被禁止。市场仅在国内实现出清（P* = $${pAutarky.toFixed(0)}，Q* = ${qAutarky.toFixed(1)} 单位），进口量为 0，相对世界价格 Pw = $${pw.toFixed(0)} 错失了 $${totalDWL.toFixed(1)} 的潜在贸易利得。`
+        : effectiveTariff === 0
+        ? `在世界价格（Pw = $${pw.toFixed(0)}）的自由贸易下，国内消费者购买 ${qDemandedFree.toFixed(1)} 单位，国内生产者仅供应 ${qSuppliedFree.toFixed(1)} 单位，其余 ${freeTradeImports.toFixed(1)} 单位全部由低价进口补齐。社会总剩余达到最大，无谓损失为零。`
         : domesticPrice >= pAutarky
-        ? `该关税具有“禁止性”（税额大于或等于国内自给差价 $${(pAutarky - pw).toFixed(0)}），彻底消灭了全部进口，使市场被迫退回封闭经济均衡点（P* = $${pAutarky.toFixed(0)}, Q* = ${qAutarky.toFixed(0)}）。`
-        : `征收每单位 $${effectiveTariff.toFixed(0)} 的进口关税使国内售价升至 $${domesticPrice.toFixed(0)}。国内生产从 ${qSuppliedFree.toFixed(0)} 扩张至 ${qSuppliedDomestic.toFixed(0)} 单位，国内需求从 ${qDemandedFree.toFixed(0)} 萎缩至 ${qDemandedDomestic.toFixed(0)} 单位，进口量被压缩至 ${imports.toFixed(0)} 单位。虽然政府获得了 $${tariffRevenue.toFixed(1)} 的关税税收，但社会蒙受了 $${totalDWL.toFixed(1)} 的双重无谓损失（生产扭曲与消费扭曲两个经典的 AP 考试死重损失三角形）。`
+        ? `该关税具有“禁止性”（税额大于或等于国内自给差价 $${(pAutarky - pw).toFixed(0)}），彻底消灭了全部进口，使市场被迫退回封闭经济均衡点（P* = $${pAutarky.toFixed(0)}，Q* = ${qAutarky.toFixed(1)}）。`
+        : `征收每单位 $${effectiveTariff.toFixed(0)} 的进口关税使国内售价升至 $${domesticPrice.toFixed(0)}。国内生产从 ${qSuppliedFree.toFixed(1)} 扩张至 ${qSuppliedDomestic.toFixed(1)} 单位，国内需求从 ${qDemandedFree.toFixed(1)} 萎缩至 ${qDemandedDomestic.toFixed(1)} 单位，进口量被压缩至 ${imports.toFixed(1)} 单位。虽然政府获得了 $${tariffRevenue.toFixed(2)} 的关税税收，但社会蒙受了 $${totalDWL.toFixed(2)} 的双重无谓损失（生产扭曲与消费扭曲两个经典的 AP 考试死重损失三角形）。`
     };
 
     const analysisPoints = [

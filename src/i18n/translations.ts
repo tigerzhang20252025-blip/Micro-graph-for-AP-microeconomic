@@ -232,7 +232,7 @@ export const translations: Record<Language, Translations> = {
     modeLearning: 'Prediction Learning Mode',
     modeLearningDesc: 'Prediction-first interactive challenges using validated mathematical graph models.',
     modePractice: 'AP-Style Practice Mode',
-    modePracticeDesc: 'Original multiple-choice questions, detailed explanations, and distractor breakdowns.',
+    modePracticeDesc: 'Original AP-style multiple-choice questions, detailed explanations, and distractor breakdowns.',
     modePracticeComingSoonTitle: 'Practice Questions Ready',
     modePracticeComingSoonDesc: 'Comprehensive AP-style question bank covering all 6 course units.',
     modeReference: 'CED Reference & Cheat Sheet',
@@ -273,7 +273,7 @@ export const translations: Record<Language, Translations> = {
     practiceCompletedTitle: 'Practice Set Completed!',
     practiceCompletedDesc: 'Great job! You have completed all questions in this set.',
     practiceTabInfinite: 'Infinite Dynamic Drills',
-    practiceTabClassic: 'Curated AP Questions',
+    practiceTabClassic: 'Curated AP-Style Set',
     practiceTabMock: 'AP Exam Simulation',
     practiceTabMistakes: 'Mistake Notebook',
     generateSimilarBtn: 'Generate Similar Variant',
@@ -312,7 +312,7 @@ export const translations: Record<Language, Translations> = {
     primaryCurvesLabel: 'Key Curves',
     examWeightLabel: 'Exam Weight',
     disclaimerText: 'Original educational resource designed for high school students preparing for the AP Microeconomics exam. Derived from the official College Board Course and Exam Description.',
-    stageBadge: 'Part 3: Complete Learning, Practice & Reference Suite Active',
+    stageBadge: 'CED 2026–27 · 19 Models · 123 Terms',
 
     // Common Economics Terms
     price: 'Price (P)',
@@ -345,7 +345,7 @@ export const translations: Record<Language, Translations> = {
     navTopicLibrary: '考纲专题库',
     navGraphLab: '交互图表实验室',
     navLearningMode: '预测探究模式',
-    navPracticeMode: '真题演练模式',
+    navPracticeMode: 'AP 风格演练',
     navReferenceGlossary: '速查与考点精解',
     langSwitchButton: 'English', // When in Chinese, show English toggle
     cedAlignmentBadge: '对齐 AP CED 2026–27',
@@ -424,7 +424,7 @@ export const translations: Record<Language, Translations> = {
     activityProgress: '挑战关卡',
 
     // Practice Mode
-    practiceModeTitle: 'AP 风格微观经济学真题演练',
+    practiceModeTitle: 'AP 风格微观经济学选择题演练',
     practiceModeSubtitle: '基于大学理事会官方考纲学习目标精心原创，拒绝死记硬背',
     questionNumber: '试题',
     scoreTitle: '本次练习统计',
@@ -441,7 +441,7 @@ export const translations: Record<Language, Translations> = {
     practiceCompletedTitle: '本套练习已全部完成！',
     practiceCompletedDesc: '太棒了！你已顺利答完当前筛选条件下的全部练习题目。',
     practiceTabInfinite: '无限动态变式演练',
-    practiceTabClassic: '精选历年真题库',
+    practiceTabClassic: '精选经典题型',
     practiceTabMock: 'AP 微观全真模考',
     practiceTabMistakes: '智能错题消灭本',
     generateSimilarBtn: '再来一道同考点相似变式',
@@ -480,7 +480,7 @@ export const translations: Record<Language, Translations> = {
     primaryCurvesLabel: '主要经济学曲线',
     examWeightLabel: '考试分值占比',
     disclaimerText: '本平台为专供高中学生备考 AP 微观经济学考试研发的原创互动学习工具，内容对齐美国大学理事会官方课程大纲。',
-    stageBadge: 'Part 3: 探究、演练与速查全套学习功能已完全就绪',
+    stageBadge: 'CED 2026–27 · 19 个模型 · 123 条术语',
 
     // Common Economics Terms
     price: '价格（P）',

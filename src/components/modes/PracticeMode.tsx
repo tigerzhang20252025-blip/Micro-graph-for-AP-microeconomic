@@ -1215,8 +1215,8 @@ export const PracticeMode: React.FC = () => {
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
                 {language === 'zh'
-                  ? '在“无限动态变式演练”中答错的题目会自动收集到这里，并提供专属相似变式题消灭训练。'
-                  : 'Questions you miss in practice will be automatically cataloged here for targeted elimination drills.'}
+                  ? '在练习模式或模拟考试中答错/跳过的题目会自动收集到这里，并提供专属相似变式题消灭训练。'
+                  : 'Questions you miss or skip in practice or mock exams will be automatically cataloged here for targeted elimination drills.'}
               </p>
             </div>
           ) : (
@@ -1499,6 +1499,44 @@ export const PracticeMode: React.FC = () => {
                   </button>
                 )}
               </div>
+
+              {/* Overall Explanation, Trap Alert & Exam Tip after submission */}
+              {classicSubmitted[currentClassic.id] && (
+                <div className="pt-4 space-y-3 border-t border-slate-100">
+                  <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/60 space-y-1.5">
+                    <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-blue-900">
+                      <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                      <span>{language === 'zh' ? '全解全析与核心逻辑推导' : 'Detailed Solution & Economic Logic'}</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-sans">
+                      {tr(activeClassic.overallExplanation)}
+                    </p>
+                  </div>
+
+                  {activeClassic.commonMistakeAlert && (
+                    <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-amber-900 space-y-1">
+                      <span className="font-bold flex items-center gap-1.5 text-amber-800">
+                        <AlertTriangle className="w-4 h-4 text-amber-600" />
+                        {t.commonMistakesHeader}
+                      </span>
+                      <p className="text-slate-700 leading-relaxed pl-5">
+                        {tr(activeClassic.commonMistakeAlert)}
+                      </p>
+                    </div>
+                  )}
+
+                  {activeClassic.examTip && (
+                    <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-emerald-950 space-y-1">
+                      <span className="font-bold flex items-center gap-1.5 text-emerald-800">
+                        {t.examTipHeader}
+                      </span>
+                      <p className="text-slate-700 leading-relaxed">
+                        {tr(activeClassic.examTip)}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

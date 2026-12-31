@@ -203,8 +203,9 @@ export const perfectCompetitionModel: EconomicModel = {
     minATC = evaluateATC(firmCostParams, qMinATC);
 
     // Profit-Maximizing Firm Output: MR = MC => m0 - m1*q + m2*q^2 = marketP (upward-sloping branch)
+    // If market equilibrium has zero trade or P < min AVC, firm shuts down (q = 0).
     let firmQ = 0;
-    const isShutdown = marketP < minAVC;
+    const isShutdown = !hasPositiveMarketTrade || marketP < minAVC;
 
     if (!isShutdown) {
       const disc = firmCostParams.m1 * firmCostParams.m1 - 4 * firmCostParams.m2 * (firmCostParams.m0 - marketP);
@@ -215,10 +216,13 @@ export const perfectCompetitionModel: EconomicModel = {
       }
     }
 
-    const firmATCAtQ = firmQ > 0 ? evaluateATC(firmCostParams, firmQ) : evaluateATC(firmCostParams, qMinATC);
+    const EQ_TOL = 1.0;
+    const firmATCAtQ = firmQ > 0 ? evaluateATC(firmCostParams, firmQ) : NaN;
     const perUnitProfit = firmQ > 0 ? marketP - firmATCAtQ : 0;
     const rawTotalProfit = firmQ > 0 ? perUnitProfit * firmQ : -params.firmFixedCost;
-    const totalProfit = Math.abs(rawTotalProfit) < 0.05 ? 0 : rawTotalProfit;
+    const totalProfit = Math.abs(rawTotalProfit) < EQ_TOL ? 0 : rawTotalProfit;
+    const isProfit = !isShutdown && totalProfit > 0;
+    const isLoss = isShutdown || totalProfit < 0;
 
     // Market Graph (Primary / Left)
     const marketMaxQ = 1400;
@@ -293,9 +297,13 @@ export const perfectCompetitionModel: EconomicModel = {
       }
     ];
 
-    // Market Welfare Shading (CS, PS)
-    const marketCS = Math.max(0, 0.5 * (marketDIntercept - marketP) * marketQ);
-    const marketPS = Math.max(0, 0.5 * (marketP - marketSIntercept) * marketQ);
+    // Market Welfare Shading (CS, PS) — clip supply at P = 0 when marketSIntercept < 0
+    const marketCS = marketQ > 0 ? Math.max(0, 0.5 * (marketDIntercept - marketP) * marketQ) : 0;
+    const marketPS = marketQ > 0 && marketP > marketSIntercept
+      ? marketSIntercept >= 0
+        ? Math.max(0, 0.5 * (marketP - marketSIntercept) * marketQ)
+        : Math.max(0, 0.5 * (marketQ + Math.max(0, marketQ - Math.min(marketQ, -marketSIntercept / marketSSlope))) * marketP)
+      : 0;
     const marketShadedAreas: ShadedAreaSpec[] = [];
 
     if (marketQ > 0 && marketDIntercept > marketP) {
@@ -441,7 +449,10 @@ export const perfectCompetitionModel: EconomicModel = {
     } else {
       firmPoints.push({
         id: 'shutdownIndicator',
-        label: { en: 'Shutdown: q = 0 (P < AVC)', zh: '已停产：产出 q = 0（因 P < AVC）' },
+        label: {
+          en: !hasPositiveMarketTrade ? 'No Market Trade: q = 0 (Q_mkt = 0)' : 'Shutdown: q = 0 (P < min AVC)',
+          zh: !hasPositiveMarketTrade ? '市场无交易：q = 0（Q_mkt = 0）' : '已停产：产出 q = 0（因 P < min AVC）'
+        },
         shortLabel: 'Shut Down',
         x: 0,
         y: Number(marketP.toFixed(1)),
@@ -453,40 +464,34 @@ export const perfectCompetitionModel: EconomicModel = {
     // Profit / Loss Shaded Rectangle
     const firmShadedAreas: ShadedAreaSpec[] = [];
     if (!isShutdown && firmQ > 0) {
-      if (totalProfit > 5) {
-        // Economic Profit: Rectangle between marketP and firmATCAtQ from 0 to firmQ
+      if (isProfit) {
         firmShadedAreas.push({
           id: 'economicProfitBox',
-          label: { en: `Economic Profit: +$${totalProfit.toFixed(1)}`, zh: `超额经济利润：+$${totalProfit.toFixed(1)}` },
+          label: { en: `Economic Profit (+$${totalProfit.toFixed(1)})`, zh: `超额经济利润（+$${totalProfit.toFixed(1)}）` },
           points: [
             { x: 0, y: firmATCAtQ },
             { x: firmQ, y: firmATCAtQ },
             { x: firmQ, y: marketP },
             { x: 0, y: marketP }
           ],
-          fill: '#10b981', // Green
+          fill: '#10b981',
           opacity: 0.28,
           pattern: 'diagonal-right',
-          value: Number(totalProfit.toFixed(1)),
-          valuePrefix: '+$',
           visible: true
         });
-      } else if (totalProfit < -5) {
-        // Economic Loss: Rectangle between firmATCAtQ and marketP from 0 to firmQ
+      } else if (totalProfit < 0) {
         firmShadedAreas.push({
           id: 'economicLossBox',
-          label: { en: `Economic Loss: -$${Math.abs(totalProfit).toFixed(1)}`, zh: `经济亏损：-$${Math.abs(totalProfit).toFixed(1)}` },
+          label: { en: `Economic Loss (-$${Math.abs(totalProfit).toFixed(1)})`, zh: `经济亏损（-$${Math.abs(totalProfit).toFixed(1)}）` },
           points: [
             { x: 0, y: marketP },
             { x: firmQ, y: marketP },
             { x: firmQ, y: firmATCAtQ },
             { x: 0, y: firmATCAtQ }
           ],
-          fill: '#ef4444', // Red
+          fill: '#ef4444',
           opacity: 0.28,
           pattern: 'cross',
-          value: Number(totalProfit.toFixed(1)),
-          valuePrefix: '$',
           visible: true
         });
       }
@@ -539,8 +544,20 @@ export const perfectCompetitionModel: EconomicModel = {
           label: { en: 'Current Profitability', zh: '当前盈亏状态' },
           values: [
             `Industry Output Q = ${marketQ.toFixed(0)} units`,
-            isShutdown ? 'SHUTDOWN (q=0, P < AVC)' : totalProfit > 5 ? `Economic Profit: +$${totalProfit.toFixed(1)}` : totalProfit < -5 ? `Loss Minimizing: -$${Math.abs(totalProfit).toFixed(1)}` : 'Normal Profit (Zero Economic Profit)',
-            totalProfit > 5 ? 'Profits induce ENTRY of new firms ⇒ S_mkt shifts RIGHT ⇒ P falls to min ATC.' : totalProfit < -5 ? 'Losses induce EXIT of firms ⇒ S_mkt shifts LEFT ⇒ P rises to min ATC.' : 'Long-run steady state achieved; no incentive to enter or exit.'
+            isShutdown
+              ? !hasPositiveMarketTrade
+                ? 'SHUTDOWN (q=0, No market trade)'
+                : 'SHUTDOWN (q=0, P < min AVC)'
+              : isProfit
+              ? `Economic Profit: +$${totalProfit.toFixed(1)}`
+              : isLoss
+              ? `Loss Minimizing: -$${Math.abs(totalProfit).toFixed(1)}`
+              : 'Normal Profit (Zero Economic Profit)',
+            isProfit
+              ? 'Profits induce ENTRY of new firms ⇒ S_mkt shifts RIGHT ⇒ P falls to min ATC.'
+              : isLoss
+              ? 'Losses induce EXIT of firms ⇒ S_mkt shifts LEFT ⇒ P rises to min ATC.'
+              : 'Long-run steady state achieved; no incentive to enter or exit.'
           ],
           highlight: true
         }
@@ -570,21 +587,35 @@ export const perfectCompetitionModel: EconomicModel = {
       {
         id: 'firmProfitResult',
         label: { en: 'Firm Economic Profit / Loss', zh: '企业经济利润 / 亏损' },
-        value: isShutdown ? `-$${params.firmFixedCost} (Fixed Cost Loss)` : `$${totalProfit.toFixed(1)}`,
-        color: totalProfit > 5 ? '#10b981' : totalProfit < -5 ? '#dc2626' : '#059669',
+        value: isShutdown
+          ? `-$${params.firmFixedCost} (Fixed Cost Loss)`
+          : totalProfit > 0
+          ? `+$${totalProfit.toFixed(1)}`
+          : totalProfit < 0
+          ? `-$${Math.abs(totalProfit).toFixed(1)}`
+          : '$0.0',
+        color: isProfit ? '#10b981' : isLoss ? '#dc2626' : '#059669',
         formula: '(P - ATC) × q'
       },
       {
         id: 'longRunStatus',
         label: { en: 'Long-Run Industry Status', zh: '长期行业调整趋势' },
-        value: isShutdown ? 'Severe Losses ⇒ Firm Exit in Long Run' : totalProfit > 5 ? 'Firms Enter (Supply Right)' : totalProfit < -5 ? 'Firms Exit (Supply Left)' : 'Long-Run Equilibrium (Stable)',
+        value: isShutdown ? 'Severe Losses ⇒ Firm Exit in Long Run' : isProfit ? 'Firms Enter (Supply Right)' : isLoss ? 'Firms Exit (Supply Left)' : 'Long-Run Equilibrium (Stable)',
         color: '#7c3aed'
       }
     ];
 
     const explanation = {
-      en: `The overall market sets the price at P* = $${marketP.toFixed(1)}. As a price taker, the individual firm accepts this price as its perfectly horizontal demand curve (Mr. DARP: P = MR = D = AR). To maximize profits, the firm produces where MR = MC (${isShutdown ? 'however, because P* is below the minimum AVC of $' + minAVC.toFixed(1) + ', the firm SHUTS DOWN in the short run to minimize losses to TFC' : 'yielding q* = ' + firmQ.toFixed(1) + ' units'}). At this output, ATC is $${firmATCAtQ.toFixed(1)}, resulting in an economic ${totalProfit >= 0 ? 'profit of +$' + totalProfit.toFixed(1) : 'loss of -$' + Math.abs(totalProfit).toFixed(1)}. ${totalProfit > 5 ? 'In the long run, positive economic profits will attract new firms to enter the industry, shifting market supply rightward and driving price down to the minimum ATC of $' + minATC.toFixed(1) + '.' : totalProfit < -5 ? 'In the long run, economic losses will cause existing firms to exit the industry, shifting market supply leftward and raising price until zero economic profit is restored.' : 'Because P = min ATC, the industry is in Long-Run Equilibrium (Zero Economic Profit / Normal Profit).'}` ,
-      zh: `大市场供求关系决定出清价格 P* = $${marketP.toFixed(1)}。作为完全竞争市场中的“价格接受者”，个别企业必须被动接受该价格，形成一条完全水平的需求线（Mr. DARP: P = MR = D = AR）。企业按照 MR = MC 的黄金法则决定生产量（${isShutdown ? '但由于市场价格低于最低平均可变成本 $' + minAVC.toFixed(1) + '，企业在短期内必须【立即停产】，亏损额恰好为固定成本' : '此时最优产出 q* = ' + firmQ.toFixed(1) + ' 单位'}）。在此产量下，ATC 为 $${firmATCAtQ.toFixed(1)}，产生【${totalProfit >= 0 ? '超额经济利润 +$' + totalProfit.toFixed(1) : '经济亏损 -$' + Math.abs(totalProfit).toFixed(1)}】。${totalProfit > 5 ? '在长期中，超额利润将吸引外部新企业涌入行业，导致市场供给曲线整体右移，驱动价格持续回落直至最低 ATC（$' + minATC.toFixed(1) + '）。' : totalProfit < -5 ? '在长期中，持续亏损将促使部分企业退出行业，导致市场供给曲线整体左移，推动价格回升直至恢复零经济利润。' : '因为价格恰好等于最低平均总成本（P = min ATC），行业达到长期稳态均衡（正常利润 / 零经济利润）。'}`
+      en: isShutdown
+        ? !hasPositiveMarketTrade
+          ? `Industry demand lies below supply even at Q = 0, so there is no positive-trade market equilibrium (Q_mkt = 0). The firm produces q* = 0 (SHUTDOWN) and incurs only its fixed cost loss of -$${params.firmFixedCost}.`
+          : `The overall market sets P* = $${marketP.toFixed(1)}. Because P* is below the firm's minimum AVC of $${minAVC.toFixed(1)}, total revenue cannot cover variable costs. The firm SHUTS DOWN immediately in the short run (q* = 0; ATC is undefined at q = 0), limiting its economic loss strictly to fixed costs (-$${params.firmFixedCost}). In the long run, losses cause firms to exit the industry.`
+        : `The overall market sets the price at P* = $${marketP.toFixed(1)}. As a price taker, the individual firm accepts this price as its perfectly horizontal demand curve (Mr. DARP: P = MR = D = AR). To maximize profits, the firm produces where MR = MC (q* = ${firmQ.toFixed(1)} units). At this output, ATC is $${firmATCAtQ.toFixed(1)}, resulting in ${isProfit ? 'an economic profit of +$' + totalProfit.toFixed(1) : isLoss ? 'an economic loss of -$' + Math.abs(totalProfit).toFixed(1) : 'zero economic profit (normal profit)'}. ${isProfit ? 'In the long run, positive economic profits will attract new firms to enter the industry, shifting market supply rightward and driving price down to the minimum ATC of $' + minATC.toFixed(1) + '.' : isLoss ? 'In the long run, economic losses will cause existing firms to exit the industry, shifting market supply leftward and raising price until zero economic profit is restored.' : 'Because P = min ATC, the industry is in Long-Run Equilibrium (Zero Economic Profit / Normal Profit).'}`,
+      zh: isShutdown
+        ? !hasPositiveMarketTrade
+          ? `行业需求曲线在 Q = 0 处已低于供给曲线，市场无正交易量均衡（Q_mkt = 0）。个别厂商产量为 q* = 0（停产），亏损额等于固定成本 -$${params.firmFixedCost}。`
+          : `大市场出清价格为 P* = $${marketP.toFixed(1)}。由于该价格低于企业最低平均可变成本 $${minAVC.toFixed(1)}，总收益无法覆盖可变成本，企业必须在短期【立即停产】（q* = 0，此时 ATC 无定义），将亏损严格限定为固定成本 -$${params.firmFixedCost}。长期内亏损将促使厂商退出行业。`
+        : `大市场供求关系决定出清价格 P* = $${marketP.toFixed(1)}。作为完全竞争市场中的“价格接受者”，个别企业必须被动接受该价格，形成一条完全水平的需求线（Mr. DARP: P = MR = D = AR）。企业按照 MR = MC 的黄金法则决定生产量（q* = ${firmQ.toFixed(1)} 单位）。在此产量下，ATC 为 $${firmATCAtQ.toFixed(1)}，产生【${isProfit ? '超额经济利润 +$' + totalProfit.toFixed(1) : isLoss ? '经济亏损 -$' + Math.abs(totalProfit).toFixed(1) : '零经济利润（正常利润）'}】。${isProfit ? '在长期中，超额利润将吸引外部新企业涌入行业，导致市场供给曲线整体右移，驱动价格持续回落直至最低 ATC（$' + minATC.toFixed(1) + '）。' : isLoss ? '在长期中，持续亏损将促使部分企业退出行业，导致市场供给曲线整体左移，推动价格回升直至恢复零经济利润。' : '因为价格恰好等于最低平均总成本（P = min ATC），行业达到长期稳态均衡（正常利润 / 零经济利润）。'}`
     };
 
     const analysisPoints = [

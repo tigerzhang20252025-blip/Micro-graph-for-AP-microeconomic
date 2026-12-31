@@ -1,5 +1,5 @@
 import { PracticeQuestion } from '../../data/practiceQuestions';
-import { randomInt, randomChoice, buildFourOptions } from './helper';
+import { randomInt, randomChoice, buildFourOptions, nextQuestionId } from './helper';
 
 export function generateMonopolyPricingQuestion(): PracticeQuestion {
   // Demand: P = a - b*Q => MR = a - 2b*Q
@@ -59,7 +59,7 @@ export function generateMonopolyPricingQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-monopoly-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-monopoly'),
     unit: 4,
     topicCode: '4.2',
     topicId: 'monopoly-single-price',
@@ -87,6 +87,8 @@ export function generateGameTheoryPayoffQuestion(): PracticeQuestion {
   const firm2 = 'Firm B';
   const strat1 = 'Advertise';
   const strat2 = 'Do Not Advertise';
+  const strat1Zh = '做广告';
+  const strat2Zh = '不做广告';
 
   // Construct a clear Prisoner's Dilemma or dominant strategy game:
   // Both Advertise: (10, 10)
@@ -102,22 +104,22 @@ export function generateGameTheoryPayoffQuestion(): PracticeQuestion {
     {
       text: {
         en: `Both firms choose "${strat1}", which is a dominant strategy for both players`,
-        zh: `两家企业均选择“${strat1}”，且“${strat1}”是两家企业的占优策略`
+        zh: `两家企业均选择“${strat1Zh}”，且“${strat1Zh}”是两家企业的占优策略`
       },
       explanation: {
         en: `Correct! Regardless of what Firm B chooses, Firm A earns more by Advertising (${highReward} > ${coopReward} and ${defectReward} > ${suckerReward}). By symmetry, Firm B also has a dominant strategy to Advertise. The unique Nash Equilibrium is (${strat1}, ${strat1}).`,
-        zh: `回答正确！无论对方选择什么，选择做广告带来的收益都更高（${highReward} > ${coopReward} 且 ${defectReward} > ${suckerReward}）。因此“做广告”是两家企业的绝对占优策略，唯一的纳什均衡点即为双方都选择“${strat1}”。`
+        zh: `回答正确！无论对方选择什么，选择${strat1Zh}带来的收益都更高（${highReward} > ${coopReward} 且 ${defectReward} > ${suckerReward}）。因此“${strat1Zh}”是两家企业的绝对占优策略，唯一的纳什均衡点即为双方都选择“${strat1Zh}”。`
       }
     },
     [
       {
         text: {
           en: `Both firms choose "${strat2}", which is the non-cooperative Nash equilibrium`,
-          zh: `两家企业均选择“${strat2}”，这是非合作博弈的纳什均衡点`
+          zh: `两家企业均选择“${strat2Zh}”，这是非合作博弈的纳什均衡点`
         },
         explanation: {
           en: `Incorrect. Although (${strat2}, ${strat2}) yields higher joint payoffs ($${coopReward} each), neither firm will maintain it without an enforceable binding cartel because both have an incentive to cheat.`,
-          zh: `错误。尽管双方都不做广告总收益更高（各得 $${coopReward}），但在非合作博弈中双方都有背叛诱惑，因此该状态不是纳什均衡。`
+          zh: `错误。尽管双方都${strat2Zh}总收益更高（各得 $${coopReward}），但在非合作博弈中双方都有背叛诱惑，因此该状态不是纳什均衡。`
         }
       },
       {
@@ -127,24 +129,24 @@ export function generateGameTheoryPayoffQuestion(): PracticeQuestion {
         },
         explanation: {
           en: `Incorrect. Compare payoffs row-by-row and column-by-column: Advertising strictly dominates Not Advertising for both players.`,
-          zh: `错误。逐行逐列对比收益即可发现：选择做广告在任何情况下收益都更优，存在严格占优策略和纳什均衡。`
+          zh: `错误。逐行逐列对比收益即可发现：选择${strat1Zh}在任何情况下收益都更优，存在严格占优策略和纳什均衡。`
         }
       },
       {
         text: {
           en: `Firm A chooses "${strat1}" while Firm B chooses "${strat2}"`,
-          zh: `企业 A 选择“${strat1}”，而企业 B 选择“${strat2}”`
+          zh: `企业 A 选择“${strat1Zh}”，而企业 B 选择“${strat2Zh}”`
         },
         explanation: {
           en: `Incorrect. Firm B will not choose "${strat2}" when Firm A advertises because that yields $${suckerReward} compared to $${defectReward}.`,
-          zh: `错误。当企业 A 投放广告时，企业 B 不做广告只能得 $${suckerReward}，而做广告可得 $${defectReward}，其必然选择做广告。`
+          zh: `错误。当企业 A 投放广告时，企业 B ${strat2Zh}只能得 $${suckerReward}，而${strat1Zh}可得 $${defectReward}，其必然选择${strat1Zh}。`
         }
       }
     ]
   );
 
   return {
-    id: `dyn-game-theory-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-game-theory'),
     unit: 4,
     topicCode: '4.5',
     topicId: 'oligopoly-game-theory',
@@ -152,7 +154,7 @@ export function generateGameTheoryPayoffQuestion(): PracticeQuestion {
     templateId: 'dyn-game-theory-nash',
     prompt: {
       en: `Two duopoly firms (${firm1} and ${firm2}) simultaneously decide whether to "${strat1}" or "${strat2}". Payoffs (Firm A, Firm B) are: Both Advertise: ($${defectReward}, $${defectReward}); Firm A Advertises & Firm B Does Not: ($${highReward}, $${suckerReward}); Firm A Does Not & Firm B Advertises: ($${suckerReward}, $${highReward}); Both Do Not Advertise: ($${coopReward}, $${coopReward}). What is the outcome of this non-cooperative game?`,
-      zh: `两家寡头企业（企业 A 与 企业 B）同时决策是否“${strat1}”或“${strat2}”。收益矩阵（A 收益, B 收益）如下：双方都做广告：($${defectReward}, $${defectReward})；A 做广告且 B 不做：($${highReward}, $${suckerReward})；A 不做且 B 做广告：($${suckerReward}, $${highReward})；双方都不做广告：($${coopReward}, $${coopReward})。在这场非合作博弈中，最终结果是什么？`
+      zh: `两家寡头企业（企业 A 与 企业 B）同时决策是否“${strat1Zh}”或“${strat2Zh}”。收益矩阵（A 收益, B 收益）如下：双方都${strat1Zh}：($${defectReward}, $${defectReward})；A ${strat1Zh}且 B 不做：($${highReward}, $${suckerReward})；A 不做且 B ${strat1Zh}：($${suckerReward}, $${highReward})；双方都${strat2Zh}：($${coopReward}, $${coopReward})。在这场非合作博弈中，最终结果是什么？`
     },
     options,
     correctOptionId,
@@ -167,15 +169,23 @@ export function generateGameTheoryPayoffQuestion(): PracticeQuestion {
  * Natural Monopoly Regulation: Socially Optimal vs Fair-Return (Topic 4.2)
  */
 export function generateNaturalMonopolyRegulationQuestion(): PracticeQuestion {
-  const mc = randomChoice([10, 15, 20]);
-  const pFair = mc + randomChoice([8, 12, 15]);
-  const pMonopoly = pFair + randomChoice([15, 20]);
-  const atcMonopoly = pFair + Math.floor((pMonopoly - pFair) / 2);
-  const atcSocial = mc + Math.floor((pFair - mc) / 2);
-
-  const qMonopoly = randomInt(20, 30);
-  const qFair = qMonopoly + randomChoice([15, 20]);
-  const qSocial = qFair + randomChoice([15, 20]);
+  // True linear natural monopoly: P = a - Q, MR = a - 2Q, constant MC = c, fixed cost TFC = F
+  // Guarantees (ATC(Q) - MC) * Q = F exactly at Q_m, Q_fair, and Q_social
+  const spec = randomChoice([
+    { a: 110, mc: 10, tfc: 1600 }, // Qm=50 (P=60, ATC=42), Qfr=80 (P=ATC=30), Qso=100 (P=10, ATC=26)
+    { a: 100, mc: 20, tfc: 1200 }, // Qm=40 (P=60, ATC=50), Qfr=60 (P=ATC=40), Qso=80  (P=20, ATC=35)
+    { a: 62, mc: 12, tfc: 400 }    // Qm=25 (P=37, ATC=28), Qfr=40 (P=ATC=22), Qso=50  (P=12, ATC=20)
+  ]);
+  const { a, mc, tfc } = spec;
+  const qMonopoly = (a - mc) / 2;
+  const pMonopoly = a - qMonopoly;
+  const atcMonopoly = mc + tfc / qMonopoly;
+  const qSocial = a - mc;
+  const atcSocial = mc + tfc / qSocial;
+  // Solve Q^2 - (a - mc)Q + tfc = 0 for the larger root (fair-return equilibrium)
+  const disc = Math.sqrt((a - mc) * (a - mc) - 4 * tfc);
+  const qFair = (a - mc + disc) / 2;
+  const pFair = a - qFair;
 
   const isSocialQuestion = Math.random() > 0.5;
 
@@ -183,10 +193,10 @@ export function generateNaturalMonopolyRegulationQuestion(): PracticeQuestion {
     {
       text: {
         en: isSocialQuestion
-          ? `Socially Optimal Regulation: P = MC = $${mc}, producing ${qSocial} units. Achieves allocative efficiency (DWL = 0), but the firm incurs economic losses (P < ATC) and requires a government subsidy to prevent shutdown.`
+          ? `Socially Optimal Regulation: P = MC = $${mc}, producing ${qSocial} units. Achieves allocative efficiency (DWL = 0), but the firm incurs economic losses (P < ATC) and requires a government subsidy to prevent long-run exit.`
           : `Fair-Return Regulation: P = ATC = $${pFair}, producing ${qFair} units. The firm breaks even (zero economic profit/normal profit), requiring zero government subsidy, though a small deadweight loss remains.`,
         zh: isSocialQuestion
-          ? `社会最优定价管制：P = MC = $${mc}，生产 ${qSocial} 单位。实现资源配置效率（DWL = 0），但由于售价低于平均总成本（P < ATC），企业将发生亏损，需要政府财政补贴才能维持经营。`
+          ? `社会最优定价管制：P = MC = $${mc}，生产 ${qSocial} 单位。实现资源配置效率（DWL = 0），但由于售价低于平均总成本（P < ATC），企业将发生亏损，需要政府财政补贴才能防止其长期退出市场。`
           : `公平回报定价管制：P = ATC = $${pFair}，生产 ${qFair} 单位。企业盈亏平衡（获得正常利润/零经济利润），无需政府财政补贴，但社会仍保留较小的无谓损失。`
       },
       explanation: {
@@ -233,15 +243,15 @@ export function generateNaturalMonopolyRegulationQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-nat-monopoly-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-nat-monopoly'),
     unit: 4,
     topicCode: '4.2',
     topicId: 'monopoly-single-price',
     isDynamic: true,
     templateId: 'dyn-natural-monopoly-regulation',
     prompt: {
-      en: `A regulated natural monopoly has a constant Marginal Cost of MC = $${mc}. At key output levels, consumer Demand willingness-to-pay (P) and Average Total Cost (ATC) are: Q=${qMonopoly}: P=$${pMonopoly}, ATC=$${atcMonopoly}; Q=${qFair}: P=$${pFair}, ATC=$${pFair}; Q=${qSocial}: P=$${mc}, ATC=$${atcSocial}. Unregulated monopoly price is $${pMonopoly} at Q=${qMonopoly}. If the government implements "${isSocialQuestion ? 'Socially Optimal (Marginal Cost) Pricing' : 'Fair-Return (Average Cost) Pricing'}", what are the price, output, and regulatory implications?`,
-      zh: `某受政府监管的自然垄断企业边际成本恒为 MC = $${mc}。在三个关键产出水平下，市场需求愿意支付的价格（P）与平均总成本（ATC）分别为：Q=${qMonopoly} 时 P=$${pMonopoly}、ATC=$${atcMonopoly}；Q=${qFair} 时 P=$${pFair}、ATC=$${pFair}；Q=${qSocial} 时 P=$${mc}、ATC=$${atcSocial}。原无监管垄断价格为 $${pMonopoly}（产量 Q=${qMonopoly}）。若政府实施“${isSocialQuestion ? '社会最优定价管制（边际成本定价）' : '公平回报定价管制（平均成本定价）'}”，其管制价格、产量及政策经济后果是什么？`
+      en: `A regulated natural monopoly faces demand P = ${a} - Q, constant Marginal Cost MC = $${mc}, and fixed cost TFC = $${tfc} (so ATC = ${mc} + ${tfc}/Q). At key output levels: Q=${qMonopoly}: P=$${pMonopoly}, ATC=$${atcMonopoly}; Q=${qFair}: P=$${pFair}, ATC=$${pFair}; Q=${qSocial}: P=$${mc}, ATC=$${atcSocial}. Unregulated monopoly price is $${pMonopoly} at Q=${qMonopoly}. If the government implements "${isSocialQuestion ? 'Socially Optimal (Marginal Cost) Pricing' : 'Fair-Return (Average Cost) Pricing'}", what are the price, output, and regulatory implications?`,
+      zh: `某受政府监管的自然垄断企业面对需求 P = ${a} - Q，恒定边际成本 MC = $${mc}，总固定成本 TFC = $${tfc}（故 ATC = ${mc} + ${tfc}/Q）。在三个关键产出水平下：Q=${qMonopoly} 时 P=$${pMonopoly}、ATC=$${atcMonopoly}；Q=${qFair} 时 P=$${pFair}、ATC=$${pFair}；Q=${qSocial} 时 P=$${mc}、ATC=$${atcSocial}。原无监管垄断价格为 $${pMonopoly}（产量 Q=${qMonopoly}）。若政府实施“${isSocialQuestion ? '社会最优定价管制（边际成本定价）' : '公平回报定价管制（平均成本定价）'}”，其管制价格、产量及政策经济后果是什么？`
     },
     options,
     correctOptionId,
@@ -313,7 +323,7 @@ export function generateMonopolisticCompExcessCapacityQuestion(): PracticeQuesti
   );
 
   return {
-    id: `dyn-mono-comp-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-mono-comp'),
     unit: 4,
     topicCode: '4.4',
     topicId: 'monopolistic-competition',
@@ -336,8 +346,10 @@ export function generateMonopolisticCompExcessCapacityQuestion(): PracticeQuesti
  * Price Discrimination & Welfare Efficiency (Topic 4.2)
  */
 export function generatePriceDiscriminationEfficiencyQuestion(): PracticeQuestion {
-  const monopolyOutput = randomInt(30, 45);
-  const compOutput = monopolyOutput + randomChoice([20, 25, 30]);
+  const a = randomChoice([100, 120, 140]);
+  const c = randomChoice([20, 40]);
+  const monopolyOutput = (a - c) / 2;
+  const compOutput = a - c; // Exact competitive output where P = MC under linear demand & constant MC
 
   const { options, correctOptionId } = buildFourOptions(
     {
@@ -385,15 +397,15 @@ export function generatePriceDiscriminationEfficiencyQuestion(): PracticeQuestio
   );
 
   return {
-    id: `dyn-price-discrim-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-price-discrim'),
     unit: 4,
     topicCode: '4.3',
     topicId: 'monopoly-price-discrimination',
     isDynamic: true,
     templateId: 'dyn-price-discrimination-efficiency',
     prompt: {
-      en: `A monopoly currently produces ${monopolyOutput} units under single-price monopoly pricing. It develops technology allowing it to practice Perfect (First-Degree) Price Discrimination, charging each customer their reservation price. What happens to output, consumer surplus, and deadweight loss?`,
-      zh: `某垄断厂商目前在单一定价下生产 ${monopolyOutput} 单位产品。随后该厂商通过大数据实现了“完全一级价格歧视”，能够对每位顾客索取其心理保留价格。该市场的产出水平、消费者剩余及无谓损失将发生何种变动？`
+      en: `A monopoly faces linear demand P = ${a} - Q (MR = ${a} - 2Q) and constant Marginal Cost MC = $${c}, currently producing ${monopolyOutput} units under single-price monopoly pricing. It develops technology allowing it to practice Perfect (First-Degree) Price Discrimination, charging each customer their exact reservation price. What happens to output, consumer surplus, and deadweight loss?`,
+      zh: `某垄断厂商面对线性需求 P = ${a} - Q（MR = ${a} - 2Q）与恒定边际成本 MC = $${c}，目前在单一定价下生产 ${monopolyOutput} 单位产品。随后该厂商通过大数据实现了“完全一级价格歧视”，能够对每位顾客索取其确切的心理保留价格。该市场的产出水平、消费者剩余及无谓损失将发生何种变动？`
     },
     options,
     correctOptionId,

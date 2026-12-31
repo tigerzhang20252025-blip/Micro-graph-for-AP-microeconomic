@@ -325,6 +325,10 @@ export const marketEquilibriumModel: EconomicModel = {
     // If tax: effective supply shifts up by taxPerUnit
     // If subsidy: effective supply shifts down by subsidyPerUnit
     const netIntervention = params.taxPerUnit - params.subsidyPerUnit;
+    const isNetTax = netIntervention > 0;
+    const isNetSubsidy = netIntervention < 0;
+    const netAbs = Math.abs(netIntervention);
+    const hasBothTaxAndSub = params.taxPerUnit > 0 && params.subsidyPerUnit > 0;
     const effectiveSupplyIntercept = supplyIntercept + netIntervention;
 
     const postInterventionInter = findLinearIntersection(
@@ -372,20 +376,33 @@ export const marketEquilibriumModel: EconomicModel = {
     const pDemandAtActualQ = evaluateLinearPrice({ intercept: demandIntercept, slope: demandSlope }, actualQ);
     const pSupplyAtActualQ = evaluateLinearPrice({ intercept: supplyIntercept, slope: supplySlope }, actualQ);
 
-    // Welfare Calculations:
-    // Integrate demand less buyer price and seller price less supply. These
-    // trapezoid formulas work for free-market outcomes and binding controls.
-    const cs = Math.max(0, 0.5 * ((demandIntercept - priceBuyer) + (pDemandAtActualQ - priceBuyer)) * actualQ);
-    const ps = Math.max(0, 0.5 * ((priceSeller - supplyIntercept) + (priceSeller - pSupplyAtActualQ)) * actualQ);
+    // Helper: integrate area under max(0, supply(q)) from 0 to qLimit so negative
+    // supply intercepts (when supplyShift > 10) match the y >= 0 shaded polygons exactly.
+    const areaUnderClampedSupply = (qLimit: number): number => {
+      if (qLimit <= 0) return 0;
+      const pEnd = evaluateLinearPrice({ intercept: supplyIntercept, slope: supplySlope }, qLimit);
+      if (supplyIntercept >= 0) {
+        return 0.5 * (supplyIntercept + pEnd) * qLimit;
+      }
+      if (pEnd <= 0) return 0;
+      const qZero = -supplyIntercept / supplySlope;
+      return 0.5 * pEnd * Math.max(0, qLimit - qZero);
+    };
 
-    const taxRevenue = params.taxPerUnit > 0 ? params.taxPerUnit * actualQ : 0;
-    const subsidyExpense = params.subsidyPerUnit > 0 ? params.subsidyPerUnit * actualQ : 0;
+    // Welfare Calculations (consistent with non-negative marginal cost / y >= 0 polygons)
+    const cs = actualQ > 0 ? Math.max(0, 0.5 * ((demandIntercept - priceBuyer) + (pDemandAtActualQ - priceBuyer)) * actualQ) : 0;
+    const ps = actualQ > 0 && priceSeller > 0
+      ? Math.max(0, priceSeller * actualQ - areaUnderClampedSupply(actualQ))
+      : 0;
 
-    const totalWelfare = cs + ps + taxRevenue - subsidyExpense;
-    const efficientWelfare = Math.max(0, 0.5 * (demandIntercept - supplyIntercept) * qStar);
-    // Taxes and subsidies are transfers in the welfare calculation above; the
-    // gap from the competitive maximum captures either policy alone or a
-    // policy combined with a binding price control.
+    const netGovRevenue = netIntervention * actualQ; // positive = net tax revenue, negative = net subsidy expense
+    const taxRevenue = isNetTax ? netGovRevenue : 0;
+    const subsidyExpense = isNetSubsidy ? -netGovRevenue : 0;
+
+    const totalWelfare = cs + ps + netGovRevenue;
+    const efficientWelfare = qStar > 0
+      ? Math.max(0, 0.5 * (demandIntercept + Math.max(0, pStar)) * qStar - areaUnderClampedSupply(qStar))
+      : 0;
     const dwl = Math.max(0, efficientWelfare - totalWelfare);
 
     // Elasticity at market equilibrium
@@ -474,8 +491,8 @@ export const marketEquilibriumModel: EconomicModel = {
       );
     }
 
-    // Excise Tax Shifted Curve
-    if (params.taxPerUnit > 0) {
+    // Net Excise Tax or Subsidy Shifted Curve (single unambiguous curve even if both params are set)
+    if (isNetTax) {
       const taxedSupplyPoints = generateLinearPoints(
         { intercept: effectiveSupplyIntercept, slope: supplySlope },
         0,
@@ -486,8 +503,11 @@ export const marketEquilibriumModel: EconomicModel = {
       );
       curves.push({
         id: 'supplyTax',
-        name: { en: `Supply + Tax ($${params.taxPerUnit})`, zh: `含税供给曲线（+${params.taxPerUnit}）` },
-        shortLabel: 'S + Tax',
+        name: {
+          en: hasBothTaxAndSub ? `Supply + Net Tax ($${netAbs})` : `Supply + Tax ($${netAbs})`,
+          zh: hasBothTaxAndSub ? `含净税供给曲线（+$${netAbs}）` : `含税供给曲线（+$${netAbs}）`
+        },
+        shortLabel: hasBothTaxAndSub ? 'S + NetTax' : 'S + Tax',
         points: taxedSupplyPoints,
         color: '#9333ea', // Purple
         strokeWidth: 2.5,
@@ -496,10 +516,7 @@ export const marketEquilibriumModel: EconomicModel = {
         equation: `P = ${effectiveSupplyIntercept.toFixed(0)} + 0.8Q`,
         endLabelPosition: 'end'
       });
-    }
-
-    // Subsidy Shifted Curve
-    if (params.subsidyPerUnit > 0) {
+    } else if (isNetSubsidy) {
       const subsidizedSupplyPoints = generateLinearPoints(
         { intercept: effectiveSupplyIntercept, slope: supplySlope },
         0,
@@ -510,8 +527,11 @@ export const marketEquilibriumModel: EconomicModel = {
       );
       curves.push({
         id: 'supplySubsidy',
-        name: { en: `Supply - Subsidy ($${params.subsidyPerUnit})`, zh: `含补贴供给曲线（-${params.subsidyPerUnit}）` },
-        shortLabel: 'S - Subsidy',
+        name: {
+          en: hasBothTaxAndSub ? `Supply - Net Subsidy ($${netAbs})` : `Supply - Subsidy ($${netAbs})`,
+          zh: hasBothTaxAndSub ? `含净补贴供给曲线（-$${netAbs}）` : `含补贴供给曲线（-$${netAbs}）`
+        },
+        shortLabel: hasBothTaxAndSub ? 'S - NetSub' : 'S - Subsidy',
         points: subsidizedSupplyPoints,
         color: '#0891b2', // Cyan
         strokeWidth: 2.5,
@@ -572,7 +592,7 @@ export const marketEquilibriumModel: EconomicModel = {
       });
     }
 
-    if (params.taxPerUnit > 0) {
+    if (isNetTax) {
       points.push(
         {
           id: 'buyerPricePoint',
@@ -590,16 +610,14 @@ export const marketEquilibriumModel: EconomicModel = {
           label: { en: 'Seller Price (Ps)', zh: '卖方所得价格（Ps）' },
           shortLabel: 'Ps',
           x: Number(actualQ.toFixed(1)),
-          y: Number(priceSeller.toFixed(1)),
+          y: Number(Math.max(0, priceSeller).toFixed(1)),
           color: '#dc2626',
           showDropLines: true,
           xLabel: '',
-          yLabel: `Ps=$${priceSeller.toFixed(1)}`
+          yLabel: `Ps=$${Math.max(0, priceSeller).toFixed(1)}`
         }
       );
-    }
-
-    if (params.subsidyPerUnit > 0) {
+    } else if (isNetSubsidy) {
       points.push(
         {
           id: 'buyerPriceSub',
@@ -626,7 +644,7 @@ export const marketEquilibriumModel: EconomicModel = {
       );
     }
 
-    if (isBindingControl && params.taxPerUnit === 0 && params.subsidyPerUnit === 0) {
+    if (isBindingControl && !isNetTax && !isNetSubsidy) {
       points.push({
         id: 'controlledTradePoint',
         label: {
@@ -726,16 +744,19 @@ export const marketEquilibriumModel: EconomicModel = {
       });
     }
 
-    // Tax Revenue Box
-    if (params.taxPerUnit > 0 && actualQ > 0) {
+    // Net Tax Revenue Box
+    if (isNetTax && actualQ > 0) {
       shadedAreas.push({
         id: 'taxRevenue',
-        label: { en: 'Tax Revenue', zh: '政府税收收入' },
+        label: {
+          en: hasBothTaxAndSub ? 'Net Tax Revenue' : 'Tax Revenue',
+          zh: hasBothTaxAndSub ? '净政府税收收入' : '政府税收收入'
+        },
         points: [
           { x: 0, y: priceBuyer },
           { x: actualQ, y: priceBuyer },
-          { x: actualQ, y: priceSeller },
-          { x: 0, y: priceSeller }
+          { x: actualQ, y: Math.max(0, priceSeller) },
+          { x: 0, y: Math.max(0, priceSeller) }
         ],
         fill: '#8b5cf6',
         opacity: 0.35,
@@ -746,11 +767,14 @@ export const marketEquilibriumModel: EconomicModel = {
       });
     }
 
-    // Subsidy Expense Box
-    if (params.subsidyPerUnit > 0 && actualQ > 0) {
+    // Net Subsidy Expense Box
+    if (isNetSubsidy && actualQ > 0) {
       shadedAreas.push({
         id: 'subsidyExpense',
-        label: { en: 'Government Subsidy Cost', zh: '政府补贴财政支出' },
+        label: {
+          en: hasBothTaxAndSub ? 'Net Subsidy Cost' : 'Government Subsidy Cost',
+          zh: hasBothTaxAndSub ? '净政府补贴支出' : '政府补贴财政支出'
+        },
         points: [
           { x: 0, y: priceSeller },
           { x: actualQ, y: priceSeller },
@@ -793,17 +817,35 @@ export const marketEquilibriumModel: EconomicModel = {
       });
     }
 
+    const hasAnyIntervention = isNetTax || isNetSubsidy || isBindingControl;
+    const totalSurplusFormula = isNetTax
+      ? 'CS + PS + Net Tax Revenue'
+      : isNetSubsidy
+      ? 'CS + PS - Net Subsidy Cost'
+      : 'CS + PS';
+    const dwlFormula = dwl <= 0.1
+      ? 'Efficient (Q = Q*)'
+      : actualQ > qStar
+      ? '1/2 × Wedge × (Q_traded - Q*)'
+      : '1/2 × Wedge × (Q* - Q_traded)';
+
     // Results Metrics
     const results = [
       {
         id: 'eqPrice',
-        label: { en: 'Equilibrium Price (P*)', zh: '均衡价格（P*）' },
+        label: {
+          en: hasAnyIntervention ? 'Free-Market Price (P*)' : 'Equilibrium Price (P*)',
+          zh: hasAnyIntervention ? '自由市场基准价（P*）' : '均衡价格（P*）'
+        },
         value: `$${pStar.toFixed(2)}`,
         color: '#059669'
       },
       {
         id: 'eqQuantity',
-        label: { en: 'Equilibrium Quantity (Q*)', zh: '均衡数量（Q*）' },
+        label: {
+          en: hasAnyIntervention ? 'Free-Market Qty (Q*)' : 'Equilibrium Quantity (Q*)',
+          zh: hasAnyIntervention ? '自由市场基准量（Q*）' : '均衡数量（Q*）'
+        },
         value: `${qStar.toFixed(2)} units`,
         color: '#059669'
       },
@@ -819,47 +861,67 @@ export const marketEquilibriumModel: EconomicModel = {
         label: { en: 'Producer Surplus (PS)', zh: '生产者剩余（PS）' },
         value: `$${ps.toFixed(2)}`,
         color: '#d97706',
-        formula: '1/2 × (P_seller - P_min) × Q'
+        formula: supplyIntercept < 0 ? 'Trapezoid above max(0, S)' : '1/2 × (P_seller - P_min) × Q'
       },
       {
         id: 'totalSurplus',
         label: { en: 'Total Welfare', zh: '社会总净福利' },
         value: `$${totalWelfare.toFixed(2)}`,
         color: '#10b981',
-        formula: params.subsidyPerUnit > 0 ? 'CS + PS - Subsidy Cost' : 'CS + PS + Tax Revenue'
+        formula: totalSurplusFormula
       },
       {
         id: 'dwl',
         label: { en: 'Deadweight Loss (DWL)', zh: '无谓损失（DWL）' },
         value: `$${dwl.toFixed(2)}`,
         color: dwl > 0.1 ? '#dc2626' : '#64748b',
-        formula: params.subsidyPerUnit > 0 ? '1/2 × Subsidy × (Q_sub - Q*)' : '1/2 × Wedge × |Q* - Q_traded|'
+        formula: dwlFormula
       }
     ];
 
-    if (params.taxPerUnit > 0) {
-      const consumerIncidence = Math.max(0, priceBuyer - pStar);
-      const producerIncidence = Math.max(0, pStar - priceSeller);
+    if (isNetTax) {
+      let incidenceDisplay: string;
+      let incidenceLabelEn = 'Tax Incidence (Buyer / Seller)';
+      let incidenceLabelZh = '税负归宿分担（买方 / 卖方）';
+      if (actualQ <= 1e-6) {
+        incidenceDisplay = 'N/A (No trades)';
+      } else if (isBindingControl) {
+        const dBuyer = priceBuyer - pStar;
+        const dSeller = pStar - priceSeller;
+        incidenceLabelEn = 'ΔPrice vs P* (Buyer / Seller)';
+        incidenceLabelZh = '相对 P* 变动（买价↑ / 卖价↓）';
+        incidenceDisplay = `${dBuyer >= 0 ? '+' : ''}$${dBuyer.toFixed(1)} / ${dSeller >= 0 ? '-' : '+'}$${Math.abs(dSeller).toFixed(1)}`;
+      } else {
+        const consumerIncidence = Math.max(0, priceBuyer - pStar);
+        const producerIncidence = Math.max(0, pStar - priceSeller);
+        incidenceDisplay = `$${consumerIncidence.toFixed(1)} / $${producerIncidence.toFixed(1)}`;
+      }
       results.push(
         {
           id: 'taxRev',
-          label: { en: 'Tax Revenue', zh: '政府税收收入' },
+          label: {
+            en: hasBothTaxAndSub ? 'Net Tax Revenue' : 'Tax Revenue',
+            zh: hasBothTaxAndSub ? '净政府税收收入' : '政府税收收入'
+          },
           value: `$${taxRevenue.toFixed(2)}`,
           color: '#8b5cf6'
         },
         {
           id: 'taxIncidence',
-          label: { en: 'Tax Incidence (Buyer / Seller)', zh: '税负归宿分担（买方 / 卖方）' },
-          value: `$${consumerIncidence.toFixed(1)} / $${producerIncidence.toFixed(1)}`,
+          label: { en: incidenceLabelEn, zh: incidenceLabelZh },
+          value: incidenceDisplay,
           color: '#6366f1'
         }
       );
     }
 
-    if (params.subsidyPerUnit > 0) {
+    if (isNetSubsidy) {
       results.push({
         id: 'subsidyCost',
-        label: { en: 'Subsidy Expense', zh: '政府补贴财政总支出' },
+        label: {
+          en: hasBothTaxAndSub ? 'Net Subsidy Expense' : 'Subsidy Expense',
+          zh: hasBothTaxAndSub ? '净政府补贴支出' : '政府补贴财政总支出'
+        },
         value: `$${subsidyExpense.toFixed(2)}`,
         color: '#0891b2'
       });
@@ -886,28 +948,46 @@ export const marketEquilibriumModel: EconomicModel = {
       explanationTextZh += shiftAnalysis.explanationZh + ' ';
     }
 
-    if (params.taxPerUnit > 0) {
-      explanationTextEn += `A per-unit tax of $${params.taxPerUnit} creates a tax wedge: buyers pay $${priceBuyer.toFixed(1)} while sellers receive $${priceSeller.toFixed(1)}. Market quantity contracts to ${actualQ.toFixed(1)} units, causing $${dwl.toFixed(1)} in deadweight loss.`;
-      explanationTextZh += `征收每单位 $${params.taxPerUnit} 的消费税形成税收楔子：买方支付 $${priceBuyer.toFixed(1)}，卖方实得 $${priceSeller.toFixed(1)}。交易量萎缩至 ${actualQ.toFixed(1)} 单位，造成 $${dwl.toFixed(1)} 的社会死重损失。`;
-    } else if (params.subsidyPerUnit > 0) {
-      if (isBindingControl) {
-        explanationTextEn += `A per-unit production subsidy of $${params.subsidyPerUnit} creates a buyer price of $${priceBuyer.toFixed(1)} and a seller receipt of $${priceSeller.toFixed(1)}. The binding price control determines actual trade at ${actualQ.toFixed(1)} units, compared with the efficient Q*=${qStar.toFixed(1)}, producing $${dwl.toFixed(1)} in deadweight loss.`;
-        explanationTextZh += `每单位 $${params.subsidyPerUnit} 的生产补贴使买价为 $${priceBuyer.toFixed(1)}、卖方实得为 $${priceSeller.toFixed(1)}。有约束力的价格管制决定实际交易量为 ${actualQ.toFixed(1)}，相较有效产量 Q*=${qStar.toFixed(1)} 产生 $${dwl.toFixed(1)} 的无谓损失。`;
+    if (hasBothTaxAndSub) {
+      explanationTextEn += `Both a $${params.taxPerUnit} tax and a $${params.subsidyPerUnit} subsidy are active, offsetting to a net ${isNetTax ? `tax of $${netAbs}` : isNetSubsidy ? `subsidy of $${netAbs}` : 'intervention of $0'}. `;
+      explanationTextZh += `同时存在 $${params.taxPerUnit} 从量税与 $${params.subsidyPerUnit} 补贴，两者相抵后的净干预为${isNetTax ? `净税 $${netAbs}` : isNetSubsidy ? `净补贴 $${netAbs}` : '$0'}。`;
+    }
+
+    if (isNetTax) {
+      if (actualQ <= 1e-6) {
+        explanationTextEn += `The net tax of $${netAbs} is prohibitive (or drives market trade to 0 units), so zero tax revenue is collected. `;
+        explanationTextZh += `$${netAbs} 的净税额具有禁止性（或导致实际交易量为 0 单位），政府实际税收为 $0。`;
       } else {
-        explanationTextEn += `A per-unit production subsidy of $${params.subsidyPerUnit} lowers the buyer price to $${priceBuyer.toFixed(1)} and raises the seller price to $${priceSeller.toFixed(1)}. Output expands to ${actualQ.toFixed(1)} units (overproduction relative to allocatively efficient Q*=${qStar.toFixed(1)}), generating a deadweight loss of $${dwl.toFixed(1)} because the cost to government exceeds total surplus gains.`;
-        explanationTextZh += `每单位 $${params.subsidyPerUnit} 的生产补贴使买价降至 $${priceBuyer.toFixed(1)}，卖价升至 $${priceSeller.toFixed(1)}。产出扩张至 ${actualQ.toFixed(1)} 单位（超过配置有效水平 Q*=${qStar.toFixed(1)}，造成过度生产），因政府财政支出超过了剩余增长而产生 $${dwl.toFixed(1)} 的无谓损失。`;
+        explanationTextEn += `A per-unit ${hasBothTaxAndSub ? 'net ' : ''}tax of $${netAbs} creates a tax wedge: buyers pay $${priceBuyer.toFixed(1)} while sellers receive $${Math.max(0, priceSeller).toFixed(1)}${priceSeller < 0 ? ' (effective net price negative — prohibitive)' : ''}. Market quantity contracts to ${actualQ.toFixed(1)} units, causing $${dwl.toFixed(1)} in deadweight loss. `;
+        explanationTextZh += `每单位 $${netAbs} 的${hasBothTaxAndSub ? '净' : ''}消费税形成税收楔子：买方支付 $${priceBuyer.toFixed(1)}，卖方实得 $${Math.max(0, priceSeller).toFixed(1)}${priceSeller < 0 ? '（净所得为负）' : ''}。交易量萎缩至 ${actualQ.toFixed(1)} 单位，造成 $${dwl.toFixed(1)} 的社会死重损失。`;
+      }
+    } else if (isNetSubsidy) {
+      if (isBindingControl) {
+        explanationTextEn += `A per-unit ${hasBothTaxAndSub ? 'net ' : ''}production subsidy of $${netAbs} creates a buyer price of $${priceBuyer.toFixed(1)} and a seller receipt of $${priceSeller.toFixed(1)}. The binding price control determines actual trade at ${actualQ.toFixed(1)} units, compared with the efficient Q*=${qStar.toFixed(1)}, producing $${dwl.toFixed(1)} in deadweight loss. `;
+        explanationTextZh += `每单位 $${netAbs} 的${hasBothTaxAndSub ? '净' : ''}生产补贴使买价为 $${priceBuyer.toFixed(1)}、卖方实得为 $${priceSeller.toFixed(1)}。有约束力的价格管制决定实际交易量为 ${actualQ.toFixed(1)}，相较有效产量 Q*=${qStar.toFixed(1)} 产生 $${dwl.toFixed(1)} 的无谓损失。`;
+      } else {
+        explanationTextEn += `A per-unit ${hasBothTaxAndSub ? 'net ' : ''}production subsidy of $${netAbs} lowers the buyer price to $${priceBuyer.toFixed(1)} and raises the seller price to $${priceSeller.toFixed(1)}. Output expands to ${actualQ.toFixed(1)} units (overproduction relative to allocatively efficient Q*=${qStar.toFixed(1)}), generating a deadweight loss of $${dwl.toFixed(1)} because the cost to government exceeds total surplus gains. `;
+        explanationTextZh += `每单位 $${netAbs} 的${hasBothTaxAndSub ? '净' : ''}生产补贴使买价降至 $${priceBuyer.toFixed(1)}，卖价升至 $${priceSeller.toFixed(1)}。产出扩张至 ${actualQ.toFixed(1)} 单位（超过配置有效水平 Q*=${qStar.toFixed(1)}，造成过度生产），因政府财政支出超过了剩余增长而产生 $${dwl.toFixed(1)} 的无谓损失。`;
       }
     }
 
-    if (isBindingControl) {
-      explanationTextEn += `The binding ${params.priceControlMode === 'ceiling' ? 'Price Ceiling' : 'Price Floor'} set at $${params.controlledPrice} restricts voluntary market transactions to ${actualQ.toFixed(1)} units, producing a ${shortageOrSurplus} of ${controlDiscrepancyAmount.toFixed(1)} units and generating a deadweight loss of $${dwl.toFixed(1)}.`;
-      explanationTextZh += `设定在 $${params.controlledPrice} 的有约束力${params.priceControlMode === 'ceiling' ? '价格上限' : '价格下限'}将市场交易量压制在 ${actualQ.toFixed(1)} 单位，引发了 ${controlDiscrepancyAmount.toFixed(1)} 单位的市场${shortageOrSurplus === 'shortage' ? '短缺' : '过剩'}，并造成 $${dwl.toFixed(1)} 的无谓损失。`;
+    if (params.priceControlMode !== 'none') {
+      if (isBindingControl) {
+        explanationTextEn += `The binding ${params.priceControlMode === 'ceiling' ? 'Price Ceiling' : 'Price Floor'} set at $${params.controlledPrice} restricts voluntary market transactions to ${actualQ.toFixed(1)} units, producing a ${shortageOrSurplus} of ${controlDiscrepancyAmount.toFixed(1)} units and generating a deadweight loss of $${dwl.toFixed(1)}.`;
+        explanationTextZh += `设定在 $${params.controlledPrice} 的有约束力${params.priceControlMode === 'ceiling' ? '价格上限' : '价格下限'}将市场交易量压制在 ${actualQ.toFixed(1)} 单位，引发了 ${controlDiscrepancyAmount.toFixed(1)} 单位的市场${shortageOrSurplus === 'shortage' ? '短缺' : '过剩'}，并造成 $${dwl.toFixed(1)} 的无谓损失。`;
+      } else {
+        explanationTextEn += `The selected ${params.priceControlMode === 'ceiling' ? 'Price Ceiling' : 'Price Floor'} at $${params.controlledPrice} is NON-BINDING (equilibrium buyer price $${postInterventionBuyerPrice.toFixed(1)} already satisfies the legal limit), so it has no effect on market trade.`;
+        explanationTextZh += `当前设定的 $${params.controlledPrice} ${params.priceControlMode === 'ceiling' ? '价格上限' : '价格下限'}为【无约束力】（当前买方价格 $${postInterventionBuyerPrice.toFixed(1)} 已满足法定限制），因此对市场交易量与价格无实际影响。`;
+      }
     }
 
-    if (explanationTextEn === '') {
+    if (explanationTextEn.trim() === '') {
       explanationTextEn = `At the competitive equilibrium (P* = $${pStar.toFixed(1)}, Q* = ${qStar.toFixed(1)}), Marginal Benefit equals Marginal Cost. Total economic surplus ($${totalWelfare.toFixed(1)}) is maximized with zero deadweight loss.`;
       explanationTextZh = `在完全竞争均衡点（P* = $${pStar.toFixed(1)}, Q* = ${qStar.toFixed(1)}），边际收益等于边际成本（MB = MC）。社会总剩余（$${totalWelfare.toFixed(1)}）达到最大，无谓损失为零。`;
     }
+
+    explanationTextEn = explanationTextEn.trim();
+    explanationTextZh = explanationTextZh.trim();
 
     const analysisPoints = [
       {

@@ -441,7 +441,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
           </div>
 
           <span className="font-sans text-[11px] text-slate-400">
-            {isZh ? '覆盖 AP 考纲 6 大单元全部 50+ 核心缩写与概念' : '50+ AP Micro CED Terms & Acronyms'}
+            {isZh ? '覆盖 AP 考纲 6 大单元共 123 个核心缩写与概念' : '123 AP Micro CED Terms & Acronyms'}
           </span>
         </div>
       </div>

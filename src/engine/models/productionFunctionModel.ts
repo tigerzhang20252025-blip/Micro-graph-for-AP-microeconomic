@@ -1,8 +1,8 @@
 import { EconomicModel, GraphCalculationOutput, ScenarioPreset, CurveSpec, KeyPointSpec, ShadedAreaSpec, Point2D } from '../../types/graph';
 
 export interface ProductionFunctionParams {
-  labor: number;             // Labor input L (0 to 15, default 6)
-  capitalScale: number;      // Capital/technology scaling (0.8 to 1.5, default 1.0)
+  labor: number;             // Labor input L (1 to 14, default 6)
+  capitalScale: number;      // Capital/technology scaling (0.8 to 1.4, default 1.0)
   showTP: boolean;
   showMP: boolean;
   showAP: boolean;
@@ -45,8 +45,8 @@ const presets: ScenarioPreset[] = [
       zh: '第二阶段：理性生产决策区间（L = 9，MP 与 AP 相交）'
     },
     description: {
-      en: 'Diminishing marginal returns set in. MP is falling but still positive. Crucial AP benchmark: MP intersects AP at AP\'s exact maximum point (L = 9). Rational firms always operate in Stage II.',
-      zh: '边际报酬递减规律显现。MP 下降但仍为正值。极其关键的 AP 考点：MP 恰好穿过 AP 的最高点（L = 9）。理性厂商的生产必定位于第二阶段。'
+      en: 'Diminishing marginal returns began earlier at L = 6 (peak MP); MP is falling but still positive. Crucial AP benchmark: Stage II begins where MP intersects AP at AP\'s exact maximum point (L = 9). Rational firms always operate in Stage II.',
+      zh: '边际报酬递减已从 L = 6（MP 峰值）开始显现；此时 MP 下降但仍为正值。关键 AP 考点：第二阶段起点恰为 MP 穿过 AP 最高点之处（L = 9）。理性厂商的生产必定位于第二阶段。'
     },
     params: {
       labor: 9,
@@ -175,7 +175,7 @@ export const productionFunctionModel: EconomicModel = {
 
     const tpFunc = (l: number): number => Math.max(0, k * (3.6 * Math.pow(l, 2) - 0.2 * Math.pow(l, 3)));
     const mpFunc = (l: number): number => k * (7.2 * l - 0.6 * Math.pow(l, 2));
-    const apFunc = (l: number): number => (l > 0 ? tpFunc(l) / l : k * 3.6 * 0.1);
+    const apFunc = (l: number): number => (l > 0 ? tpFunc(l) / l : 0);
 
     const currentTP = tpFunc(currentL);
     const currentMP = mpFunc(currentL);
@@ -239,9 +239,10 @@ export const productionFunctionModel: EconomicModel = {
       });
     }
 
-    // Key points
-    const points: KeyPointSpec[] = [
-      {
+    // Key points (respect MP/AP curve visibility toggles)
+    const points: KeyPointSpec[] = [];
+    if (params.showMP) {
+      points.push({
         id: 'pt-current-l',
         label: { en: `Current Labor (L = ${currentL})`, zh: `当前雇佣量（L = ${currentL}）` },
         shortLabel: `L=${currentL}`,
@@ -251,8 +252,10 @@ export const productionFunctionModel: EconomicModel = {
         showDropLines: true,
         xLabel: `L=${currentL}`,
         yLabel: `MP=${currentMP.toFixed(1)}`
-      },
-      {
+      });
+    }
+    if (params.showMP && params.showAP) {
+      points.push({
         id: 'pt-ap-max',
         label: { en: 'MP = AP Maximum Intersection', zh: 'MP 与 AP 最高点交点' },
         shortLabel: 'Max AP (MP=AP)',
@@ -262,8 +265,10 @@ export const productionFunctionModel: EconomicModel = {
         showDropLines: true,
         xLabel: 'L=9 (Stage I/II)',
         yLabel: `${(16.2 * k).toFixed(1)}`
-      },
-      {
+      });
+    }
+    if (params.showMP) {
+      points.push({
         id: 'pt-mp-zero',
         label: { en: 'MP = 0 (TP Maximum)', zh: 'MP = 0（TP 达到峰值）' },
         shortLabel: 'MP=0 (Max TP)',
@@ -273,8 +278,8 @@ export const productionFunctionModel: EconomicModel = {
         showDropLines: true,
         xLabel: 'L=12 (Stage II/III)',
         yLabel: '0'
-      }
-    ];
+      });
+    }
 
     const yMaxMain = Math.ceil((28 * k) / 5) * 5;
     const minMPAtEnd = mpFunc(lMax);
@@ -283,20 +288,47 @@ export const productionFunctionModel: EconomicModel = {
     // Shaded areas for Stage I, II, III
     const shadedAreas: ShadedAreaSpec[] = [];
     if (params.showStages) {
-      // Stage II shaded (The rational zone)
-      shadedAreas.push({
-        id: 'stage-2-zone',
-        label: { en: 'Stage II: Rational Operating Range', zh: '第二阶段：理性生产区间' },
-        fill: '#3b82f6',
-        opacity: 0.12,
-        visible: true,
-        points: [
-          { x: 9.0, y: 0 },
-          { x: 12.0, y: 0 },
-          { x: 12.0, y: yMaxMain },
-          { x: 9.0, y: yMaxMain }
-        ]
-      });
+      shadedAreas.push(
+        {
+          id: 'stage-1-zone',
+          label: { en: 'Stage I: Rising AP', zh: '第一阶段：AP 上升' },
+          fill: '#10b981',
+          opacity: 0.08,
+          visible: true,
+          points: [
+            { x: 0, y: yMinMain },
+            { x: 9.0, y: yMinMain },
+            { x: 9.0, y: yMaxMain },
+            { x: 0, y: yMaxMain }
+          ]
+        },
+        {
+          id: 'stage-2-zone',
+          label: { en: 'Stage II: Rational Operating Range', zh: '第二阶段：理性生产区间' },
+          fill: '#3b82f6',
+          opacity: 0.14,
+          visible: true,
+          points: [
+            { x: 9.0, y: yMinMain },
+            { x: 12.0, y: yMinMain },
+            { x: 12.0, y: yMaxMain },
+            { x: 9.0, y: yMaxMain }
+          ]
+        },
+        {
+          id: 'stage-3-zone',
+          label: { en: 'Stage III: Negative Returns (MP < 0)', zh: '第三阶段：负报酬区间（MP < 0）' },
+          fill: '#ef4444',
+          opacity: 0.08,
+          visible: true,
+          points: [
+            { x: 12.0, y: yMinMain },
+            { x: lMax, y: yMinMain },
+            { x: lMax, y: yMaxMain },
+            { x: 12.0, y: yMaxMain }
+          ]
+        }
+      );
     }
 
     // Secondary graph: Total Product TP curve

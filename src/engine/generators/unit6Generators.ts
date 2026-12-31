@@ -1,8 +1,8 @@
 import { PracticeQuestion } from '../../data/practiceQuestions';
-import { randomInt, randomChoice, buildFourOptions } from './helper';
+import { randomInt, randomChoice, buildFourOptions, nextQuestionId } from './helper';
 
-export function generateExternalitiesQuestion(): PracticeQuestion {
-  const isNegative = Math.random() > 0.5;
+export function generateExternalitiesQuestion(mode?: 'negative' | 'positive'): PracticeQuestion {
+  const isNegative = mode ? mode === 'negative' : Math.random() > 0.5;
   const externalAmount = randomChoice([10, 15, 20]);
   const qMarket = randomInt(45, 60);
   const qOpt = isNegative ? qMarket - 15 : qMarket + 15;
@@ -65,12 +65,12 @@ export function generateExternalitiesQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-externality-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-externality'),
     unit: 6,
     topicCode: '6.2',
     topicId: isNegative ? 'negative-externalities' : 'positive-externalities',
     isDynamic: true,
-    templateId: 'dyn-externality-pigouvian-policy',
+    templateId: isNegative ? 'dyn-externality-pigouvian-policy' : 'dyn-positive-externality-subsidy',
     prompt: {
       en: isNegative
         ? `A chemical plant emits pollution causing an external cost of $${externalAmount}/unit. As a result, market output is ${qMarket} units, whereas the socially optimal output is ${qOpt} units. What government policy will restore allocative efficiency?`
@@ -140,7 +140,7 @@ export function generatePublicGoodsQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-public-goods-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-public-goods'),
     unit: 6,
     topicCode: '6.3',
     topicId: 'public-goods-provision',
@@ -212,7 +212,7 @@ export function generateLorenzGiniQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-gini-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-gini'),
     unit: 6,
     topicCode: '6.5',
     topicId: 'lorenz-curve-gini',
@@ -225,8 +225,8 @@ export function generateLorenzGiniQuestion(): PracticeQuestion {
     options,
     correctOptionId,
     overallExplanation: {
-      en: `Gini Coefficient = Area A / (Area A + Area B) = 2 × Area A. Range: 0 (perfect equality, Lorenz curve on 45° line) to 1 (total inequality). Progressive income taxes flatten post-tax income disparities, lowering the Gini coefficient.`,
-      zh: `基尼系数公式：Gini = 面积 A / (面积 A + 面积 B) = 2 × 面积 A。取值介于 0（绝对平均）到 1（绝对不平等）之间。累进税制与转移支付政策可使基尼系数有效下降。`
+      en: `Gini Coefficient = Area A / (Area A + Area B) = 2 × Area A (on a [0, 1] unit-square axis; on a 0–100% chart, A + B = 5,000). Range: 0 (perfect equality, Lorenz curve on 45° line) to 1 (total inequality). Progressive income taxes flatten post-tax income disparities, lowering the Gini coefficient.`,
+      zh: `基尼系数公式：Gini = 面积 A / (面积 A + 面积 B) = 2 × 面积 A（按 0–1 单位正方形坐标计算；若用 0–100% 百分比坐标，则 A + B = 5,000）。取值介于 0（绝对平均）到 1（绝对不平等）之间。累进税制与转移支付政策可使基尼系数有效下降。`
     }
   };
 }
@@ -284,15 +284,15 @@ export function generateCoaseTheoremQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-coase-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-coase'),
     unit: 6,
     topicCode: '6.2',
     topicId: 'negative-externalities',
     isDynamic: true,
     templateId: 'dyn-coase-theorem-property-rights',
     prompt: {
-      en: `A chemical plant upstream pollutes a river, causing $${damageCost} in damages to a downstream trout resort. The chemical plant can eliminate all emissions by installing an industrial wastewater filter for $${filterCost}. According to the Coase Theorem, what will happen if transaction costs are zero?`,
-      zh: `一家上游化工厂向河流排污，给下游的鳟鱼度假度假村造成了价值 $${damageCost} 的水质破坏。该化工厂只需花费 $${filterCost} 安装一套工业污水净化过滤器即可完全消除污染。根据科斯定理（Coase Theorem），在交易成本为零的前提下，将会出现何种结果？`
+      en: `A chemical plant upstream pollutes a river, causing $${damageCost} in damages to a downstream trout resort. The chemical plant can eliminate all emissions by installing an industrial wastewater filter for $${filterCost} (less than the plant's operating surplus). According to the Coase Theorem, assuming property rights are clearly assigned and transaction costs are zero, what will happen?`,
+      zh: `一家上游化工厂向河流排污，给下游的鳟鱼度假村造成了价值 $${damageCost} 的水质破坏。该化工厂只需花费 $${filterCost}（低于工厂经营剩余）安装一套工业污水净化过滤器即可完全消除污染。根据科斯定理（Coase Theorem），在产权界定清晰且交易成本为零的前提下，将会出现何种结果？`
     },
     options,
     correctOptionId,

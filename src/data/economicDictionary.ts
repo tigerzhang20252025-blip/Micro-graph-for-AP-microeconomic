@@ -44,7 +44,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       en: 'A graphical model depicting the maximum combinations of two goods an economy can produce given fixed resources and technology.',
       zh: '在给定的资源与技术水平约束下，一个经济体能够生产的两种物品的最大可能产出组合轨迹。'
     },
-    formula: 'Slope = - ΔGood_Y / ΔGood_X = Per-Unit Opportunity Cost of Good X',
+    formula: 'Slope = ΔGood_Y / ΔGood_X ; |Slope| = -ΔGood_Y / ΔGood_X = Per-Unit Opportunity Cost of Good X',
     unitOfMeasure: { en: 'Output combinations of Good X and Good Y', zh: 'X 与 Y 物品的产量组合' },
     example: {
       en: 'If an economy produces 10 cars and 50 tons of grain, shifting resources to produce 11 cars reduces grain to 46 tons. The opportunity cost of the 11th car is 4 tons of grain.',
@@ -501,7 +501,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     },
     keyCharacteristics: [
       { en: 'Productive efficiency occurs at minimum ATC.', zh: '在 ATC 的最低点实现生产效率（Productive Efficiency）。' },
-      { en: 'The vertical gap between ATC and AVC is equal to AFC (which shrinks as Q increases).', zh: 'ATC 与 AVC 之间的垂直垂直距离恒等于 AFC（随产量增加而逐渐收窄）。' }
+      { en: 'The vertical gap between ATC and AVC is equal to AFC (which shrinks as Q increases).', zh: 'ATC 与 AVC 之间的垂直距离恒等于 AFC（随产量增加而逐渐收窄）。' }
     ],
     relatedConcepts: [
       { termId: 'term-marginal-cost', labelEn: 'Marginal Cost (MC)', labelZh: '边际成本', relationEn: 'Intersects ATC at min ATC', relationZh: '在 ATC 最低点处相交' },
@@ -696,8 +696,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '垄断者卖 4 件单价 $10（TR=$40）；要卖 5 件必须全员降价至 $9（TR=$45）。第 5 件的边际收益 MR 为 $45 - $40 = $5（严格小于售价 $9！）。'
     },
     examTip: {
-      en: 'Golden Rule of Profit Maximization: ALL firms produce where MR = MC! For monopolists, MR lies below Demand and has twice the slope.',
-      zh: '利润最大化黄金法则：所有企业类型都在 MR = MC 处生产！对于垄断者，MR 必定位于需求线下方且斜率加倍。'
+      en: 'Golden Rule of Profit Maximization: ALL firms produce where MR = MC! For single-price monopolies facing linear demand, MR lies below Demand and has twice the slope.',
+      zh: '利润最大化黄金法则：所有企业类型都在 MR = MC 处生产！对于面对线性需求的单一定价垄断者，MR 必定位于需求线下方且斜率加倍。'
     },
     relatedConcepts: [
       { termId: 'term-marginal-cost', labelEn: 'Marginal Cost (MC)', labelZh: '边际成本', relationEn: 'Profit max intersection: MR = MC', relationZh: '在 MR = MC 处实现利润最大化' }
@@ -778,7 +778,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
   {
     id: 'term-mrp',
     abbreviation: 'MRP',
-    aliases: ['Marginal Revenue Product', 'MRP', '边际收益产品', 'VMP'],
+    aliases: ['Marginal Revenue Product', 'MRP', '边际收益产品'],
     en: 'Marginal Revenue Product',
     zh: '边际收益产品（MRP）',
     unit: 5,
@@ -800,7 +800,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     },
     relatedConcepts: [
       { termId: 'term-mfc', labelEn: 'Marginal Factor Cost (MFC)', labelZh: '边际要素成本', relationEn: 'Hiring rule sets MRP = MFC', relationZh: '最优雇佣条件要求 MRP = MFC' },
-      { termId: 'term-marginal-product', labelEn: 'Marginal Product (MP)', labelZh: '边际产量', relationEn: 'MRP = MP * P', relationZh: 'MRP 是 MP 的货币化折算' }
+      { termId: 'term-marginal-product', labelEn: 'Marginal Product (MP)', labelZh: '边际产量', relationEn: 'MRP = MP * MR (equals MP * P only in competitive product markets)', relationZh: 'MRP = MP × MR（仅完全竞争产品市场下等于 MP × P）' }
     ],
     linkedModelId: 'factor-market-competitive'
   },
@@ -824,8 +824,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '在竞争性劳动力市场中，工资率为 $15/小时，MFC 恒等于 $15。但在买方垄断中，MFC 严格高于工资，因为增聘新人必须给老员工集体加薪。'
     },
     examTip: {
-      en: 'For competitive wage-takers, MFC is horizontal (MFC = Wage). For a monopsony, MFC is upward-sloping and TWICE as steep as Labor Supply.',
-      zh: '对于工资接受者，MFC 是水平线（MFC = W）；对于买方垄断，MFC 向上倾斜且斜率是劳动力供给曲线的两倍。'
+      en: 'For competitive wage-takers, MFC is horizontal (MFC = Wage). For a monopsony facing linear labor supply, MFC is upward-sloping and TWICE as steep as Labor Supply.',
+      zh: '对于工资接受者，MFC 是水平线（MFC = W）；对于面对线性劳动供给的买方垄断，MFC 向上倾斜且斜率是劳动力供给曲线的两倍。'
     },
     relatedConcepts: [
       { termId: 'term-mrp', labelEn: 'Marginal Revenue Product (MRP)', labelZh: '边际收益产品', relationEn: 'Equated with MFC to maximize profit', relationZh: '在 MRP = MFC 处实现利润最大化雇佣' }
@@ -878,8 +878,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '工厂造一条轮胎成本 $20，但排放烟尘给居民带来 $8 健康损失，因此边际社会成本 MSC 为 $28。'
     },
     examTip: {
-      en: 'When negative externalities exist, MSC > MPC. The free market overproduces. Optimal Pigouvian tax = MEC = MSC - MPC.',
-      zh: '负外部性存在时 MSC > MPC，自由市场过度生产。最优庇古税额严格等于 MEC = MSC - MPC。'
+      en: 'When negative externalities exist, MSC > MPC. The free market overproduces. Optimal Pigouvian tax = MEC = MSC - MPC (evaluated at Q_social).',
+      zh: '负外部性存在时 MSC > MPC，自由市场过度生产。最优庇古税额严格等于在社会最优产量 Q_social 处测算的 MEC = MSC - MPC。'
     },
     relatedConcepts: [
       { termId: 'term-mpc', labelEn: 'Marginal Private Cost (MPC)', labelZh: '边际私人成本', relationEn: 'Differs from MSC by external cost MEC', relationZh: '两者差值即为边际外部成本 MEC' }
@@ -928,8 +928,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '学生打疫苗获得 $15 私人收益，同时阻断传播保护了周围同学（带来 $10 外部收益），总边际社会收益 MSB 为 $25。'
     },
     examTip: {
-      en: 'When positive externalities exist, MSB > MPB. The free market underproduces. Optimal Pigouvian subsidy = MEB = MSB - MPB.',
-      zh: '正外部性存在时 MSB > MPB，自由市场生产不足。消除死重损失的最优庇古补贴等于 MEB = MSB - MPB。'
+      en: 'When positive externalities exist, MSB > MPB. The free market underproduces. Optimal Pigouvian subsidy = MEB = MSB - MPB (evaluated at Q_social).',
+      zh: '正外部性存在时 MSB > MPB，自由市场生产不足。消除无谓损失的最优庇古补贴等于在社会最优产量 Q_social 处测算的 MEB = MSB - MPB。'
     },
     relatedConcepts: [
       { termId: 'term-mpb', labelEn: 'Marginal Private Benefit (MPB)', labelZh: '边际私人收益', relationEn: 'Differs from MSB by external benefit MEB', relationZh: '两者差值即为外部正收益 MEB' }
@@ -949,7 +949,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       en: 'A statistical measure of income inequality in a population, ranging from 0 (perfect equality) to 1 (perfect inequality).',
       zh: '衡量一国或地区居民收入分配均等化程度的统计指标，取值介于 0（绝对平均）到 1（绝对不平等）之间。'
     },
-    formula: 'Gini = Area A / (Area A + Area B) = 2 * Area A',
+    formula: 'Gini = Area A / (Area A + Area B) = 2 * Area A (axes 0–1; 0–100% has A + B = 5,000)',
     example: {
       en: 'If Area A between the 45-degree line and the Lorenz curve is 0.15, the Gini coefficient is 0.15 / 0.5 = 0.30.',
       zh: '若 45 度完全平等线与洛伦兹曲线之间的面积 A 为 0.15，则基尼系数为 0.15 / 0.5 = 0.30。'
@@ -1022,7 +1022,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
   {
     id: 'term-tfc',
     abbreviation: 'TFC / FC',
-    aliases: ['Total Fixed Cost', 'Fixed Cost', '总固定成本', '固定成本', 'Sunk Cost'],
+    aliases: ['Total Fixed Cost', 'Fixed Cost', '总固定成本', '固定成本'],
     en: 'Total Fixed Cost (TFC / FC)',
     zh: '总固定成本（TFC / FC）',
     unit: 3,
@@ -1058,7 +1058,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     topicCode: '3.2',
     category: 'cost',
     definition: {
-      en: 'Costs that change directly in proportion to the quantity of output produced (e.g., raw materials, hourly wages).',
+      en: 'Costs that change with the quantity of output produced (e.g., raw materials, hourly wages).',
       zh: '随着产出数量的变化而发生同向变动的生产费用（如原材料、计时工资、水电燃料费等）。'
     },
     formula: 'TVC = TC - TFC = AVC × Q',
@@ -1087,8 +1087,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     topicCode: '1.4',
     category: 'general',
     definition: {
-      en: 'The ability of an individual, firm, or country to produce more of a good or service using fewer resources (or in less time) than another producer.',
-      zh: '一个生产者或国家使用比其他生产者更少的资源（或在相同时间内生产出更多数量）生产某种商品的能力。'
+      en: 'The ability of an individual, firm, or country to produce more of a good or service with the same resources, or the same output using fewer resources (or less time), than another producer.',
+      zh: '一个生产者或国家使用相同资源生产出更多产出，或用更少资源（更短时间）生产出相同产出的能力。'
     },
     formula: 'Output Problem: Country with higher output; Input Problem: Country with lower input requirement',
     unitOfMeasure: { en: 'Output per hour or inputs per unit', zh: '每小时产出或单件所需工时' },
@@ -1142,10 +1142,10 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Profit-Maximizing Rule (MR = MC)',
     zh: '利润最大化条件（MR = MC）',
     unit: 3,
-    topicCode: '3.6',
+    topicCode: '3.5',
     category: 'structure',
     definition: {
-      en: 'All profit-maximizing firms in any market structure produce the quantity of output where Marginal Revenue equals Marginal Cost (MR = MC), provided Price exceeds AVC in the short run.',
+      en: 'All profit-maximizing firms in any market structure produce the quantity of output where Marginal Revenue equals Marginal Cost (MR = MC), provided Price is at or above AVC in the short run.',
       zh: '任何市场结构下的所有营利性企业，其追求利润最大化（或亏损最小化）的最优产量必定位于边际收益等于边际成本（MR = MC）处，前提是短期内价格不低于 AVC。'
     },
     formula: 'MR = MC (if MR > MC, expand output; if MR < MC, cut output)',
@@ -1172,7 +1172,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Shutdown Rule',
     zh: '停产法则（短期停产临界点）',
     unit: 3,
-    topicCode: '3.7',
+    topicCode: '3.6',
     category: 'structure',
     definition: {
       en: 'In the short run, a firm should continue operating as long as Price covers Average Variable Cost (P ≥ AVC) or Total Revenue covers Total Variable Cost (TR ≥ TVC). If P < min AVC, the firm minimizes losses by shutting down immediately (loss = TFC).',
@@ -1227,8 +1227,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     id: 'term-productive-efficiency',
     abbreviation: 'Productive Efficiency',
     aliases: ['Productive Efficiency', '生产效率', 'P = min ATC', 'Lowest Cost Output'],
-    en: 'Productive Efficiency (P = min ATC)',
-    zh: '生产效率（P = min ATC）',
+    en: 'Productive Efficiency (Production at min ATC)',
+    zh: '生产效率（最低 ATC 处生产）',
     unit: 4,
     topicCode: '4.2',
     category: 'cost',
@@ -1259,7 +1259,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Monopsony (Single Buyer of Factor)',
     zh: '买方垄断（要素市场单一买方）',
     unit: 5,
-    topicCode: '5.3',
+    topicCode: '5.4',
     category: 'factor',
     definition: {
       en: 'A market structure where there is only one buyer (single employer) of a factor of production (e.g. labor in a remote company town). Because hiring additional workers raises the wage for all workers, the Marginal Factor Cost curve lies above the Labor Supply curve (MFC > S_L).',
@@ -1288,7 +1288,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Natural Monopoly',
     zh: '自然垄断',
     unit: 4,
-    topicCode: '4.4',
+    topicCode: '4.2',
     category: 'structure',
     definition: {
       en: 'An industry where economies of scale are so pervasive that a single firm can produce total market output at a lower average total cost than two or more competing firms could.',
@@ -1317,7 +1317,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Economic Profit vs Accounting Profit',
     zh: '经济利润与会计利润（正常利润）',
     unit: 3,
-    topicCode: '3.1',
+    topicCode: '3.4',
     category: 'revenue',
     definition: {
       en: 'Accounting Profit equals Total Revenue minus Explicit Costs. Economic Profit equals Total Revenue minus BOTH Explicit and Implicit (Opportunity) Costs. Zero economic profit is called Normal Profit, where resources earn exactly what they could in their next best alternative.',
@@ -1407,7 +1407,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     topicCode: '6.3',
     category: 'externality',
     definition: {
-      en: 'Goods that are both non-excludable (people cannot be prevented from using them without paying) and non-rival in consumption (one person’s consumption does not reduce availability to others), such as national defense or flood control lighthouses. Free markets underproduce public goods due to the free-rider problem.',
+      en: 'Goods that are both non-excludable (people cannot be prevented from using them without paying) and non-rival in consumption (one person’s consumption does not reduce availability to others), such as national defense, flood control, and lighthouses. Free markets underproduce public goods due to the free-rider problem.',
       zh: '同时具备非排他性（无法阻止未付费者消费享用）与非竞争性（一个人的消费不会减少其他人享用数量）特征的物品（如国防安全、防洪堤坝、灯塔）。由于搭便车问题的普遍存在，自由市场将无法自发提供或严重短缺公共物品。'
     },
     formula: 'Market Demand = Vertical Sum of individual marginal benefit curves (Sum P_i at each Q)',
@@ -1477,7 +1477,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '在分析苹果价格上涨对苹果需求量的影响时，“其他条件不变”假定消费者的收入水平、偏好习惯以及橙子的售价完全保持不变。'
     },
     examTip: {
-      en: 'A movement along a demand/supply curve occurs strictly due to the goods own price changing (ceteris paribus holds). If a non-price determinant changes, ceteris paribus is violated, causing the entire curve to shift.',
+      en: 'A movement along a demand/supply curve occurs strictly due to the good\'s own price changing (ceteris paribus holds). If a non-price determinant changes, ceteris paribus is violated, causing the entire curve to shift.',
       zh: '沿需求/供给曲线的点移动严格由于该商品自身价格变动（其他条件保持不变）；一旦非价格决定因素变动，即打破该假定，导致整条曲线发生移动。'
     },
     keyCharacteristics: [
@@ -1588,7 +1588,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: "Output Method ('OOO' Rule)",
     zh: "产出法比较优势判定（'OOO' 法则）",
     unit: 1,
-    topicCode: '1.3',
+    topicCode: '1.4',
     category: 'general',
     definition: {
       en: 'A standardized AP rule for calculating per-unit opportunity cost when economic data measures variable OUTPUT produced from a fixed amount of resources or time. The mnemonic "OOO" stands for "Output: Other Over".',
@@ -1620,7 +1620,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: "Input Method ('IOU' Rule)",
     zh: "投入法比较优势判定（'IOU' 法则）",
     unit: 1,
-    topicCode: '1.3',
+    topicCode: '1.4',
     category: 'general',
     definition: {
       en: 'A standardized AP rule for calculating per-unit opportunity cost when economic data measures variable INPUTS (such as hours, days, or worker resources) required to produce one single unit of output. The mnemonic "IOU" stands for "Input: Other Under".',
@@ -1652,7 +1652,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Terms of Trade (TOT)',
     zh: '互利贸易条件区间（TOT）',
     unit: 1,
-    topicCode: '1.3',
+    topicCode: '1.4',
     category: 'general',
     definition: {
       en: 'The exchange rate or relative price ratio at which two countries or trading partners agree to trade goods. For trade to be mutually beneficial, the terms of trade must fall strictly between the domestic per-unit opportunity costs of the two trading partners.',
@@ -1684,7 +1684,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Law of Diminishing Marginal Utility',
     zh: '边际效用递减规律',
     unit: 1,
-    topicCode: '1.4',
+    topicCode: '1.6',
     category: 'general',
     definition: {
       en: 'A psychological and economic law stating that as a consumer purchases and consumes successive additional units of a specific good within a given period, the extra satisfaction (marginal utility) derived from each additional unit decreases.',
@@ -1758,7 +1758,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       en: 'A core microeconomic law stating that, ceteris paribus, there is a DIRECT (positive) relationship between the price of a good and the quantity supplied of that good. As market price rises, profit-maximizing firms are willing to supply more output.',
       zh: '在其他条件不变的前提下，某一商品的价格与其供给量之间存在同向（正相关）变动关系的经济学规律。市场售价上涨，厂商供给量增加；售价下跌，供给量减少。'
     },
-    formula: 'P ↑ -> Q_S ↑ ; P ↓ -> Q_S ↑ (holding production technology and input costs constant)',
+    formula: 'P ↑ -> Q_S ↑ ; P ↓ -> Q_S ↓ (holding production technology and input costs constant)',
     example: {
       en: 'When market crude oil prices surge from $60 to $110 per barrel, oil drilling companies activate higher-cost shale oil wells, increasing production from 10 million to 13 million barrels per day.',
       zh: '当国际原油价格从每桶 60 美元飙升至 110 美元时，采油企业纷纷重启高成本页岩油井，使日产量从 1000 万桶增加至 1300 万桶。'
@@ -1768,11 +1768,11 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '供给曲线向右上方倾斜的经济学本质：由于边际报酬递减，厂商在短期内追加产量的边际成本（MC）持续递增，只有更高的市场价格才能弥补更高的边际生产成本。'
     },
     keyCharacteristics: [
-      { en: 'Directly linked to a competitive firms rising Marginal Cost (MC) curve', zh: '与完全竞争厂商向上倾斜的边际成本（MC）曲线直接等同' },
-      { en: 'Movement along supply is triggered solely by the goods own market price', zh: '仅由商品自身市场价格诱发的沿曲线移动' }
+      { en: 'Directly linked to a competitive firm\'s rising Marginal Cost (MC) curve', zh: '与完全竞争厂商向上倾斜的边际成本（MC）曲线直接等同' },
+      { en: 'Movement along supply is triggered solely by the good\'s own market price', zh: '仅由商品自身市场价格诱发的沿曲线移动' }
     ],
     relatedConcepts: [
-      { termId: 'term-marginal-cost', labelEn: 'Marginal Cost (MC)', labelZh: '边际成本', relationEn: 'The portion of MC above AVC is the competitive firms short-run supply', relationZh: 'MC 曲线位于 AVC 之上的部分即为厂商短期供给曲线' },
+      { termId: 'term-marginal-cost', labelEn: 'Marginal Cost (MC)', labelZh: '边际成本', relationEn: 'The portion of MC above AVC is the competitive firm\'s short-run supply', relationZh: 'MC 曲线位于 AVC 之上的部分即为厂商短期供给曲线' },
       { termId: 'term-pes', labelEn: 'Price Elasticity of Supply (PES)', labelZh: '供给价格弹性', relationEn: 'Measures producer output responsiveness to price changes', relationZh: '度量厂商产量对价格变动的反应敏感度' }
     ],
     linkedModelId: 'market-equilibrium-welfare'
@@ -1784,7 +1784,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Normal vs Inferior Goods',
     zh: '正常品与劣等品',
     unit: 2,
-    topicCode: '2.4',
+    topicCode: '2.5',
     category: 'elasticity',
     definition: {
       en: 'Classification of goods based on consumer demand responsiveness to changes in income. For a Normal Good, demand moves in the SAME direction as income (YED > 0). For an Inferior Good, demand moves in the OPPOSITE direction of income (YED < 0).',
@@ -1800,7 +1800,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: 'AP 选择题必考点：经济繁荣消费者收入上升时，劣等品的需求曲线向“左”平移，导致其均衡价格和均衡交易量双双下降。'
     },
     keyCharacteristics: [
-      { en: 'Determined strictly by the algebraic sign of Income Elasticity of Demand (YED)', zh: '严格取决于需求收入弹性（YED）的正负正号' },
+      { en: 'Determined strictly by the algebraic sign of Income Elasticity of Demand (YED)', zh: '严格取决于需求收入弹性（YED）的正负号' },
       { en: 'Inferiority reflects budget constraints, not defective product quality', zh: '劣等品反映的是消费者预算约束下的消费替代，而非产品质量残次' }
     ],
     relatedConcepts: [
@@ -1815,7 +1815,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Substitute vs Complementary Goods',
     zh: '替代品与互补品',
     unit: 2,
-    topicCode: '2.4',
+    topicCode: '2.5',
     category: 'elasticity',
     definition: {
       en: 'Classification of paired goods based on Cross-Price Elasticity (XED). Substitutes are competing goods where a price hike in Good A INCREASES demand for Good B (XED > 0). Complements are goods consumed together where a price hike in Good A DECREASES demand for Good B (XED < 0).',
@@ -1940,7 +1940,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Total Revenue Test for Elasticity (TRPE)',
     zh: '总收益弹性检验法则（TRPE）',
     unit: 2,
-    topicCode: '2.5',
+    topicCode: '2.3',
     category: 'elasticity',
     definition: {
       en: 'A fast diagnostic method to determine price elasticity of demand (|PED|) by observing the direction Total Revenue (TR = P × Q) moves when price changes. If P and TR move in OPPOSITE directions, demand is Elastic (|PED| > 1). If P and TR move in the SAME direction, demand is Inelastic (|PED| < 1). If TR stays unchanged, demand is Unitary (|PED| = 1).',
@@ -1972,16 +1972,16 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Unitary Elastic Demand',
     zh: '单位需求弹性（PED = 1）',
     unit: 2,
-    topicCode: '2.5',
+    topicCode: '2.3',
     category: 'elasticity',
     definition: {
       en: 'A special elasticity condition where the percentage change in quantity demanded exactly equals the percentage change in price (|PED| = 1.0). At this point, marginal revenue equals zero (MR = 0), and Total Revenue reaches its absolute maximum.',
       zh: '需求量变动百分比恰好等于价格变动百分比的临界弹性状态（|PED| = 1.0）。在此点处，边际收益恰好为零（MR = 0），厂商的总收益（TR）达到数学最高峰值。'
     },
-    formula: '|PED| = %ΔQ_D / %ΔP = 1.0 ; MR = 0 ; TR is Maximized',
+    formula: '|PED| = |%ΔQ_D / %ΔP| = 1.0 ; MR = 0 ; TR is Maximized',
     example: {
-      en: 'When a subway authority lowers transit fares by 5%, ridership expands by exactly 5%. Total revenue collected remains precisely identical before and after the fare adjustment.',
-      zh: '当地铁票价下调 5% 时，乘客客运量恰好增加 5%，票务总收入在调价前后完全保持恒定不变。'
+      en: 'For an infinitesimal 5% fare-cut benchmark (or using the midpoint formula across a finite change: e.g., a 5% drop matched by a ≈5.26% rise in ridership), Total Revenue collected remains unchanged. (Note: an exact -5% price × +5% quantity change gives 0.95 × 1.05 = 0.9975, slightly under 1.)',
+      zh: '在无穷小的单位弹性变动（或按中点弧弹性计算的有限变动，如降价 5% 伴随客流量上升约 5.26%）下，票务总收入保持不变。（注：若机械按 -5% 价格与 +5% 客流相乘，0.95 × 1.05 = 0.9975，会略低于原总收益。）'
     },
     examTip: {
       en: 'On a linear downward-sloping demand curve, elasticity is NOT constant: it is elastic at the top left, unitary at the midpoint, and inelastic at the bottom right. Total revenue peaks at the exact midpoint.',
@@ -2004,7 +2004,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Perfect Elasticity vs Perfect Inelasticity',
     zh: '完全有弹性与完全无弹性（极端弹性形态）',
     unit: 2,
-    topicCode: '2.5',
+    topicCode: '2.3',
     category: 'elasticity',
     definition: {
       en: 'The two theoretical boundary cases of price elasticity. Perfectly Inelastic (|PED| = 0) is a completely vertical curve where quantity demanded is 100% unresponsive to price. Perfectly Elastic (|PED| = ∞) is a completely horizontal curve where buyers will only purchase at one exact market price.',
@@ -2179,8 +2179,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '拥有 3 名程序员的软件团队每月交付 15 个功能模块。聘用第 4 名程序员后交付量增至 22 个模块，该第 4 位工程师的边际产出为 22 - 15 = 7 个功能。'
     },
     examTip: {
-      en: 'On Factor Market exams, Marginal Product of Labor (MPL) is multiplied by product price (P) to derive Marginal Revenue Product (MRP_L = MPL × P), which forms the firms labor demand curve!',
-      zh: '要素市场必考：将劳动边际产出（MPL）乘以最终产品价格（P），即可求得边际收益产品（MRP_L = MPL × P），这正是厂商对劳动力的需求曲线！'
+      en: 'On Factor Market exams, Marginal Product of Labor (MPL) is multiplied by Marginal Revenue (MR) to derive Marginal Revenue Product (MRP_L = MPL × MR; equals MPL × P in competitive product markets), which forms the firm\'s labor demand curve!',
+      zh: '要素市场必考：将劳动边际产出（MPL）乘以边际收益（MR）即可求得边际收益产品（MRP_L = MPL × MR；仅在完全竞争产品市场中等于 MPL × P），这正是厂商对劳动力的需求曲线！'
     },
     keyCharacteristics: [
       { en: 'Initial increasing returns from division of labor and teamwork', zh: '初期分工与专业化协作带来边际产出递增' },
@@ -2199,7 +2199,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Explicit vs Implicit Costs',
     zh: '显性成本与隐性成本',
     unit: 3,
-    topicCode: '3.2',
+    topicCode: '3.4',
     category: 'cost',
     definition: {
       en: 'The two components of total economic cost. Explicit costs are direct, tangible, out-of-pocket cash payments made to outsiders for resource inputs (e.g., wages, rent, raw materials). Implicit costs are the opportunity costs of utilizing self-owned, self-employed resources (e.g., forgone salary, forgone rental income on owned property, interest on invested savings).',
@@ -2211,8 +2211,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '莎拉开办咖啡馆，支付了 4 万美元的咖啡豆、牛奶和房租（显性成本）；同时她辞去了年薪 8 万美元的分析师工作，并挪用了原本年收益 5%（1000 美元）的自有存款（隐性成本 = 8.1 万）。其经济总成本为 12.1 万美元。'
     },
     examTip: {
-      en: 'Economists ALWAYS count BOTH explicit and implicit costs, while accountants only count explicit ledger payments. Therefore, Economic Profit is ALWAYS STRICTLY LESS than Accounting Profit!',
-      zh: '经济学家始终同时计算显性成本与隐性成本，而会计师仅记录显性流水。因此，经济利润在数值上永远严格小于会计利润！'
+      en: 'Economists ALWAYS count BOTH explicit and implicit costs, while accountants only count explicit ledger payments. Therefore, Economic Profit is less than or equal to Accounting Profit—and strictly less whenever implicit costs are positive!',
+      zh: '经济学家始终同时计算显性成本与隐性成本，而会计师仅记录显性流水。因此，经济利润小于或等于会计利润——只要隐性成本为正，经济利润就严格小于会计利润！'
     },
     keyCharacteristics: [
       { en: 'Explicit involves an actual monetary transaction and ledger receipt', zh: '显性成本涉及实际货币流出并留存账簿凭证' },
@@ -2230,7 +2230,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Accounting Profit vs Economic Profit',
     zh: '会计利润与经济利润',
     unit: 3,
-    topicCode: '3.2',
+    topicCode: '3.4',
     category: 'revenue',
     definition: {
       en: 'Accounting Profit equals Total Revenue minus explicit cash costs only. Economic Profit equals Total Revenue minus ALL economic costs (both explicit cash payments and implicit opportunity costs). Economic profit signals whether resources are deployed in their highest-valued economic use.',
@@ -2242,8 +2242,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '一家面包房总收入 20 万美元，显性原料与房租开销 12 万，店主放弃了在其他公司 6 万的年薪。会计利润 = 20 - 12 = 8 万美元；经济利润 = 20 - (12 + 6) = 2 万美元。'
     },
     examTip: {
-      en: 'A firm can have a positive Accounting Profit (e.g. +$50,000) while simultaneously suffering an Economic LOSS (e.g. -$10,000). In this case, the owner should shut down long-term and switch to their next best alternative!',
-      zh: '极其高频考点：一家公司完全可以在账面上实现盈利（会计利润为正，如 +5 万），但在经济学上却陷入严重亏损（经济利润为负，如 -1 万）。此时长期看店主理应关门转投次优行业！'
+      en: 'A firm can have a positive Accounting Profit (e.g. +$50,000) while simultaneously suffering an Economic LOSS (e.g. -$10,000). In this case, the owner should exit the market in the long run and switch to their next best alternative!',
+      zh: '极其高频考点：一家公司完全可以在账面上实现盈利（会计利润为正，如 +5 万），但在经济学上却陷入严重亏损（经济利润为负，如 -1 万）。此时长期看店主理应退出该市场并转投次优行业！'
     },
     keyCharacteristics: [
       { en: 'Economic Profit = 0 means Normal Profit (the entrepreneur covers all opportunity costs)', zh: '经济利润为 0 意味着正常利润（企业家刚好收回全部机会成本）' },
@@ -2262,7 +2262,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Normal Profit (Zero Economic Profit)',
     zh: '正常利润（零经济利润）',
     unit: 3,
-    topicCode: '3.2',
+    topicCode: '3.4',
     category: 'revenue',
     definition: {
       en: 'An economic state where a firms Total Revenue exactly equals its Total Economic Costs (Explicit + Implicit Costs), yielding an Economic Profit of precisely ZERO. Under normal profit, the business owner earns just enough accounting profit to fully cover their best forgone alternative earnings, making them indifferent between staying in this business or switching.',
@@ -2325,15 +2325,15 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Per-Unit Tax Impact on Cost Curves',
     zh: '从量税对成本曲线的平移影响',
     unit: 3,
-    topicCode: '3.3',
+    topicCode: '3.2',
     category: 'cost',
     definition: {
-      en: 'The impact of an excise per-unit tax (e.g., $5 tax per unit produced) on a firms short-run cost curves. Because every additional unit produced incurs the tax, Variable Costs and Marginal Costs increase. Therefore, the Marginal Cost (MC), Average Variable Cost (AVC), and Average Total Cost (ATC) curves ALL shift vertically UPWARD by the exact tax amount. Total Fixed Cost (TFC) and AFC remain unchanged.',
+      en: 'The impact of an excise per-unit tax (e.g., $5 tax per unit produced) on a firm\'s short-run cost curves. Because every additional unit produced incurs the tax, Variable Costs and Marginal Costs increase. Therefore, the Marginal Cost (MC), Average Variable Cost (AVC), and Average Total Cost (ATC) curves ALL shift vertically UPWARD by the exact tax amount. Total Fixed Cost (TFC) and AFC remain unchanged.',
       zh: '对生产厂商征收的每件从量税（如每产出一件征收 5 美元）对成本曲线体系的影响。由于每追加生产一件均需缴纳税款，变动成本与边际成本同步递增。因此，边际成本（MC）、平均可变成本（AVC）和平均总成本（ATC）全部垂直向上平移税额同等距离；而总固定成本（TFC）与平均固定成本（AFC）完全不受影响。'
     },
     formula: 'New MC = MC + Tax ; New AVC = AVC + Tax ; New ATC = ATC + Tax ; (AFC and TFC unchanged)',
     example: {
-      en: 'A $4 per-unit tax is levied on battery manufacturers. Each factorys MC, AVC, and ATC curves immediately shift upward by $4. Since MC shifts up, the firm sets new MR = MC at a LOWER output quantity q.',
+      en: 'A $4 per-unit tax is levied on battery manufacturers. Each factory\'s MC, AVC, and ATC curves immediately shift upward by $4. Since MC shifts up, the firm sets new MR = MC at a LOWER output quantity q.',
       zh: '政府对电池制造厂按每块电池征收 4 美元从量税。每家电池厂的 MC、AVC 和 ATC 曲线立即垂直上移 4 美元。由于 MC 上移，厂商按照新 MR = MC 规则将主动缩减单厂生产规模 q。'
     },
     examTip: {
@@ -2357,15 +2357,15 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Lump-Sum Tax Impact on Cost Curves',
     zh: '定额税对成本曲线的平移影响',
     unit: 3,
-    topicCode: '3.3',
+    topicCode: '3.2',
     category: 'cost',
     definition: {
-      en: 'The impact of a fixed, one-time lump-sum tax or operating license fee (e.g., $10,000 flat annual fee) on a firms cost curves. Because this tax does not vary with output volume, it behaves strictly as an increase in Fixed Costs. Therefore, Average Fixed Cost (AFC) and Average Total Cost (ATC) shift UPWARD, while Marginal Cost (MC) and Average Variable Cost (AVC) remain COMPLETELY UNCHANGED.',
-      zh: '向企业开征固定总额税收或年审营业执照费（如每年固定缴纳 1 万美元）对成本曲线的影响。由于无论生产多少件税额均保持不变，该税项纯属固定成本的增加。因此，平均固定成本（AFC）和平均总成本（ATC）垂直向上平移，而边际成本（MC）与平均可变成本（AVC）完全保持不变。'
+      en: 'The impact of a fixed, one-time lump-sum tax or operating license fee (e.g., $10,000 flat annual fee) on a firm\'s cost curves. Because this tax does not vary with output volume, it behaves strictly as an increase in Fixed Costs. Therefore, Average Fixed Cost (AFC) and Average Total Cost (ATC) shift UPWARD, while Marginal Cost (MC) and Average Variable Cost (AVC) remain COMPLETELY UNCHANGED.',
+      zh: '向企业开征固定总额税收或年审营业执照费（如每年固定缴纳 1 万美元）对成本曲线的影响。由于无论生产多少件税额均保持不变，该税项纯属固定成本的增加。因此，平均固定成本（AFC）和平均总成本（ATC）向上移动（非平行平移，垂直间距 Tax/Q 随产量 Q 增大而收窄），而边际成本（MC）与平均可变成本（AVC）完全保持不变。'
     },
     formula: 'New ATC = ATC + (Tax / Q) ; New AFC = AFC + (Tax / Q) ; MC and AVC remain UNCHANGED (ΔMC = 0)',
     example: {
-      en: 'The city levies a $10,000 annual franchise fee on all coffee shops. Each shops AFC and ATC curves shift upward, cutting economic profit. However, since producing one more cup of coffee costs nothing in additional tax, MC is unaffected, and the profit-maximizing daily cup volume q remains unchanged.',
+      en: 'The city levies a $10,000 annual franchise fee on all coffee shops. Each shop\'s AFC and ATC curves shift upward, cutting economic profit. However, since producing one more cup of coffee costs nothing in additional tax, MC is unaffected, and the profit-maximizing daily cup volume q remains unchanged.',
       zh: '市政对每家咖啡店征收 1 万美元年度特许经营费。每家店的 AFC 和 ATC 上移，利润缩水。但由于多卖一杯咖啡无需追加一分钱税费，边际成本 MC 纹丝不动，每日最优售卖杯数 q 完全不变。'
     },
     examTip: {
@@ -2389,7 +2389,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Economies of Scale',
     zh: '规模经济（规模收益递增）',
     unit: 3,
-    topicCode: '3.4',
+    topicCode: '3.3',
     category: 'cost',
     definition: {
       en: 'A long-run production condition where a firm expands all inputs and factory plant sizes, causing Long-Run Average Total Cost (LRATC) to DECLINE as output expands. Drivers include specialized division of labor, bulk input purchasing discounts, and utilization of high-capacity mass-production machinery.',
@@ -2422,7 +2422,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Constant Returns to Scale (CRS)',
     zh: '规模报酬不变（CRS）',
     unit: 3,
-    topicCode: '3.4',
+    topicCode: '3.3',
     category: 'cost',
     definition: {
       en: 'A long-run production range where doubling all resource inputs results in an exact doubling of total output, causing Long-Run Average Total Cost (LRATC) to remain FLAT and CONSTANT as output expands.',
@@ -2454,11 +2454,11 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Diseconomies of Scale',
     zh: '规模不经济（规模收益递减）',
     unit: 3,
-    topicCode: '3.4',
+    topicCode: '3.3',
     category: 'cost',
     definition: {
       en: 'A long-run production condition where a firm grows so excessively large that Long-Run Average Total Cost (LRATC) INCREASES as output expands. Driven by organizational bureaucracy, communication breakdowns, management coordination difficulties, and worker alienation in massive conglomerates.',
-      zh: '厂商在长期内盲目过度扩张，导致长期平均总成本（LRATC）随产量增加反而节节攀升的不利状态。主要根源在于科层官僚化臃肿、内部信息沟通链条断裂、跨部门协调协调困难以及庞大体制下的员工摸鱼怠工。'
+      zh: '厂商在长期内盲目过度扩张，导致长期平均总成本（LRATC）随产量增加反而节节攀升的不利状态。主要根源在于科层官僚化臃肿、内部信息沟通链条断裂、跨部门协调困难以及庞大体制下的员工摸鱼怠工。'
     },
     formula: 'Long Run: %ΔOutput < %ΔInputs -> LRATC rises as Q expands (Upward-sloping LRATC)',
     example: {
@@ -2681,7 +2681,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Collusion & Cartels',
     zh: '合谋与卡特尔（寡头垄断联盟）',
     unit: 4,
-    topicCode: '4.4',
+    topicCode: '4.5',
     category: 'structure',
     definition: {
       en: 'An agreement—either formal and overt (a Cartel) or informal and secret (Collusion)—among competing oligopolistic firms to coordinate actions, restrict total market production, and fix prices high, effectively acting together as a joint monopoly. Cartels are unstable over time because each individual member faces a strong financial incentive to CHEAT on the agreement by secretly cutting price or expanding output.',
@@ -2713,7 +2713,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Tacit Collusion & Price Leadership',
     zh: '默契合谋与价格领导制',
     unit: 4,
-    topicCode: '4.4',
+    topicCode: '4.5',
     category: 'structure',
     definition: {
       en: 'An unwritten, unspoken coordination among oligopoly firms where they informally avoid price wars and maintain high prices without explicit verbal or written communication (which is illegal under antitrust laws). In Price Leadership, the largest or most dominant firm initiates price adjustments, and all other rival firms tacitly follow suit.',
@@ -2809,7 +2809,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Herfindahl-Hirschman Index (HHI)',
     zh: '赫芬达尔-赫希曼指数（HHI）',
     unit: 4,
-    topicCode: '4.4',
+    topicCode: '4.5',
     category: 'structure',
     definition: {
       en: 'A standard regulatory measure of market concentration and industry competitiveness, calculated by squaring the individual percentage market share of every firm in the market and summing the squares. Values range from near 0 (perfect competition) to 10,000 (pure single-firm monopoly). Regulatory authorities (FTC/DOJ) scrutinize mergers that cause significant HHI increases.',
@@ -2821,8 +2821,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '某行业共有 4 家厂商，份额分别为 40%、30%、20% 和 10%。HHI = 40^2 + 30^2 + 20^2 + 10^2 = 1600 + 900 + 400 + 100 = 3000（属于高度集中垄断型行业）。'
     },
     examTip: {
-      en: 'Notice that HHI uses SQUARES of market share, which heavily penalizes large dominant firms. Standard antitrust guidelines: HHI < 1,500 is unconcentrated/competitive; 1,500 to 2,500 is moderately concentrated; HHI > 2,500 is highly concentrated.',
-      zh: '注意 HHI 采用市场份额的“平方”，这意味着巨无霸龙头厂商的权重会被极度放大。标准划分：HHI < 1500 为充分竞争；1500~2500 为中度集中；HHI > 2500 为高度集中寡头。'
+      en: 'Notice that HHI uses SQUARES of market share, which heavily penalizes large dominant firms. Under the 2023 DOJ/FTC Merger Guidelines: HHI < 1,000 is unconcentrated; 1,000 to 1,800 is moderately concentrated; HHI > 1,800 is highly concentrated (legacy 2010 guidelines used 1,500 and 2,500).',
+      zh: '注意 HHI 采用市场份额的“平方”，这意味着巨无霸龙头厂商的权重会被极度放大。根据 2023 年美国司法部/FTC 并购指南：HHI < 1,000 为低集中度；1,000~1,800 为中度集中；HHI > 1,800 为高度集中（旧版 2010 指南阈值为 1,500 与 2,500）。'
     },
     keyCharacteristics: [
       { en: 'Pure monopoly has a maximum possible HHI score of 10,000 (100^2)', zh: '纯独家垄断的理论最高 HHI 极限满分为 10000（100^2）' },
@@ -2840,7 +2840,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Four-Firm Concentration Ratio (CR4)',
     zh: '四厂商行业集中度（CR4）',
     unit: 4,
-    topicCode: '4.4',
+    topicCode: '4.5',
     category: 'structure',
     definition: {
       en: 'The fraction of total industry sales or market share accounted for by the four largest firms in that industry. Expressed as a percentage from 0% to 100%. An industry with a CR4 above 40% is generally classified as an Oligopoly; below 40% typically indicates Monopolistic Competition or Perfect Competition.',
@@ -2939,7 +2939,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Value of Marginal Product of Labor (VMP / VMPL)',
     zh: '边际产出价值（VMP / VMPL）',
     unit: 5,
-    topicCode: '5.2',
+    topicCode: '5.3',
     category: 'factor',
     definition: {
       en: 'The dollar market value of the additional physical output produced by hiring one more worker, calculated as Marginal Product multiplied by product Price (VMP = MP_L × P). In perfectly competitive output markets (where P = MR), VMP is IDENTICAL to MRP. In imperfect output markets (where P > MR), VMP is GREATER than MRP.',
@@ -3037,10 +3037,10 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     topicCode: '5.3',
     category: 'factor',
     definition: {
-      en: 'The universal golden rule for hiring resource inputs to maximize firm economic profit: employ additional units of an input up to the exact point where its Marginal Revenue Product equals its Marginal Factor Cost (MRP = MFC, or MRP = MRC). Simultaneously for all inputs: (MRP_L / P_L) = (MRP_K / P_K) = 1.0.',
-      zh: '指导企业雇佣生产要素以实现最终利润最大化的黄金准则：持续追加雇佣要素，直至该要素带来的边际收益产品恰好等于其边际要素成本（MRP = MFC，或 MRP = MRC）。同时对所有要素而言：(MRP_L / P_L) = (MRP_K / P_K) = 1.0。'
+      en: 'The universal golden rule for hiring resource inputs to maximize firm economic profit: employ additional units of each input i up to the exact point where its Marginal Revenue Product equals its Marginal Factor Cost (MRP_i = MFC_i, or MRP_i = MRC_i). In competitive factor markets (where MFC_i = P_i), this reduces to (MRP_L / P_L) = (MRP_K / P_K) = 1.0.',
+      zh: '指导企业雇佣生产要素以实现最终利润最大化的黄金准则：持续追加雇佣每一种要素 i，直至其边际收益产品恰好等于边际要素成本（MRP_i = MFC_i，或 MRP_i = MRC_i）。在完全竞争要素市场（MFC_i = P_i）中，该条件等价于 (MRP_L / P_L) = (MRP_K / P_K) = 1.0。'
     },
-    formula: 'Hire Labor until: MRP_L = MFC_L (or MRC_L) ; General Condition: (MRP_L / P_L) = (MRP_K / P_K) = 1',
+    formula: 'Universal: MRP_i = MFC_i ; Competitive Factor Market: (MRP_L / P_L) = (MRP_K / P_K) = 1',
     example: {
       en: 'A firm hires call center reps at a market wage of $18/hour (MFC = $18). The 4th rep generates $25/hour in added revenue (MRP=$25). The firm hires rep 4. The 5th rep generates $18/hour (MRP=$18). The firm stops at 5 reps.',
       zh: '某客服中心按市场时薪 18 美元招聘坐席（MFC = 18）。第 4 名客服每小时多创收 25 美元（MRP = 25，盈利可雇）；第 5 名客服每小时创收 18 美元（MRP = 18 = MFC），公司精准将编制锁定在 5 人。'
@@ -3067,7 +3067,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Minimum Wage Impact in Monopsony',
     zh: '买方垄断下的最低工资反常效应',
     unit: 5,
-    topicCode: '5.2',
+    topicCode: '5.4',
     category: 'factor',
     definition: {
       en: 'A striking microeconomic exception to standard competitive market predictions. In a monopsonistic labor market (single employer), establishing a binding minimum wage ABOVE the monopsony wage can SIMULTANEOUSLY INCREASE the wage rate AND INCREASE TOTAL EMPLOYMENT. The legal minimum wage turns the employer into a wage-taker up to the supply curve, eliminating the rising marginal factor cost penalty.',
@@ -3102,7 +3102,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Rivalry & Excludability Classification',
     zh: '物品的竞争性与排他性分类（四大物品矩阵）',
     unit: 6,
-    topicCode: '6.1',
+    topicCode: '6.3',
     category: 'externality',
     definition: {
       en: 'The standard two-dimensional economic matrix classifying all goods into four categories based on two characteristics: Excludability (can people be prevented from using the good without paying?) and Rivalry (does one persons consumption reduce the amount available for others?). Yields: (1) Private Goods, (2) Public Goods, (3) Common Resources, and (4) Club Goods.',
@@ -3134,7 +3134,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Private Goods',
     zh: '私人物品（竞争且排他）',
     unit: 6,
-    topicCode: '6.1',
+    topicCode: '6.3',
     category: 'externality',
     definition: {
       en: 'Goods that are BOTH excludable and rival in consumption. Excludable: sellers can prevent people from consuming the good unless they pay the market price. Rival: one persons consumption of the good directly diminishes or precludes another persons ability to consume the exact same physical unit.',
@@ -3165,7 +3165,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Common Resources & Common Pool Goods',
     zh: '共有资源（竞争但非排他）',
     unit: 6,
-    topicCode: '6.1',
+    topicCode: '6.3',
     category: 'externality',
     definition: {
       en: 'Goods that are RIVAL in consumption but NON-EXCLUDABLE. Rival: every unit harvested by one person reduces the amount left for everyone else. Non-Excludable: it is prohibitively costly or physically impossible to stop individuals from taking and consuming the resource for free. This combination inexorably causes overconsumption, leading to the Tragedy of the Commons.',
@@ -3196,7 +3196,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Club Goods / Artificially Scarce Goods',
     zh: '俱乐部物品 / 人为稀缺品（排他但非竞争）',
     unit: 6,
-    topicCode: '6.1',
+    topicCode: '6.3',
     category: 'externality',
     definition: {
       en: 'Goods that are EXCLUDABLE but NON-RIVAL in consumption (up to the point of capacity congestion). Excludable: access can be blocked by paywalls, passwords, membership dues, or ticket turnstiles. Non-Rival: one person enjoying the service costs virtually zero in marginal cost and does not diminish anothers enjoyment.',
@@ -3213,7 +3213,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     },
     keyCharacteristics: [
       { en: 'Characterized by high fixed development costs and zero marginal distribution costs', zh: '前期固定搭建成本极高，而后续边际分发成本接近于零' },
-      { en: 'Often regulated or provided as natural monopolies (e.g. cable networks)', zh: '常以自然垄断或公用管网形式存在（各有线宽带网络）' }
+      { en: 'Often regulated or provided as natural monopolies (e.g. cable networks)', zh: '常以自然垄断或公用管网形式存在（如有线宽带网络）' }
     ],
     relatedConcepts: [
       { termId: 'term-natural-monopoly', labelEn: 'Natural Monopoly', labelZh: '自然垄断', relationEn: 'Market structure that frequently produces and sells club goods', relationZh: '最常负责运营与分销俱乐部物品的市场结构' },
@@ -3227,7 +3227,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Tragedy of the Commons',
     zh: '公地悲剧（公共资源枯竭困境）',
     unit: 6,
-    topicCode: '6.1',
+    topicCode: '6.3',
     category: 'externality',
     definition: {
       en: 'A socio-economic dilemma where individual users, acting independently and rationally according to their own self-interest, behave contrary to the common good of all users by collectively depleting or spoiling a shared common-pool resource. The absence of well-defined property rights leads to catastrophic market failure.',
@@ -3259,7 +3259,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Free-Rider Problem',
     zh: '搭便车难题（公共品供给困境）',
     unit: 6,
-    topicCode: '6.1',
+    topicCode: '6.3',
     category: 'externality',
     definition: {
       en: 'A market failure that occurs when individuals enjoy the full benefits of a non-excludable good or public service without contributing their fair share to pay for its production. Because people realize they cannot be excluded once the good is provided, they withhold voluntary payments, causing private markets to severely UNDERPRODUCE or fail to produce public goods altogether.',
@@ -3363,8 +3363,8 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     },
     formula: 'Preconditions: Clear Property Rights + Zero/Low Transaction Costs -> Private Bargaining achieves Allocative Efficiency',
     example: {
-      en: 'A chemical plant pollutes a lake owned by a resort hotel. If the hotel owns the lake, the plant pays the hotel $5,000 to accept treated runoff (compensating damages). If the plant owns the right to dump, the hotel pays the plant $5,000 to install filters. In both cases, the exact same efficient pollution level is reached!',
-      zh: '化工厂向度假酒店所有的人工湖排污。若湖泊产权归酒店，化工厂出资 5000 美元向酒店购买排污容忍许可；若排污权归化工厂，酒店出资 5000 美元资助化工厂加装净化滤网。无论产权最初判给谁，最终达成的净化与排污规模完全相同且达社会最优！'
+      en: 'A chemical plant pollutes a lake owned by a resort hotel. If the hotel owns the lake, the plant pays the hotel a negotiated sum (between the filter cost and the damage cost, depending on bargaining power) to install filters or accept treated runoff. If the plant owns the right to dump, the hotel pays the plant a negotiated sum to install filters. In both cases, the exact same efficient pollution level is reached!',
+      zh: '化工厂向度假酒店所有的人工湖排污。若湖泊产权归酒店，化工厂会向酒店支付一笔协商补偿金（金额取决于双方议价能力，介于治理成本与损害之间）或加装净化滤网；若排污权归化工厂，酒店会出资（金额同样取决于双方议价能力）促成化工厂加装净化滤网。无论产权最初判给谁，最终达成的净化与排污规模完全相同且达社会最优！'
     },
     examTip: {
       en: 'AP Exam Nuance: While the initial assignment of property rights does NOT affect the final allocative efficiency outcome, it DOES dramatically affect the DISTRIBUTION OF INCOME and wealth between the parties!',
@@ -3399,7 +3399,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
       zh: '8% 的日常日用品销售税属于典型“累退税”：年入 2 万美元贫困家庭将 30% 收入用于糊口（缴税 480 美元，占其年收入 2.4%）；而年入 50 万美元高管仅花 2% 买日用品（缴税 800 美元，仅占其总收入 0.16%）。'
     },
     examTip: {
-      en: 'Common Multiple Choice Trap: A flat sales tax of $1.00 per gallon of gasoline is REGRESSIVE because lower-income earners spend a much larger share of their total budget on fuel than billionaires.',
+      en: 'Common Multiple Choice Trap: A per-unit excise tax of $1.00 per gallon of gasoline is REGRESSIVE because lower-income earners spend a much larger share of their total budget on fuel than billionaires.',
       zh: 'AP 选择题最经典的陷阱：每加仑汽油征收 1 美元的固定从量税是“累退税”！因为这 1 美元占贫困通勤者收入的比例，远远高于它占亿万富豪收入的比例。'
     },
     keyCharacteristics: [
@@ -3451,7 +3451,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Adverse Selection (Asymmetric Information)',
     zh: '逆向选择（事前信息不对称与劣币驱逐良币）',
     unit: 6,
-    topicCode: '6.5',
+    topicCode: '6.1',
     category: 'welfare',
     definition: {
       en: 'A market failure caused by asymmetric information existing BEFORE a transaction occurs (hidden characteristics). One party possesses private knowledge about product quality or risk that the other lacks. This information gap leads to an unrepresentative selection of poor-quality goods or high-risk participants dominating the market, potentially causing entire markets to collapse (the "Lemons Problem").',
@@ -3468,7 +3468,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     },
     keyCharacteristics: [
       { en: 'Pre-contractual hidden information problem', zh: '交易达成前的隐藏信息与事前筛选失真困境' },
-      { en: 'Mitigated by mandatory universal coverage, medical screenings, and warranties', zh: '依靠强制全民全民医保、深度婚检体检以及质保条款予以化解' }
+      { en: 'Mitigated by mandatory universal coverage, medical screenings, and warranties', zh: '依靠强制全民医保、健康核保体检以及质保条款予以化解' }
     ],
     relatedConcepts: [
       { termId: 'term-moral-hazard', labelEn: 'Moral Hazard', labelZh: '道德风险', relationEn: 'The post-contractual counterpart to adverse selection', relationZh: '发生在合同签订之后的对应姐妹信息不对称问题' },
@@ -3482,7 +3482,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Moral Hazard (Asymmetric Information)',
     zh: '道德风险（事后信息不对称与行为变异）',
     unit: 6,
-    topicCode: '6.5',
+    topicCode: '6.1',
     category: 'welfare',
     definition: {
       en: 'A market failure caused by asymmetric information existing AFTER a transaction occurs (hidden actions). Once an individual is protected from financial risk (e.g., through insurance, government bailouts, or contracts), they alter their behavior to take on GREATER RISKS or exercise LESS CAUTION, knowing the resulting costs will be borne by someone else.',
@@ -3643,7 +3643,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Monopolistic Competition',
     zh: '垄断竞争市场（差异化产品竞争）',
     unit: 4,
-    topicCode: '4.6',
+    topicCode: '4.4',
     category: 'structure',
     definition: {
       en: 'A highly common real-world market structure combining elements of both monopoly and perfect competition: a large number of independent small-to-medium sellers, completely free entry and exit in the long run, and DIFFERENTIATED products (via branding, design, quality, or customer service). Because products are non-identical, each firm faces a downward-sloping demand curve and has slight pricing power. In the long run, entry of new brand rivals shifts demand leftward until it is tangent to ATC, yielding zero economic profit and permanent Excess Capacity.',
@@ -3675,7 +3675,7 @@ export const ECONOMIC_DICTIONARY: EconomicTermDefinition[] = [
     en: 'Oligopoly & Strategic Interdependence',
     zh: '寡头垄断与策略相互依存（寡头市场）',
     unit: 4,
-    topicCode: '4.4',
+    topicCode: '4.5',
     category: 'structure',
     definition: {
       en: 'A concentrated market structure dominated by a small handful of large, powerful firms (e.g., 2 to 5 dominant sellers), protected by substantial barriers to entry, producing either standardized commodities (steel, oil) or differentiated consumer goods (automobiles, smartphones). The defining hallmark of oligopoly is STRATEGIC INTERDEPENDENCE: each firms optimal pricing, marketing, and output decisions depend explicitly on the anticipated reactions and countermoves of its rival competitors, best analyzed through Game Theory.',

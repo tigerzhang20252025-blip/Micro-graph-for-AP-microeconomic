@@ -106,11 +106,19 @@ export const GraphControls: React.FC<GraphControlsProps> = ({
 
           if (ctrl.type === 'slider') {
             const isControlledPriceNone = ctrl.id === 'controlledPrice' && params.priceControlMode === 'none';
+            const isTariffInactive =
+              model.id === 'international-trade-tariffs' &&
+              ctrl.id === 'tariffPerUnit' &&
+              (params.tradePolicy || model.defaultParams.tradePolicy) !== 'tariff';
+            const isWorldPriceAutarky =
+              model.id === 'international-trade-tariffs' &&
+              ctrl.id === 'worldPrice' &&
+              (params.tradePolicy || model.defaultParams.tradePolicy) === 'autarky';
             const isMonopCompLongRunLock =
               model.id === 'monopolistic-competition' &&
               ctrl.id === 'demandIntercept' &&
               (params.marketPhase || model.defaultParams.marketPhase) === 'long_run_tangency';
-            const isSliderMuted = isControlledPriceNone || isMonopCompLongRunLock;
+            const isSliderMuted = isControlledPriceNone || isTariffInactive || isWorldPriceAutarky || isMonopCompLongRunLock;
 
             return (
               <div
@@ -147,6 +155,20 @@ export const GraphControls: React.FC<GraphControlsProps> = ({
                     {language === 'zh'
                       ? '提示：当前价格管制为“无管制”，该管制价格滑块在上方选择“最高限价”或“最低限价”后生效。'
                       : 'Note: Price control is currently None. Select Price Ceiling or Floor above to activate this price level.'}
+                  </div>
+                )}
+                {isTariffInactive && (
+                  <div className="text-[11px] text-amber-700 bg-amber-50/80 px-2.5 py-1 rounded-lg border border-amber-200 mt-1">
+                    {language === 'zh'
+                      ? '提示：当前并非“征收关税”模式，切换至关税政策后该滑块生效。'
+                      : 'Note: Select the Tariff trade policy above to apply a per-unit tariff.'}
+                  </div>
+                )}
+                {isWorldPriceAutarky && (
+                  <div className="text-[11px] text-amber-700 bg-amber-50/80 px-2.5 py-1 rounded-lg border border-amber-200 mt-1">
+                    {language === 'zh'
+                      ? '提示：封闭经济（Autarky）禁止国际贸易，当前世界价格仅作开放对比基准。'
+                      : 'Note: Trade is closed under Autarky; World Price serves as a benchmark comparison only.'}
                   </div>
                 )}
                 {isMonopCompLongRunLock && (

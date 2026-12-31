@@ -2,9 +2,9 @@ import { EconomicModel, GraphCalculationOutput, ScenarioPreset, CurveSpec, KeyPo
 import { generateLinearPoints } from '../economicMath';
 
 export interface MonopolisticCompParams {
-  demandIntercept: number; // Vertical intercept (e.g. 70 to 110, default 90)
+  demandIntercept: number; // Vertical intercept (60 to 120, default 90)
   demandSlope: number;     // e.g. 0.8 to 1.5, default 1.0
-  fixedCost: number;       // e.g. 200 to 500, default 360
+  fixedCost: number;       // 300 to 700, default 500
   marginalCostSlope: number; // e.g. 0.3 to 0.7, default 0.5
   marketPhase: 'short_run_profit' | 'long_run_tangency' | 'short_run_loss';
 }
@@ -118,10 +118,10 @@ export const monopolisticCompModel: EconomicModel = {
   ],
 
   calculate(params: Record<string, any>): GraphCalculationOutput {
-    let a = Number(params.demandIntercept) || 90;
-    const b = Number(params.demandSlope) || 1.0;
-    const FC = Number(params.fixedCost) || 500;
-    const mcSlope = Number(params.marginalCostSlope) || 0.5;
+    let a = Number.isFinite(Number(params.demandIntercept)) && params.demandIntercept !== '' ? Number(params.demandIntercept) : 90;
+    const b = Number.isFinite(Number(params.demandSlope)) && params.demandSlope !== '' && Number(params.demandSlope) > 0 ? Number(params.demandSlope) : 1.0;
+    const FC = Number.isFinite(Number(params.fixedCost)) && params.fixedCost !== '' ? Number(params.fixedCost) : 500;
+    const mcSlope = Number.isFinite(Number(params.marginalCostSlope)) && params.marginalCostSlope !== '' && Number(params.marginalCostSlope) > 0 ? Number(params.marginalCostSlope) : 0.5;
     const phase = params.marketPhase || 'long_run_tangency';
     const mcIntercept = 40;
 
@@ -134,7 +134,8 @@ export const monopolisticCompModel: EconomicModel = {
     const pStar = a - b * qStar;
     const mcStar = mcSlope * qStar + mcIntercept;
     const atcStar = FC / qStar + mcIntercept + 0.5 * mcSlope * qStar;
-    const profit = (pStar - atcStar) * qStar;
+    const rawProfit = (pStar - atcStar) * qStar;
+    const profit = Math.abs(rawProfit) < 0.05 ? 0 : rawProfit;
 
     // Socially optimal benchmark (P = MC / Allocative Efficiency)
     const qSO = Math.max(0.5, (a - mcIntercept) / (b + mcSlope));
@@ -243,18 +244,20 @@ export const monopolisticCompModel: EconomicModel = {
         strokeDasharray: '3,3',
         visible: true
       },
-      {
-        id: 'excess-cap-bracket',
-        name: { en: 'Excess Capacity Gap', zh: '过剩生产能力区间' },
-        shortLabel: 'Gap',
-        points: [
-          { x: qStar, y: 12 },
-          { x: qMes, y: 12 }
-        ],
-        color: '#0891b2',
-        strokeWidth: 3,
-        visible: true
-      }
+      ...(qStar < qMes
+        ? [{
+            id: 'excess-cap-bracket',
+            name: { en: 'Excess Capacity Gap', zh: '过剩生产能力区间' },
+            shortLabel: 'Gap',
+            points: [
+              { x: qStar, y: 12 },
+              { x: qMes, y: 12 }
+            ],
+            color: '#0891b2',
+            strokeWidth: 3,
+            visible: true
+          }]
+        : [])
     ];
 
     const points: KeyPointSpec[] = [
@@ -416,9 +419,9 @@ export const monopolisticCompModel: EconomicModel = {
       {
         id: 'profitVal',
         label: { en: 'Economic Profit / (Loss)', zh: '经济利润 / （亏损）' },
-        value: profit >= 0 ? `+$${profit.toFixed(2)}` : `-$${Math.abs(profit).toFixed(2)}`,
-        color: Math.abs(profit) < 2 ? '#059669' : profit > 0 ? '#16a34a' : '#dc2626',
-        formula: Math.abs(profit) < 2 ? '(P - ATC) × Q* = $0 (Normal Profit)' : '(P - ATC) × Q*'
+        value: profit > 0 ? `+$${profit.toFixed(2)}` : profit < 0 ? `-$${Math.abs(profit).toFixed(2)}` : '$0.00',
+        color: profit === 0 ? '#059669' : profit > 0 ? '#16a34a' : '#dc2626',
+        formula: profit === 0 ? '(P - ATC) × Q* = $0 (Normal Profit)' : '(P - ATC) × Q*'
       },
       {
         id: 'dwlVal',
@@ -447,12 +450,16 @@ export const monopolisticCompModel: EconomicModel = {
         ? `In the long run, entry of new competing brands erodes economic profit until the firm's downward-sloping demand curve is exactly tangent to its ATC curve at Q* = ${qStar.toFixed(1)}. Here, Price ($${pStar.toFixed(2)}) equals ATC ($${atcStar.toFixed(2)}), leaving Normal Profit (Zero Economic Profit). However, because demand slopes downward, the tangency occurs on the downward-sloping portion of ATC, resulting in Excess Capacity of ${excessCapacity.toFixed(1)} units (firm produces less than the cost-minimizing MES of ${qMes.toFixed(1)} units).`
         : profit > 0
         ? `In the short run, the firm earns an Economic Profit of +$${profit.toFixed(1)} because Price ($${pStar.toFixed(2)}) exceeds ATC ($${atcStar.toFixed(2)}). Because barriers to entry are low in monopolistic competition, this economic profit will attract new firms producing close substitutes, shifting this firm's demand curve to the left until economic profit reaches zero in the long run.`
-        : `In the short run, the firm suffers an Economic Loss of -$${Math.abs(profit).toFixed(1)} because Price ($${pStar.toFixed(2)}) is below ATC ($${atcStar.toFixed(2)}). In the long run, firms experiencing losses will exit the industry, shifting the remaining firms' demand curves to the right until zero economic profit is restored.`,
+        : profit < 0
+        ? `In the short run, the firm suffers an Economic Loss of -$${Math.abs(profit).toFixed(1)} because Price ($${pStar.toFixed(2)}) is below ATC ($${atcStar.toFixed(2)}). In the long run, firms experiencing losses will exit the industry, shifting the remaining firms' demand curves to the right until zero economic profit is restored.`
+        : `At the chosen demand strength, Price ($${pStar.toFixed(2)}) equals ATC ($${atcStar.toFixed(2)}) at Q* = ${qStar.toFixed(1)}, yielding zero economic profit (normal profit).`,
       zh: phase === 'long_run_tangency'
         ? `在长期均衡中，新竞争品牌的自由进入稀释了市场份额，直至向下倾斜的需求曲线与 ATC 曲线在 Q* = ${qStar.toFixed(1)} 处精确相切。此时价格（$${pStar.toFixed(2)}）等于 ATC（$${atcStar.toFixed(2)}），超额利润降为零（仅获得正常利润）。但由于产品差异化使需求曲线向下倾斜，切点必然落在 ATC 曲线向下的倾斜段，产生 ${excessCapacity.toFixed(1)} 个单位的“过剩生产能力”（厂商实际产量低于生产效率最优的 MES 规模 ${qMes.toFixed(1)} 单位）。`
         : profit > 0
         ? `在短期内，企业获得 +$${profit.toFixed(1)} 的超额经济利润，因为产品售价（$${pStar.toFixed(2)}）高于平均总成本（$${atcStar.toFixed(2)}）。由于垄断竞争市场进出壁垒极低，超额利润将吸引生产近似替代品的新厂商进入，导致现有厂商的需求曲线向左平移，直至长期利润归零。`
-        : `在短期内，企业面临 -$${Math.abs(profit).toFixed(1)} 的经济亏损，因为销售价格（$${pStar.toFixed(2)}）低于平均成本（$${atcStar.toFixed(2)}）。在长期中，承受亏损的厂商将陆续退出市场，使存留厂商的需求曲线向右平移，直至重新恢复零经济利润切线均衡。`
+        : profit < 0
+        ? `在短期内，企业面临 -$${Math.abs(profit).toFixed(1)} 的经济亏损，因为销售价格（$${pStar.toFixed(2)}）低于平均成本（$${atcStar.toFixed(2)}）。在长期中，承受亏损的厂商将陆续退出市场，使存留厂商的需求曲线向右平移，直至重新恢复零经济利润切线均衡。`
+        : `在当前需求强度下，产量 Q* = ${qStar.toFixed(1)} 处的价格（$${pStar.toFixed(2)}）恰好等于 ATC（$${atcStar.toFixed(2)}），企业获得零经济利润（正常利润）。`
     };
 
     const analysisPoints = [

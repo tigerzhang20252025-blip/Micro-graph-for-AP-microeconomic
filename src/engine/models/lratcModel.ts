@@ -24,8 +24,8 @@ const presets: ScenarioPreset[] = [
       zh: '规模经济阶段（规模报酬递增，Q < MES）'
     },
     description: {
-      en: 'As the firm doubles all inputs, output more than doubles. Long-Run Average Total Cost (LRATC) falls as plant size expands, driven by labor specialization and bulk purchasing.',
-      zh: '当所有要素投入翻倍时，产出增长超过一倍。随着厂房规模扩大，受劳动专业化分工和批量采购优势驱动，长期平均总成本（LRATC）持续下降。'
+      en: 'LRATC falls as plant size expands, driven by specialization/increasing returns to scale as well as bulk-purchasing advantages (pecuniary economies).',
+      zh: '随着厂房规模扩大，受劳动专业化分工/规模报酬递增以及批量采购折让（金钱规模经济）共同驱动，长期平均总成本（LRATC）持续下降。'
     },
     params: {
       outputQ: 25,
@@ -145,8 +145,8 @@ export const lratcModel: EconomicModel = {
 
     // Mathematical definition of LRATC:
     // Flat bottom between mes and dis at cost minCost.
-    // Quadratic bowl on left (economies of scale): cost = minCost + 0.04 * (mes - q)^2
-    // Quadratic bowl on right (diseconomies of scale): cost = minCost + 0.035 * (q - dis)^2
+    // Quadratic bowl on left (economies of scale): cost = minCost + 0.038 * (mes - q)^2
+    // Quadratic bowl on right (diseconomies of scale): cost = minCost + 0.032 * (q - dis)^2
     const evaluateLRATC = (output: number): number => {
       if (output < mes) {
         return minCost + 0.038 * Math.pow(mes - output, 2);
@@ -215,10 +215,10 @@ export const lratcModel: EconomicModel = {
       const q4 = Math.min(100, Math.round(dis + 18));
 
       const plantSizes = [
-        { id: 'sratc-1', qOpt: q1, label: 'SRATC₁ (Small)', color: '#0284c7' },
-        { id: 'sratc-2', qOpt: q2, label: 'SRATC₂ (Medium)', color: '#059669' },
-        { id: 'sratc-3', qOpt: q3, label: 'SRATC₃ (Large)', color: '#d97706' },
-        { id: 'sratc-4', qOpt: q4, label: 'SRATC₄ (Huge)', color: '#dc2626' }
+        { id: 'sratc-1', qOpt: q1, label: 'SRATC₁ (Small)', labelZh: 'SRATC₁（小型厂房规模）', color: '#0284c7' },
+        { id: 'sratc-2', qOpt: q2, label: 'SRATC₂ (Medium)', labelZh: 'SRATC₂（中型厂房规模）', color: '#059669' },
+        { id: 'sratc-3', qOpt: q3, label: 'SRATC₃ (Large)', labelZh: 'SRATC₃（大型厂房规模）', color: '#d97706' },
+        { id: 'sratc-4', qOpt: q4, label: 'SRATC₄ (Huge)', labelZh: 'SRATC₄（超大型厂房规模）', color: '#dc2626' }
       ];
 
       plantSizes.forEach((plant) => {
@@ -240,7 +240,7 @@ export const lratcModel: EconomicModel = {
         }
         curves.push({
           id: plant.id,
-          name: { en: plant.label, zh: `${plant.label} 厂房规模` },
+          name: { en: plant.label, zh: plant.labelZh },
           shortLabel: plant.label.split(' ')[0],
           color: plant.color,
           strokeWidth: 1.8,
@@ -288,7 +288,10 @@ export const lratcModel: EconomicModel = {
       }
     ];
 
-    // Shaded scale phases
+    const maxLRATCCost = Math.max(evaluateLRATC(10), evaluateLRATC(115), currentCost);
+    const yAxisTop = Math.max(80, Math.ceil((maxLRATCCost * 1.1) / 20) * 20);
+
+    // Shaded scale phases extending cleanly to plot top
     const shadedAreas: ShadedAreaSpec[] = [];
     if (params.showScalePhases) {
       // Economies of scale zone (Green)
@@ -301,8 +304,8 @@ export const lratcModel: EconomicModel = {
         points: [
           { x: 10, y: 0 },
           { x: mes, y: 0 },
-          { x: mes, y: 75 },
-          { x: 10, y: 75 }
+          { x: mes, y: yAxisTop },
+          { x: 10, y: yAxisTop }
         ]
       });
 
@@ -316,8 +319,8 @@ export const lratcModel: EconomicModel = {
         points: [
           { x: mes, y: 0 },
           { x: dis, y: 0 },
-          { x: dis, y: 75 },
-          { x: mes, y: 75 }
+          { x: dis, y: yAxisTop },
+          { x: mes, y: yAxisTop }
         ]
       });
 
@@ -331,8 +334,8 @@ export const lratcModel: EconomicModel = {
         points: [
           { x: dis, y: 0 },
           { x: 115, y: 0 },
-          { x: 115, y: 75 },
-          { x: dis, y: 75 }
+          { x: 115, y: yAxisTop },
+          { x: dis, y: yAxisTop }
         ]
       });
     }
@@ -345,8 +348,8 @@ export const lratcModel: EconomicModel = {
         xMax: 120,
         xStep: 20,
         yMin: 0,
-        yMax: 80,
-        yStep: 15,
+        yMax: yAxisTop,
+        yStep: 20,
         yPrefix: '$'
       },
       curves,
@@ -383,7 +386,7 @@ export const lratcModel: EconomicModel = {
       ],
       explanation: {
         en: `At Q = ${q}, the firm operates in the ${phaseNameEn} phase with an LRATC of $${currentCost.toFixed(2)}. Minimum Efficient Scale (MES) is achieved at Q = ${mes}, where long-run per-unit costs are minimized ($${minCost.toFixed(2)}). The LRATC acts as an envelope curve tangentially wrapping around the short-run average cost (SRATC) curves for all possible plant sizes.`,
-        zh: `在产量 Q = ${q} 时，企业处于 ${phaseNameZh}，长期平均总成本为 $${currentCost.toFixed(2)}。最低有效规模（MES）在 Q = ${mes} 处达成，此时长期单位成本达到全行业最低水平（$${minCost.toFixed(2)}）。LRATC 曲线作为一条“包络线”，与企业所有可选厂房规模下的短期平均成本曲线（SRATC）在最优点相切。`
+        zh: `在产量 Q = ${q} 时，企业处于 ${phaseNameZh}，长期平均总成本为 $${currentCost.toFixed(2)}。最低有效规模（MES）在 Q = ${mes} 处达成，此时长期单位成本达到全行业最低水平（$${minCost.toFixed(2)}）。LRATC 曲线作为一条“包络线”，与企业所有可选厂房规模下的短期平均成本曲线（SRATC）逐一相切（在规模经济与规模不经济区间，切点并非 SRATC 的最低点）。`
       },
       analysisPoints: [
         {

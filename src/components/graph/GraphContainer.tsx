@@ -78,7 +78,7 @@ function clipPolylineToAxes(points: Point2D[], axes: AxisConfig): Point2D[] {
 }
 
 export const GraphContainer: React.FC<GraphContainerProps> = ({ data, title, visibilityScope }) => {
-  const { tr } = useLanguage();
+  const { language, tr } = useLanguage();
   const { layerVisibility, hiddenCurveIds } = useAppState();
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const clipId = `plot-clip-${uid}`;
@@ -135,16 +135,16 @@ export const GraphContainer: React.FC<GraphContainerProps> = ({ data, title, vis
 
   // Generate tick steps
   const xTicks: number[] = [];
-  const xStep = axes.xStep || (axes.xMax - axes.xMin) / 5;
+  const xStep = axes.xStep && axes.xStep > 0 ? axes.xStep : Math.max(1e-6, (axes.xMax - axes.xMin) / 5);
   for (let val = axes.xMin; val <= axes.xMax + 1e-9; val += xStep) {
-    xTicks.push(Number(val.toFixed(1)));
+    xTicks.push(Number(val.toFixed(xStep < 0.2 ? 2 : 1)));
   }
   const xTickLabelStride = xTicks.length > 7 ? Math.ceil((xTicks.length - 1) / 6) : 1;
 
   const yTicks: number[] = [];
-  const yStep = axes.yStep || (axes.yMax - axes.yMin) / 5;
+  const yStep = axes.yStep && axes.yStep > 0 ? axes.yStep : Math.max(1e-6, (axes.yMax - axes.yMin) / 5);
   for (let val = axes.yMin; val <= axes.yMax + 1e-9; val += yStep) {
-    yTicks.push(Number(val.toFixed(1)));
+    yTicks.push(Number(val.toFixed(yStep < 0.2 ? 2 : 1)));
   }
   const yTickLabelStride = yTicks.length > 7 ? Math.ceil((yTicks.length - 1) / 6) : 1;
 
@@ -447,7 +447,7 @@ export const GraphContainer: React.FC<GraphContainerProps> = ({ data, title, vis
               <path d="M 0 0 L 10 10 M 10 0 L 0 10" stroke="#ef4444" strokeWidth="1.5" opacity="0.5" />
             </pattern>
             <pattern id={patDotsId} width="8" height="8" patternUnits="userSpaceOnUse">
-              <circle cx="4" cy="4" r="1.5" fill="#8b5cf6" opacity="0.6" />
+              <circle cx="4" cy="4" r="1.5" fill="#059669" opacity="0.55" />
             </pattern>
             <clipPath id={clipId}>
               <rect x={padding.left} y={padding.top} width={plotWidth} height={plotHeight} />
@@ -852,7 +852,9 @@ export const GraphContainer: React.FC<GraphContainerProps> = ({ data, title, vis
 
       {/* Accessible Curve & Area Legend */}
       <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-        <span className="font-semibold text-slate-500 uppercase tracking-wider text-[11px]">Legend:</span>
+        <span className="font-semibold text-slate-500 uppercase tracking-wider text-[11px]">
+          {language === 'zh' ? '图例：' : 'Legend:'}
+        </span>
         {visibleCurves.map((curve) => {
           const isDashed = Boolean(curve.strokeDasharray && curve.strokeDasharray !== 'none');
           const borderStyle = curve.strokeDasharray?.startsWith('2') ? 'dotted' : 'dashed';
@@ -869,18 +871,23 @@ export const GraphContainer: React.FC<GraphContainerProps> = ({ data, title, vis
             </div>
           );
         })}
-        {layerVisibility.showSurplus && visibleShadedAreas.map((area) => (
+        {layerVisibility.showSurplus && visibleShadedAreas.map((area) => {
+          const areaLabel = tr(area.label);
+          const formattedVal = area.value !== undefined ? `${area.valuePrefix || ''}${area.value}${area.valueSuffix || ''}` : '';
+          const alreadyHasVal = formattedVal && (areaLabel.includes(formattedVal) || (area.value !== undefined && areaLabel.includes(String(area.value))));
+          return (
           <div key={`legend-area-${area.id}`} className="flex items-center gap-1.5">
             <span
               className="w-3.5 h-3.5 rounded border inline-block"
               style={{ backgroundColor: area.fill, borderColor: area.fill, opacity: 0.7 }}
             ></span>
             <span className="text-slate-700 font-medium">
-              {tr(area.label)}
-              {area.value !== undefined ? ` (${area.valuePrefix || ''}${area.value}${area.valueSuffix || ''})` : ''}
+              {areaLabel}
+              {formattedVal && !alreadyHasVal ? ` (${formattedVal})` : ''}
             </span>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

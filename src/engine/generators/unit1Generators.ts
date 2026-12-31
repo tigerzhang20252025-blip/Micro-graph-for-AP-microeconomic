@@ -1,5 +1,5 @@
 import { PracticeQuestion } from '../../data/practiceQuestions';
-import { randomInt, randomChoice, buildFourOptions } from './helper';
+import { randomInt, randomChoice, buildFourOptions, nextQuestionId } from './helper';
 
 export function generatePpcOppCostQuestion(): PracticeQuestion {
   const goodPairs = [
@@ -62,7 +62,7 @@ export function generatePpcOppCostQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-ppc-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-ppc'),
     unit: 1,
     topicCode: '1.3',
     topicId: 'ppc-model',
@@ -75,8 +75,8 @@ export function generatePpcOppCostQuestion(): PracticeQuestion {
     options,
     correctOptionId,
     overallExplanation: {
-      en: `Per-Unit Opportunity Cost = Quantity of Good Given Up / Quantity of Good Gained. Here: Δ${pair.goodYEn} / Δ${pair.goodXEn} = ${dy} / ${dx} = ${oppRatio} ${pair.goodYEn}.`,
-      zh: `单位机会成本计算公式 = 牺牲放弃的物品数量 / 增加获得的物品数量。在本题中：Δ${pair.goodYZh} / Δ${pair.goodXZh} = ${dy} / ${dx} = ${oppRatio} 单位${pair.goodYZh}。`
+      en: `Per-Unit Opportunity Cost = Quantity of Good Given Up / Quantity of Good Gained. Here: |Δ${pair.goodYEn}| / Δ${pair.goodXEn} = ${dy} / ${dx} = ${oppRatio} ${pair.goodYEn}.`,
+      zh: `单位机会成本计算公式 = 牺牲放弃的物品数量 / 增加获得的物品数量。在本题中：|Δ${pair.goodYZh}| / Δ${pair.goodXZh} = ${dy} / ${dx} = ${oppRatio} 单位${pair.goodYZh}。`
     },
     commonMistakeAlert: {
       en: 'Always double-check whether the question asks for per-unit opportunity cost or total opportunity cost!',
@@ -94,11 +94,12 @@ export function generateComparativeAdvantageQuestion(): PracticeQuestion {
   const nation = randomChoice(nations);
 
   const goods = [
-    { g1En: 'Car', g1Zh: '汽车', g2En: 'tons of Wheat', g2Zh: '吨小麦' },
-    { g1En: 'Computer', g1Zh: '电脑', g2En: 'barrels of Oil', g2Zh: '桶石油' },
-    { g1En: 'Airplane', g1Zh: '飞机', g2En: 'bales of Cotton', g2Zh: '包棉花' }
+    { g1En: 'Car', g1Zh: '汽车', g2SingEn: 'ton of Wheat', g2PlEn: 'tons of Wheat', g2Zh: '吨小麦' },
+    { g1En: 'Computer', g1Zh: '电脑', g2SingEn: 'barrel of Oil', g2PlEn: 'barrels of Oil', g2Zh: '桶石油' },
+    { g1En: 'Airplane', g1Zh: '飞机', g2SingEn: 'bale of Cotton', g2PlEn: 'bales of Cotton', g2Zh: '包棉花' }
   ];
   const g = randomChoice(goods);
+  const unitG2 = (val: number) => `${val} ${val === 1 ? g.g2SingEn : g.g2PlEn}`;
 
   // Country 1 cost for 1 G1: opp1 (e.g. 2 G2)
   // Country 2 cost for 1 G1: opp2 (e.g. 5 G2)
@@ -115,42 +116,42 @@ export function generateComparativeAdvantageQuestion(): PracticeQuestion {
   const { options, correctOptionId } = buildFourOptions(
     {
       text: {
-        en: `1 ${g.g1En} for ${validTerms} ${g.g2En}`,
+        en: `1 ${g.g1En} for ${unitG2(validTerms)}`,
         zh: `1 单位${g.g1Zh}换 ${validTerms} ${g.g2Zh}`
       },
       explanation: {
-        en: `Correct! ${nation.n1En}'s opportunity cost for 1 ${g.g1En} is ${opp1} ${g.g2En}, and ${nation.n2En}'s cost is ${opp2} ${g.g2En}. Any terms of trade strictly between ${opp1} and ${opp2} ${g.g2En} will benefit both countries.`,
+        en: `Correct! ${nation.n1En}'s opportunity cost for 1 ${g.g1En} is ${unitG2(opp1)}, and ${nation.n2En}'s cost is ${unitG2(opp2)}. Any terms of trade strictly between ${opp1} and ${opp2} ${g.g2PlEn} will benefit both countries.`,
         zh: `回答正确！${nation.n1Zh}生产 1 单位${g.g1Zh}的成本是 ${opp1} ${g.g2Zh}，${nation.n2Zh}的成本是 ${opp2} ${g.g2Zh}。互利贸易条件必须严格落在两国国内机会成本区间之间（${opp1} 到 ${opp2} 之间），因此 ${validTerms} 符合要求。`
       }
     },
     [
       {
         text: {
-          en: `1 ${g.g1En} for ${tooLowTerms} ${g.g2En}`,
+          en: `1 ${g.g1En} for ${unitG2(tooLowTerms)}`,
           zh: `1 单位${g.g1Zh}换 ${tooLowTerms} ${g.g2Zh}`
         },
         explanation: {
-          en: `Incorrect. At ${tooLowTerms} ${g.g2En}, ${nation.n1En} will refuse to export ${g.g1En} because it sacrifices ${opp1} ${g.g2En} domestically to produce it.`,
+          en: `Incorrect. At ${unitG2(tooLowTerms)}, ${nation.n1En} will refuse to export ${g.g1En} because it sacrifices ${unitG2(opp1)} domestically to produce it.`,
           zh: `错误。在 ${tooLowTerms} 的比率下，${nation.n1Zh}绝不会出口${g.g1Zh}，因为其国内生产成本高达 ${opp1} ${g.g2Zh}，出口会蒙受净亏损。`
         }
       },
       {
         text: {
-          en: `1 ${g.g1En} for ${tooHighTerms} ${g.g2En}`,
+          en: `1 ${g.g1En} for ${unitG2(tooHighTerms)}`,
           zh: `1 单位${g.g1Zh}换 ${tooHighTerms} ${g.g2Zh}`
         },
         explanation: {
-          en: `Incorrect. At ${tooHighTerms} ${g.g2En}, ${nation.n2En} will refuse to import ${g.g1En} because it can produce it domestically for only ${opp2} ${g.g2En}.`,
+          en: `Incorrect. At ${unitG2(tooHighTerms)}, ${nation.n2En} will refuse to import ${g.g1En} because it can produce it domestically for only ${unitG2(opp2)}.`,
           zh: `错误。在 ${tooHighTerms} 的比率下，${nation.n2Zh}绝不会进口${g.g1Zh}，因为其自己在国内生产 1 单位只需牺牲 ${opp2} ${g.g2Zh}。`
         }
       },
       {
         text: {
-          en: `1 ${g.g1En} for ${opp1} ${g.g2En}`,
+          en: `1 ${g.g1En} for ${unitG2(opp1)}`,
           zh: `1 单位${g.g1Zh}换 ${opp1} ${g.g2Zh}`
         },
         explanation: {
-          en: `Incorrect. At exactly ${opp1} ${g.g2En}, ${nation.n1En} gains zero benefit from trade and has no economic incentive to participate.`,
+          en: `Incorrect. At exactly ${unitG2(opp1)}, ${nation.n1En} gains zero benefit from trade and has no economic incentive to participate.`,
           zh: `错误。若恰好等于边界值 ${opp1}，${nation.n1Zh}通过贸易无法获得任何额外净收益，缺乏参与贸易的经济动力。`
         }
       }
@@ -158,20 +159,20 @@ export function generateComparativeAdvantageQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-comp-adv-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-comp-adv'),
     unit: 1,
     topicCode: '1.4',
     topicId: 'comparative-advantage',
     isDynamic: true,
     templateId: 'dyn-comparative-trade',
     prompt: {
-      en: `With 1 unit of resources, ${nation.n1En} can produce 1 ${g.g1En} or ${opp1} ${g.g2En}, while ${nation.n2En} can produce 1 ${g.g1En} or ${opp2} ${g.g2En}. Which terms of trade will be mutually beneficial to both nations?`,
+      en: `With 1 unit of resources, ${nation.n1En} can produce 1 ${g.g1En} or ${unitG2(opp1)}, while ${nation.n2En} can produce 1 ${g.g1En} or ${unitG2(opp2)}. Which terms of trade will be mutually beneficial to both nations?`,
       zh: `投入 1 单位资源，${nation.n1Zh}可生产 1 单位${g.g1Zh}或 ${opp1} ${g.g2Zh}；而${nation.n2Zh}可生产 1 单位${g.g1Zh}或 ${opp2} ${g.g2Zh}。下列哪一个贸易条件（交换比率）能够使两国互利共赢？`
     },
     options,
     correctOptionId,
     overallExplanation: {
-      en: `Mutually beneficial terms of trade must lie strictly between the domestic opportunity costs of the two trading partners: ${opp1} < Terms of Trade < ${opp2} ${g.g2En} per ${g.g1En}.`,
+      en: `Mutually beneficial terms of trade must lie strictly between the domestic opportunity costs of the two trading partners: ${opp1} < Terms of Trade < ${opp2} ${g.g2PlEn} per ${g.g1En}.`,
       zh: `互利共赢的贸易条件必须严格落在两国国内机会成本之间：${opp1} < 贸易比率 < ${opp2} ${g.g2Zh}/每单位${g.g1Zh}。`
     }
   };
@@ -191,8 +192,8 @@ export function generateUtilityMaximizationQuestion(): PracticeQuestion {
         zh: `均衡每美元的边际效用：MUx / Px = MUy / Py`
       },
       explanation: {
-        en: `Correct! Consumer utility is maximized when the marginal utility per dollar spent is equal across all goods: MUx / Px = ${mux}/${px} = ${muPerDollar} = ${muy}/${py} = MUy / Py.`,
-        zh: `回答正确！消费者效用最大化的等边际法则要求花在每种物品上的最后一美元带来的边际效用相等：MUx / Px = ${mux}/${px} = ${muPerDollar} = ${muy}/${py} = MUy / Py。`
+        en: `Correct! Consumer utility is maximized when the marginal utility per dollar spent is equal across all goods: MUx / Px = ${mux}/${px} = ${muPerDollar}, so MUy must equal ${muy} (since ${muy}/${py} = ${muPerDollar} = MUy / Py).`,
+        zh: `回答正确！消费者效用最大化的等边际法则要求花在每种物品上的最后一美元带来的边际效用相等：MUx / Px = ${mux}/${px} = ${muPerDollar}，因此 MUy 必须等于 ${muy}（此时 ${muy}/${py} = ${muPerDollar} = MUy / Py）。`
       }
     },
     [
@@ -230,7 +231,7 @@ export function generateUtilityMaximizationQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-utility-max-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-utility-max'),
     unit: 1,
     topicCode: '1.6',
     topicId: 'marginal-analysis-utility',
@@ -309,7 +310,7 @@ export function generateScarcitySystemsQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-scarcity-growth-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-scarcity-growth'),
     unit: 1,
     topicCode: '1.3',
     topicId: 'ppc-model',
@@ -338,9 +339,9 @@ export function generateAbsoluteVsComparativeQuestion(): PracticeQuestion {
     { en: 'Smartphones', zh: '智能手机' }
   ]);
   const goodY = randomChoice([
-    { en: 'Wheat (tons)', zh: '小麦（吨）' },
-    { en: 'Soybeans (tons)', zh: '大豆（吨）' },
-    { en: 'Cotton (bales)', zh: '棉花（包）' }
+    { en: 'tons of Wheat', zh: '吨小麦', shortEn: 'Wheat', shortZh: '小麦' },
+    { en: 'tons of Soybeans', zh: '吨大豆', shortEn: 'Soybeans', shortZh: '大豆' },
+    { en: 'bales of Cotton', zh: '包棉花', shortEn: 'Cotton', shortZh: '棉花' }
   ]);
 
   // Country A outputs per 100 hours
@@ -366,28 +367,28 @@ export function generateAbsoluteVsComparativeQuestion(): PracticeQuestion {
     {
       text: {
         en: `${advantagedCountry} has comparative advantage in ${targetGood.en} because its opportunity cost (${ocAX} ${goodY.en}) is lower than Country B's (${ocBX} ${goodY.en}).`,
-        zh: `${advantagedCountryZh}在${targetGood.zh}上具有比较优势，因为其机会成本（${ocAX} 单位${goodY.zh}）低于 B 国的机会成本（${ocBX} 单位${goodY.zh}）。`
+        zh: `${advantagedCountryZh}在${targetGood.zh}上具有比较优势，因为其机会成本（${ocAX} ${goodY.zh}）低于 B 国的机会成本（${ocBX} ${goodY.zh}）。`
       },
       explanation: {
         en: `Correct! Comparative advantage is determined by LOWER opportunity cost, not absolute productivity. Country A gives up only ${ocAX} ${goodY.en} per ${targetGood.en}, while Country B gives up ${ocBX} ${goodY.en}.`,
-        zh: `回答正确！比较优势由更低的机会成本决定，而非绝对产量高低。A 国生产 1 单位${targetGood.zh}仅需放弃 ${ocAX} 单位${goodY.zh}，而 B 国需放弃 ${ocBX} 单位。`
+        zh: `回答正确！比较优势由更低的机会成本决定，而非绝对产量高低。A 国生产 1 单位${targetGood.zh}仅需放弃 ${ocAX} ${goodY.zh}，而 B 国需放弃 ${ocBX} ${goodY.zh}。`
       }
     },
     [
       {
         text: {
-          en: `Country B has comparative advantage in ${targetGood.en} because its total output of ${goodY.en} is higher.`,
-          zh: `B 国在${targetGood.zh}上具有比较优势，因为其${goodY.zh}的总产量更高。`
+          en: `Country B has comparative advantage in ${targetGood.en} because its total output of ${goodY.shortEn} is higher.`,
+          zh: `B 国在${targetGood.zh}上具有比较优势，因为其${goodY.shortZh}的总产量更高。`
         },
         explanation: {
-          en: `Incorrect. High absolute production in Good Y does not give Country B comparative advantage in Good X.`,
-          zh: `错误。在另一种物品（${goodY.zh}）上的绝对高产量，并不能说明其在${targetGood.zh}上具有比较优势。`
+          en: `Incorrect. High absolute production in ${goodY.shortEn} does not give Country B comparative advantage in ${goodX.en}.`,
+          zh: `错误。在另一种物品（${goodY.shortZh}）上的绝对高产量，并不能说明其在${targetGood.zh}上具有比较优势。`
         }
       },
       {
         text: {
-          en: `Neither country should trade because Country A produces more ${targetGood.en} while Country B produces more ${goodY.en}.`,
-          zh: `两国不应当进行贸易，因为 A 国生产的${targetGood.zh}更多，而 B 国生产的${goodY.zh}更多。`
+          en: `Neither country should trade because Country A produces more ${targetGood.en} while Country B produces more ${goodY.shortEn}.`,
+          zh: `两国不应当进行贸易，因为 A 国生产的${targetGood.zh}更多，而 B 国生产的${goodY.shortZh}更多。`
         },
         explanation: {
           en: `Incorrect. This difference in opportunity costs is precisely the reason mutually beneficial trade gains exist!`,
@@ -408,21 +409,21 @@ export function generateAbsoluteVsComparativeQuestion(): PracticeQuestion {
   );
 
   return {
-    id: `dyn-abs-vs-ca-${Date.now()}-${randomInt(100, 999)}`,
+    id: nextQuestionId('dyn-abs-vs-ca'),
     unit: 1,
     topicCode: '1.4',
     topicId: 'comparative-advantage',
     isDynamic: true,
     templateId: 'dyn-absolute-vs-comparative',
     prompt: {
-      en: `Given 100 hours of labor input: Country A can produce ${outAX} units of ${goodX.en} or ${outAY} units of ${goodY.en}. Country B can produce ${outBX} units of ${goodX.en} or ${outBY} units of ${goodY.en}. Which country has the comparative advantage in ${targetGood.en}?`,
-      zh: `假定使用 100 个工时的固定劳动投入：A 国可生产 ${outAX} 单位${goodX.zh}或 ${outAY} 单位${goodY.zh}；B 国可生产 ${outBX} 单位${goodX.zh}或 ${outBY} 单位${goodY.zh}。哪国在${targetGood.zh}生产上拥有比较优势？`
+      en: `Given 100 hours of labor input: Country A can produce ${outAX} units of ${goodX.en} or ${outAY} ${goodY.en}. Country B can produce ${outBX} units of ${goodX.en} or ${outBY} ${goodY.en}. Which country has the comparative advantage in ${targetGood.en}?`,
+      zh: `假定使用 100 个工时的固定劳动投入：A 国可生产 ${outAX} 单位${goodX.zh}或 ${outAY} ${goodY.zh}；B 国可生产 ${outBX} 单位${goodX.zh}或 ${outBY} ${goodY.zh}。哪国在${targetGood.zh}生产上拥有比较优势？`
     },
     options,
     correctOptionId,
     overallExplanation: {
       en: `Comparative advantage requires comparing per-unit opportunity cost. Country A OC of ${goodX.en} = ${outAY}/${outAX} = ${ocAX} ${goodY.en}. Country B OC of ${goodX.en} = ${outBY}/${outBX} = ${ocBX} ${goodY.en}. Since ${ocAX} < ${ocBX}, Country A has comparative advantage in ${goodX.en}.`,
-      zh: `比较优势的判定核心是机会成本比较：A 国每单位${goodX.zh}的机会成本为 ${outAY}/${outAX} = ${ocAX} 单位${goodY.zh}；B 国为 ${outBY}/${outBX} = ${ocBX} 单位${goodY.zh}。因 ${ocAX} < ${ocBX}，故 A 国拥有比较优势。`
+      zh: `比较优势的判定核心是机会成本比较：A 国每单位${goodX.zh}的机会成本为 ${outAY}/${outAX} = ${ocAX} ${goodY.zh}；B 国为 ${outBY}/${outBX} = ${ocBX} ${goodY.zh}。因 ${ocAX} < ${ocBX}，故 A 国拥有比较优势。`
     }
   };
 }

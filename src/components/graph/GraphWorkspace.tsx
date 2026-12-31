@@ -55,6 +55,16 @@ export const GraphWorkspace: React.FC = () => {
   const graphOutput = model.calculate(activeParams);
 
   const handleParamChange = (key: string, value: any) => {
+    if (model.id === 'market-equilibrium-welfare') {
+      if (key === 'taxPerUnit' && Number(value) > 0 && Number(activeParams.subsidyPerUnit) > 0) {
+        setModelParams(model.id, { ...activeParams, taxPerUnit: value, subsidyPerUnit: 0 });
+        return;
+      }
+      if (key === 'subsidyPerUnit' && Number(value) > 0 && Number(activeParams.taxPerUnit) > 0) {
+        setModelParams(model.id, { ...activeParams, subsidyPerUnit: value, taxPerUnit: 0 });
+        return;
+      }
+    }
     if (model.id === 'monopolistic-competition' && key === 'marketPhase') {
       if (value === 'short_run_profit') {
         setModelParams(model.id, { ...activeParams, marketPhase: value, demandIntercept: Math.max(Number(activeParams.demandIntercept) || 90, 110) });
@@ -237,7 +247,7 @@ export const GraphWorkspace: React.FC = () => {
               <div className="mt-3 pt-3 border-t border-blue-200/40 space-y-2">
                 <div className="text-xs font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1">
                   <GraduationCap className="w-3.5 h-3.5" />
-                  <span>AP Key Takeaways</span>
+                  <span>{language === 'zh' ? 'AP 核心考点总结' : 'AP Key Takeaways'}</span>
                 </div>
                 <ul className="space-y-1.5 text-xs text-slate-600">
                   {graphOutput.analysisPoints.map((pt, i) => (

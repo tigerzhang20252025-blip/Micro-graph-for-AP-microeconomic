@@ -71,8 +71,8 @@ export const indifferenceCurveModel: EconomicModel = {
     zh: '无差异曲线与预算约束线切点模型'
   },
   description: {
-    en: 'Advanced consumer theory extension: models convex indifference curves tangent to the linear budget line where MRS equals the relative price ratio (Px / Py).',
-    zh: '高级微观消费者行为学拓展：建模凸向原点的无差异曲线族与线性预算约束线的切点最优决策（MRS = Px / Py）。'
+    en: 'Advanced consumer theory extension: models convex indifference curves U(X, Y) = √(X·Y) tangent to the linear budget line where MRS equals the relative price ratio (Px / Py).',
+    zh: '高级微观消费者行为学拓展：建模对称柯布-道格拉斯效用函数 U(X, Y) = √(X·Y) 下凸向原点的无差异曲线族与预算约束线的切点最优决策（MRS = Px / Py）。'
   },
   defaultParams,
   presets,
@@ -107,9 +107,10 @@ export const indifferenceCurveModel: EconomicModel = {
   ],
 
   calculate(params: Record<string, any>): GraphCalculationOutput {
-    const income = Number(params.income) || 120;
-    const px = Number(params.priceX) || 4;
-    const py = Number(params.priceY) || 6;
+    const parseNum = (v: any, fallback: number) => (v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
+    const income = Math.max(10, parseNum(params.income, 120));
+    const px = Math.max(0.5, parseNum(params.priceX, 4));
+    const py = Math.max(0.5, parseNum(params.priceY, 6));
 
     const xIntercept = income / px;
     const yIntercept = income / py;
@@ -283,8 +284,8 @@ export const indifferenceCurveModel: EconomicModel = {
         zh: '切点最优条件：无差异曲线的斜率（-MRS）与预算约束线的斜率（-Px / Py）相等的切点即为效用最大化点，即 MRS = Px / Py。'
       },
       {
-        en: 'Price Change Decomposition: When Px falls, the budget line swings outward and becomes flatter. This total change can be decomposed into: (1) Substitution Effect (moving along the same indifference curve toward more of the relatively cheaper X) and (2) Income Effect (shifting to a higher indifference curve).',
-        zh: '价格效应分解：当 Px 下降时，预算线向外旋转且变得更平。总效应可精确分解为：（1）替代效应（在同一条无差异曲线上转向消费更多相对变便宜的 X）；（2）收入效应（因购买力增强而跃迁至更高无差异曲线）。'
+        en: 'Price Change Decomposition (Qualitative): When Px falls, the budget line swings outward and becomes flatter. Because goods under U(X, Y) = √(X·Y) are normal, both (1) the Substitution Effect (moving along the original IC toward cheaper X) and (2) the Income Effect (shifting to a higher IC with greater purchasing power) increase consumption of X. (This graph illustrates the total move qualitatively without plotting the compensated Hicks/Slutsky line.)',
+        zh: '价格效应分解（定性说明）：当 Px 下降时，预算线绕纵截距向外旋转且更平缓。在 U(X, Y) = √(X·Y) 下两种商品均为正常品，因此（1）替代效应（沿原无差异曲线转向更便宜的 X）与（2）收入效应（购买力提升跃迁至更高无差异曲线）同向增加 X 的消费。（本图定性展示总移动，未单独绘制补偿预算线。）'
       },
       {
         en: 'Diminishing MRS: Indifference curves are convex to the origin because consumers become progressively less willing to give up scarce Y to gain an additional unit of abundant X.',

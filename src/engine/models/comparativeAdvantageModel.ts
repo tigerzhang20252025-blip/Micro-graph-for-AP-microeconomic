@@ -1,11 +1,11 @@
 import { EconomicModel, GraphCalculationOutput, ScenarioPreset, CurveSpec, KeyPointSpec, ShadedAreaSpec } from '../../types/graph';
 
 export interface ComparativeAdvantageParams {
-  countryAMaxCars: number;   // 20 to 100 (Default 60)
-  countryAMaxWheat: number;  // 40 to 180 (Default 120)
-  countryBMaxCars: number;   // 10 to 80 (Default 40)
-  countryBMaxWheat: number;  // 20 to 100 (Default 40)
-  termsOfTradeCarToWheat: number; // 0.8 to 2.5 Wheat per Car (Default 1.5)
+  countryAMaxCars: number;   // 30 to 90 (Default 60)
+  countryAMaxWheat: number;  // 60 to 180 (Default 120)
+  countryBMaxCars: number;   // 20 to 70 (Default 40)
+  countryBMaxWheat: number;  // 20 to 80 (Default 40)
+  termsOfTradeCarToWheat: number; // 0.5 to 6.5 Wheat per Car (Default 1.5)
 }
 
 const defaultParams: ComparativeAdvantageParams = {
@@ -162,7 +162,8 @@ export const comparativeAdvantageModel: EconomicModel = {
     const upperBoundTrade = Math.max(oppCostCarA, oppCostCarB);
     const tot = params.termsOfTradeCarToWheat;
 
-    const isMutuallyBeneficial = tot > lowerBoundTrade && tot < upperBoundTrade;
+    const isMutuallyBeneficial = hasComparativeAdvantage && tot > lowerBoundTrade && tot < upperBoundTrade;
+    const isAtBoundary = hasComparativeAdvantage && (Math.abs(tot - lowerBoundTrade) < 1e-9 || Math.abs(tot - upperBoundTrade) < 1e-9);
 
     // Country A Graph:
     // If Country A specializes in Wheat (wA), exporting Wheat for Cars at rate 1 Car = tot Wheat
@@ -207,22 +208,24 @@ export const comparativeAdvantageModel: EconomicModel = {
       }
     ];
 
-    const pointsA: KeyPointSpec[] = [
-      {
-        id: 'specA',
-        label: {
-          en: aAdvWheat ? 'Country A Specialization: 100% Wheat' : aAdvCar ? 'Country A Specialization: 100% Cars' : 'Country A: No Comparative Advantage',
-          zh: aAdvWheat ? '国家 A 完全分工点：100% 生产小麦' : aAdvCar ? '国家 A 完全分工点：100% 生产汽车' : '国家 A：无比较优势'
-        },
-        shortLabel: aAdvWheat ? 'Spec(W)' : aAdvCar ? 'Spec(C)' : 'No CA',
-        x: aAdvWheat ? 0 : aAdvCar ? cA : 0,
-        y: aAdvWheat ? wA : aAdvCar ? 0 : 0,
-        color: '#059669',
-        showDropLines: true,
-        xLabel: aAdvWheat ? '0 Cars' : `${cA} Cars`,
-        yLabel: aAdvWheat ? `${wA} Wheat` : '0 Wheat'
-      }
-    ];
+    const pointsA: KeyPointSpec[] = hasComparativeAdvantage
+      ? [
+          {
+            id: 'specA',
+            label: {
+              en: aAdvWheat ? 'Country A Specialization: 100% Wheat' : 'Country A Specialization: 100% Cars',
+              zh: aAdvWheat ? '国家 A 完全分工点：100% 生产小麦' : '国家 A 完全分工点：100% 生产汽车'
+            },
+            shortLabel: aAdvWheat ? 'Spec(W)' : 'Spec(C)',
+            x: aAdvWheat ? 0 : cA,
+            y: aAdvWheat ? wA : 0,
+            color: '#059669',
+            showDropLines: true,
+            xLabel: aAdvWheat ? '0 Cars' : `${cA} Cars`,
+            yLabel: aAdvWheat ? `${wA} Wheat` : '0 Wheat'
+          }
+        ]
+      : [];
 
     const shadedAreasA: ShadedAreaSpec[] = [];
     if (isMutuallyBeneficial && (aAdvWheat || aAdvCar)) {
@@ -296,22 +299,24 @@ export const comparativeAdvantageModel: EconomicModel = {
           endLabelPosition: 'end' as const
         }
       ],
-      points: [
-        {
-          id: 'specB',
-          label: {
-            en: bAdvCar ? 'Country B Specialization: 100% Cars' : bAdvWheat ? 'Country B Specialization: 100% Wheat' : 'Country B: No Comparative Advantage',
-            zh: bAdvCar ? '国家 B 完全分工点：100% 生产汽车' : bAdvWheat ? '国家 B 完全分工点：100% 生产小麦' : '国家 B：无比较优势'
-          },
-          shortLabel: bAdvCar ? 'Spec(C)' : bAdvWheat ? 'Spec(W)' : 'No CA',
-          x: bAdvCar ? cB : bAdvWheat ? 0 : 0,
-          y: bAdvCar ? 0 : bAdvWheat ? wB : 0,
-          color: '#059669',
-          showDropLines: true,
-          xLabel: bAdvCar ? `${cB} Cars` : '0 Cars',
-          yLabel: bAdvCar ? '0 Wheat' : `${wB} Wheat`
-        }
-      ],
+      points: hasComparativeAdvantage
+        ? [
+            {
+              id: 'specB',
+              label: {
+                en: bAdvCar ? 'Country B Specialization: 100% Cars' : 'Country B Specialization: 100% Wheat',
+                zh: bAdvCar ? '国家 B 完全分工点：100% 生产汽车' : '国家 B 完全分工点：100% 生产小麦'
+              },
+              shortLabel: bAdvCar ? 'Spec(C)' : 'Spec(W)',
+              x: bAdvCar ? cB : 0,
+              y: bAdvCar ? 0 : wB,
+              color: '#059669',
+              showDropLines: true,
+              xLabel: bAdvCar ? `${cB} Cars` : '0 Cars',
+              yLabel: bAdvCar ? '0 Wheat' : `${wB} Wheat`
+            }
+          ]
+        : [],
       shadedAreas: isMutuallyBeneficial && (bAdvCar || bAdvWheat) ? [
         {
           id: 'gainsFromTradeB',
@@ -349,7 +354,7 @@ export const comparativeAdvantageModel: EconomicModel = {
             `${oppCostCarA.toFixed(2)} Wheat`,
             `${oppCostWheatA.toFixed(2)} Cars`,
             {
-              en: aAdvWheat ? 'Wheat (Lower Cost: ' + oppCostWheatA.toFixed(2) + ' < ' + oppCostWheatB.toFixed(2) + ')' : aAdvCar ? 'Cars (Lower Cost: ' + oppCostCarA.toFixed(2) + ' < ' + oppCostCarB.toFixed(2) + ')' : 'None (Equal Costs)',
+              en: aAdvWheat ? 'Wheat (Lower Cost: ' + oppCostWheatA.toFixed(2) + ' < ' + oppCostWheatB.toFixed(2) + ' Cars)' : aAdvCar ? 'Cars (Lower Cost: ' + oppCostCarA.toFixed(2) + ' < ' + oppCostCarB.toFixed(2) + ' Wheat)' : 'None (Equal Costs)',
               zh: aAdvWheat ? '小麦（成本更低：' + oppCostWheatA.toFixed(2) + ' < ' + oppCostWheatB.toFixed(2) + ' 辆车）' : aAdvCar ? '汽车（成本更低：' + oppCostCarA.toFixed(2) + ' < ' + oppCostCarB.toFixed(2) + ' 蒲式耳小麦）' : '无（机会成本相等）'
             }
           ],
@@ -364,7 +369,7 @@ export const comparativeAdvantageModel: EconomicModel = {
             `${oppCostCarB.toFixed(2)} Wheat`,
             `${oppCostWheatB.toFixed(2)} Cars`,
             {
-              en: bAdvCar ? 'Cars (Lower Cost: ' + oppCostCarB.toFixed(2) + ' < ' + oppCostCarA.toFixed(2) + ')' : bAdvWheat ? 'Wheat (Lower Cost: ' + oppCostWheatB.toFixed(2) + ' < ' + oppCostWheatA.toFixed(2) + ')' : 'None (Equal Costs)',
+              en: bAdvCar ? 'Cars (Lower Cost: ' + oppCostCarB.toFixed(2) + ' < ' + oppCostCarA.toFixed(2) + ' Wheat)' : bAdvWheat ? 'Wheat (Lower Cost: ' + oppCostWheatB.toFixed(2) + ' < ' + oppCostWheatA.toFixed(2) + ' Cars)' : 'None (Equal Costs)',
               zh: bAdvCar ? '汽车（成本更低：' + oppCostCarB.toFixed(2) + ' < ' + oppCostCarA.toFixed(2) + ' 蒲式耳小麦）' : bAdvWheat ? '小麦（成本更低：' + oppCostWheatB.toFixed(2) + ' < ' + oppCostWheatA.toFixed(2) + ' 辆车）' : '无（机会成本相等）'
             }
           ],
@@ -389,24 +394,32 @@ export const comparativeAdvantageModel: EconomicModel = {
       {
         id: 'tradeTermsRange',
         label: { en: 'Mutually Beneficial Terms of Trade', zh: '互利贸易条件区间（1 辆车）' },
-        value: `${lowerBoundTrade.toFixed(2)} < P < ${upperBoundTrade.toFixed(2)} Wheat`,
-        color: '#059669'
+        value: hasComparativeAdvantage
+          ? `${lowerBoundTrade.toFixed(2)} < P < ${upperBoundTrade.toFixed(2)} Wheat`
+          : 'None (Equal Opp. Costs)',
+        color: hasComparativeAdvantage ? '#059669' : '#64748b'
       },
       {
         id: 'tradeStatus',
         label: { en: 'Current Terms of Trade Status', zh: '当前设定贸易条件有效性' },
-        value: isMutuallyBeneficial ? 'Mutually Beneficial (Gains for Both)' : 'Unfavorable / One-Sided',
-        color: isMutuallyBeneficial ? '#059669' : '#dc2626'
+        value: !hasComparativeAdvantage
+          ? 'No Gains (Equal Opp. Costs)'
+          : isMutuallyBeneficial
+          ? 'Mutually Beneficial (Gains for Both)'
+          : isAtBoundary
+          ? 'Boundary (One Country Indifferent)'
+          : 'Unfavorable / One-Sided',
+        color: isMutuallyBeneficial ? '#059669' : isAtBoundary ? '#d97706' : !hasComparativeAdvantage ? '#64748b' : '#dc2626'
       }
     ];
 
     const explanation = {
       en: !hasComparativeAdvantage
         ? `Both countries face the same opportunity cost of ${oppCostCarA.toFixed(2)} Wheat per Car. Neither country has a comparative advantage, so specialization and trade cannot create gains from trade.`
-        : `For 1 Car, Country A sacrifices ${oppCostCarA.toFixed(2)} Wheat and Country B sacrifices ${oppCostCarB.toFixed(2)} Wheat. ${aAdvCar ? 'Country A has the comparative advantage in Cars and Country B in Wheat.' : 'Country B has the comparative advantage in Cars and Country A in Wheat.'} At the current terms of trade (1 Car = ${tot.toFixed(1)} Wheat), ${isMutuallyBeneficial ? 'both countries gain because the exchange rate lies strictly between their opportunity costs, expanding consumption beyond their PPCs.' : 'trade is NOT mutually beneficial because the exchange rate falls outside the acceptable range of ' + lowerBoundTrade.toFixed(2) + ' to ' + upperBoundTrade.toFixed(2) + ' Wheat.'}`,
+        : `For 1 Car, Country A sacrifices ${oppCostCarA.toFixed(2)} Wheat and Country B sacrifices ${oppCostCarB.toFixed(2)} Wheat. ${aAdvCar ? 'Country A has the comparative advantage in Cars and Country B in Wheat.' : 'Country B has the comparative advantage in Cars and Country A in Wheat.'} At the current terms of trade (1 Car = ${tot.toFixed(1)} Wheat), ${isMutuallyBeneficial ? 'both countries gain because the exchange rate lies strictly between their opportunity costs, expanding consumption beyond their PPCs.' : isAtBoundary ? 'the exchange rate lies right on a boundary opportunity cost: one country captures all the gains from trade while the other is indifferent versus autarky.' : 'trade is NOT mutually beneficial because the exchange rate falls outside the acceptable range of ' + lowerBoundTrade.toFixed(2) + ' to ' + upperBoundTrade.toFixed(2) + ' Wheat.'}`,
       zh: !hasComparativeAdvantage
         ? `两国生产 1 辆汽车的机会成本同为 ${oppCostCarA.toFixed(2)} 蒲式耳小麦，双方均无比较优势，因此专业化和贸易不能创造贸易利得。`
-        : `生产 1 辆汽车，国家 A 放弃 ${oppCostCarA.toFixed(2)} 蒲式耳小麦，国家 B 放弃 ${oppCostCarB.toFixed(2)} 蒲式耳小麦。${aAdvCar ? '国家 A 在汽车上有比较优势，国家 B 在小麦上有比较优势。' : '国家 B 在汽车上有比较优势，国家 A 在小麦上有比较优势。'}当前贸易条件为 1 辆汽车 = ${tot.toFixed(1)} 蒲式耳小麦；${isMutuallyBeneficial ? '该汇率严格位于双方机会成本之间，双方可以通过贸易将消费扩展到 PPC 之外。' : '该汇率超出了 ' + lowerBoundTrade.toFixed(2) + ' 至 ' + upperBoundTrade.toFixed(2) + ' 蒲式耳小麦的互利区间，无法实现互利。'}`
+        : `生产 1 辆汽车，国家 A 放弃 ${oppCostCarA.toFixed(2)} 蒲式耳小麦，国家 B 放弃 ${oppCostCarB.toFixed(2)} 蒲式耳小麦。${aAdvCar ? '国家 A 在汽车上有比较优势，国家 B 在小麦上有比较优势。' : '国家 B 在汽车上有比较优势，国家 A 在小麦上有比较优势。'}当前贸易条件为 1 辆汽车 = ${tot.toFixed(1)} 蒲式耳小麦；${isMutuallyBeneficial ? '该汇率严格位于双方机会成本之间，双方可以通过贸易将消费扩展到 PPC 之外。' : isAtBoundary ? '该汇率恰好落在边界机会成本上：一方独享全部贸易利得，另一方与封闭经济无差异。' : '该汇率超出了 ' + lowerBoundTrade.toFixed(2) + ' 至 ' + upperBoundTrade.toFixed(2) + ' 蒲式耳小麦的互利区间，无法实现互利。'}`
     };
 
     const analysisPoints = [
